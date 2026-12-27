@@ -1,15 +1,15 @@
 {
-  "name": "ecogravity",
+  "name": "ecologic",
   "owner": {
     "name": "networkchannel"
   },
   "metadata": {
-    "description": "Suite modulaire d'économie de quota v3.0.0 et garde-fous pour Claude Code.",
-    "version": "3.0.0"
+    "description": "Suite modulaire d'économie de quota v3.0.1 et garde-fous pour Claude Code.",
+    "version": "3.0.1"
   },
   "plugins": [
     {
-      "name": "ecogravity",
+      "name": "ecologic",
       "source": "./adapters/claude-code",
       "description": "Read-Once deduplication, Smart Outline, distillateur de logs, Prompt Cache TTL live, RTK, anti-boucle, auto-verify, mémoire fail->fix, routage delta-only et recovery post-compaction."
     }

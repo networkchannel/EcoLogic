@@ -21,9 +21,9 @@ record EnvStatus(
 
 static class Installer
 {
-    internal const string BundleResourceName = "EcoGravity.plugin-bundle.zip";
+    internal const string BundleResourceName = "EcoLogic.plugin-bundle.zip";
     internal const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    internal const string RunValueName = "EcoGravity";
+    internal const string RunValueName = "EcoLogic";
 
     static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(45) };
 
@@ -36,7 +36,7 @@ static class Installer
     internal static string EmbeddedVersion()
     {
         var v = Assembly.GetExecutingAssembly().GetName().Version;
-        if (v == null) return "2.4.0";
+        if (v == null) return "3.0.1";
         return $"{v.Major}.{v.Minor}.{Math.Max(0, v.Build)}";
     }
 
@@ -165,6 +165,7 @@ static class Installer
             ? Path.Combine(Settings.PluginDir, "AutoCompact.exe")
             : Application.ExecutablePath;
         using var key = Registry.CurrentUser.CreateSubKey(RunKeyPath, true);
+        key.DeleteValue("EcoGravity", false);
         if (enabled) key.SetValue(RunValueName, $"\"{targetExe}\" --tray");
         else key.DeleteValue(RunValueName, false);
     }
@@ -183,7 +184,7 @@ static class Installer
     {
         hooksChanged = false;
         using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(BundleResourceName)
-            ?? throw new InvalidOperationException("Le bundle interne EcoGravity.plugin-bundle.zip est introuvable.");
+            ?? throw new InvalidOperationException("Le bundle interne EcoLogic.plugin-bundle.zip est introuvable.");
         Directory.CreateDirectory(Settings.PluginDir);
         var hooksPath = Path.Combine(Settings.PluginDir, "hooks.json");
         var oldHooks = File.Exists(hooksPath) ? File.ReadAllText(hooksPath) : "";
@@ -317,10 +318,10 @@ static class Installer
             SetStartupEnabled(enableStartup);
             bool needReload = firstInstall || hooksChanged;
             if (needReload)
-                Settings.MarkReloadNeeded(firstInstall ? "EcoGravity installé" : "Hooks EcoGravity mis à jour");
+                Settings.MarkReloadNeeded(firstInstall ? "EcoLogic installé" : "Hooks EcoLogic mis à jour");
             return (true, firstInstall
-                ? $"EcoGravity v{EmbeddedVersion()} installé. Recharge Antigravity pour activer le panneau."
-                : $"EcoGravity mis à jour en v{EmbeddedVersion()} (configs préservées).", needReload);
+                ? $"EcoLogic v{EmbeddedVersion()} installé. Recharge Antigravity pour activer le panneau."
+                : $"EcoLogic mis à jour en v{EmbeddedVersion()} (configs préservées).", needReload);
         }
         catch (Exception ex)
         {
@@ -382,10 +383,10 @@ static class Installer
         try
         {
             progress("Téléchargement de la nouvelle version…");
-            var tempExe = Path.Combine(Path.GetTempPath(), "EcoGravity-update.exe");
+            var tempExe = Path.Combine(Path.GetTempPath(), "EcoLogic-update.exe");
             using (var req = new HttpRequestMessage(HttpMethod.Get, exeUrl))
             {
-                req.Headers.UserAgent.ParseAdd($"EcoGravity/{EmbeddedVersion()}");
+                req.Headers.UserAgent.ParseAdd($"EcoLogic/{EmbeddedVersion()}");
                 using var res = await Http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead);
                 res.EnsureSuccessStatusCode();
                 await using var fs = new FileStream(tempExe, FileMode.Create, FileAccess.Write, FileShare.None);
@@ -396,7 +397,7 @@ static class Installer
             {
                 progress("Vérification de l'intégrité (SHA-256)…");
                 using var hreq = new HttpRequestMessage(HttpMethod.Get, sha256Url);
-                hreq.Headers.UserAgent.ParseAdd($"EcoGravity/{EmbeddedVersion()}");
+                hreq.Headers.UserAgent.ParseAdd($"EcoLogic/{EmbeddedVersion()}");
                 using var hres = await Http.SendAsync(hreq);
                 if (hres.IsSuccessStatusCode)
                 {
@@ -446,7 +447,7 @@ static class Installer
             Thread.Sleep(400);
             ExtractBundle(out var hooksChanged);
             CopySelfToPluginDir();
-            if (hooksChanged) Settings.MarkReloadNeeded("Hooks EcoGravity mis à jour");
+            if (hooksChanged) Settings.MarkReloadNeeded("Hooks EcoLogic mis à jour");
             var target = Path.Combine(Settings.PluginDir, "AutoCompact.exe");
             Process.Start(new ProcessStartInfo(target, "--show") { UseShellExecute = false });
         }

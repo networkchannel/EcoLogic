@@ -9,7 +9,7 @@
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-$Repo = 'networkchannel/EcoGravity'
+$Repo = 'networkchannel/EcoLogic'
 $repoRoot = $PSScriptRoot
 $isLocalRepo = -not [string]::IsNullOrWhiteSpace($repoRoot) -and (Test-Path (Join-Path $repoRoot 'plugin.json'))
 
@@ -21,7 +21,7 @@ function Test-DotNetDesktop8 {
 }
 
 function Install-Remote {
-  Write-Host '=== EcoGravity — Installation publique Windows x64 ===' -ForegroundColor Cyan
+  Write-Host '=== EcoLogic — Installation publique Windows x64 ===' -ForegroundColor Cyan
   if ($PSVersionTable.PSVersion.Major -lt 5) {
     throw 'PowerShell 5.0 ou supérieur est requis.'
   }
@@ -46,11 +46,11 @@ function Install-Remote {
     }
   }
 
-  $tmpExe = Join-Path $env:TEMP 'EcoGravity-Setup.exe'
+  $tmpExe = Join-Path $env:TEMP 'EcoLogic-Setup.exe'
   $exeUrl = "https://github.com/$Repo/releases/latest/download/AutoCompact.exe"
   $shaUrl = "https://github.com/$Repo/releases/latest/download/AutoCompact.exe.sha256"
 
-  Write-Host 'Téléchargement de EcoGravity (AutoCompact.exe)...'
+  Write-Host 'Téléchargement de EcoLogic (AutoCompact.exe)...'
   Invoke-WebRequest -Uri $exeUrl -OutFile $tmpExe -UseBasicParsing
 
   try {
@@ -65,13 +65,13 @@ function Install-Remote {
     Write-Host "Avertissement SHA-256 : $($_.Exception.Message)" -ForegroundColor Yellow
   }
 
-  Write-Host 'Ouverture du configurateur EcoGravity...' -ForegroundColor Green
+  Write-Host 'Ouverture du configurateur EcoLogic...' -ForegroundColor Green
   Start-Process -FilePath $tmpExe -ArgumentList '--show'
 }
 
 if (-not $isLocalRepo) {
   if ($Target -ne 'antigravity') {
-    throw "Pour installer -Target $Target, clone d'abord le dépôt : git clone https://github.com/$Repo.git ; cd EcoGravity ; .\install.ps1 -Target $Target"
+    throw "Pour installer -Target $Target, clone d'abord le dépôt : git clone https://github.com/$Repo.git ; cd EcoLogic ; .\install.ps1 -Target $Target"
   }
   Install-Remote
   return
@@ -102,7 +102,7 @@ if ($Update) {
 
 if ($Build) {
   Write-Host 'Compilation du launcher autonome Windows...'
-  $outDir = Join-Path $env:TEMP 'ecogravity_build'
+  $outDir = Join-Path $env:TEMP 'ecologic_build'
   if (Test-Path $outDir) { Remove-Item $outDir -Recurse -Force }
   dotnet publish (Join-Path $repoRoot 'launcher\AutoCompact.csproj') -c Release -r win-x64 --no-self-contained -p:PublishSingleFile=true -o $outDir
   if ($LASTEXITCODE -ne 0) { throw "Échec de compilation ($LASTEXITCODE)." }
@@ -136,5 +136,5 @@ if (Test-Path $exePath) {
   Start-Process -FilePath $exePath -ArgumentList '--tray'
 }
 
-Write-Host "EcoGravity installé dans : $targetDir"
+Write-Host "EcoLogic installé dans : $targetDir"
 Write-Host 'Le panneau et les hooks se rechargent automatiquement (ou recharge Antigravity si première installation).'

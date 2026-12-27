@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// EcoGravity v3.0.0 — eco-shell-guard.mjs
+// EcoLogic v3.0.0 — eco-shell-guard.mjs
 // Hook PreToolUse pour run_command (100 % Node.js, fail-open).
 // - Préfixe les commandes CLI verbeuses sûres par RTK et calme robocopy.
 // - Utilise eco-distill.mjs (distillateur intelligent préservant 100 % des erreurs + stack traces)

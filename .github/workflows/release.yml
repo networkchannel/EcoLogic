@@ -1,4 +1,4 @@
-name: Release EcoGravity
+name: Release EcoLogic
 
 on:
   push:
@@ -43,7 +43,7 @@ jobs:
           }
           $html = Get-Content 'sidecars\panel\index.html' -Raw -Encoding UTF8
           if ($html -match '<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>') {
-            $tmpJs = Join-Path $env:TEMP 'ecogravity_index_check.mjs'
+            $tmpJs = Join-Path $env:TEMP 'ecologic_index_check.mjs'
             Set-Content -Path $tmpJs -Value $Matches[1] -Encoding UTF8
             node --check $tmpJs
             $rc = $LASTEXITCODE
@@ -70,6 +70,6 @@ jobs:
           if ($LASTEXITCODE -eq 0) {
             gh release upload $tag release_out\AutoCompact.exe release_out\AutoCompact.exe.sha256 --clobber
           } else {
-            gh release create $tag release_out\AutoCompact.exe release_out\AutoCompact.exe.sha256 --title "EcoGravity $tag" --generate-notes
+            gh release create $tag release_out\AutoCompact.exe release_out\AutoCompact.exe.sha256 --title "EcoLogic $tag" --generate-notes
           }
           if ($LASTEXITCODE -ne 0) { throw "gh release failed ($LASTEXITCODE)" }

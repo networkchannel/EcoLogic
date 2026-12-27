@@ -4,7 +4,7 @@ set -euo pipefail
 ADAPTER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$ADAPTER_DIR/../.." && pwd)"
 CLAUDE_DIR="$HOME/.claude"
-ECO_DIR="$CLAUDE_DIR/ecogravity"
+ECO_DIR="$CLAUDE_DIR/ecologic"
 SETTINGS="$CLAUDE_DIR/settings.json"
 UNINSTALL=0
 NO_STATUSLINE=0
@@ -17,25 +17,34 @@ for arg in "$@"; do
 done
 
 if [ "$UNINSTALL" -eq 1 ]; then
-  command -v claude >/dev/null 2>&1 && claude plugin uninstall ecogravity@ecogravity >/dev/null 2>&1 || true
+  if command -v claude >/dev/null 2>&1; then
+    claude plugin uninstall ecologic@ecologic >/dev/null 2>&1 || true
+    claude plugin uninstall ecogravity@ecogravity >/dev/null 2>&1 || true
+    claude plugin marketplace remove ecogravity >/dev/null 2>&1 || true
+  fi
   if [ -f "$SETTINGS" ]; then
     cp "$SETTINGS" "$SETTINGS.bak"
-    node -e "const fs=require('fs'),p=process.argv[1];const s=JSON.parse(fs.readFileSync(p,'utf8'));if(s.statusLine?.command?.includes('ecogravity'))delete s.statusLine;if(s.hooks){for(const k of Object.keys(s.hooks)){s.hooks[k]=s.hooks[k].filter(g=>!JSON.stringify(g).includes('ecogravity'));if(!s.hooks[k].length)delete s.hooks[k];}if(!Object.keys(s.hooks).length)delete s.hooks;}fs.writeFileSync(p,JSON.stringify(s,null,2)+'\n');" "$SETTINGS"
+    node -e "const fs=require('fs'),p=process.argv[1];const s=JSON.parse(fs.readFileSync(p,'utf8'));if(/ecologic|ecogravity/.test(s.statusLine?.command||''))delete s.statusLine;if(s.hooks){for(const k of Object.keys(s.hooks)){s.hooks[k]=s.hooks[k].filter(g=>!/ecologic|ecogravity/.test(JSON.stringify(g)));if(!s.hooks[k].length)delete s.hooks[k];}if(!Object.keys(s.hooks).length)delete s.hooks;}fs.writeFileSync(p,JSON.stringify(s,null,2)+'\n');" "$SETTINGS"
   fi
-  rm -rf "$ECO_DIR"
-  echo "EcoGravity retiré de Claude Code."
+  rm -rf "$ECO_DIR" "$CLAUDE_DIR/ecogravity"
+  echo "EcoLogic retiré de Claude Code."
   exit 0
 fi
 
 command -v node >/dev/null 2>&1 || { echo "Node.js requis." >&2; exit 1; }
+rm -rf "$CLAUDE_DIR/ecogravity"
+if command -v claude >/dev/null 2>&1; then
+  claude plugin uninstall ecogravity@ecogravity >/dev/null 2>&1 || true
+  claude plugin marketplace remove ecogravity >/dev/null 2>&1 || true
+fi
 mkdir -p "$ECO_DIR/scripts"
 cp -f "$ADAPTER_DIR"/scripts/* "$ECO_DIR/scripts/"
 
 PLUGIN_OK=0
 if command -v claude >/dev/null 2>&1; then
-  if claude plugin marketplace add "$REPO_ROOT" >/dev/null 2>&1 && claude plugin install ecogravity@ecogravity >/dev/null 2>&1; then
+  if claude plugin marketplace add "$REPO_ROOT" >/dev/null 2>&1 && claude plugin install ecologic@ecologic >/dev/null 2>&1; then
     PLUGIN_OK=1
-    echo "Plugin ecogravity@ecogravity installé via claude plugin."
+    echo "Plugin ecologic@ecologic installé via claude plugin."
   fi
 fi
 
@@ -51,7 +60,7 @@ if(pluginOk!=='1'){
   const resolved=JSON.parse(tpl);
   s.hooks=s.hooks||{};
   for(const [evt,groups] of Object.entries(resolved.hooks)){
-    const kept=(s.hooks[evt]||[]).filter(g=>!JSON.stringify(g).includes('ecogravity'));
+    const kept=(s.hooks[evt]||[]).filter(g=>!/ecologic|ecogravity/.test(JSON.stringify(g)));
     s.hooks[evt]=[...kept,...groups];
   }
 }
@@ -72,4 +81,4 @@ if [ "$PLUGIN_OK" -eq 0 ]; then
   cp -rf "$ADAPTER_DIR"/skills/* "$CLAUDE_DIR/skills/"
 fi
 
-echo "EcoGravity Claude Code prêt ($SETTINGS)."
+echo "EcoLogic Claude Code prêt ($SETTINGS)."

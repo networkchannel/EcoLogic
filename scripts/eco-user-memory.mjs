@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// EcoGravity — eco-user-memory.mjs
+// EcoLogic — eco-user-memory.mjs
 // Hook SessionStart + PreInvocation + Stop :
 // Mémoire utilisateur simplifiée façon ChatGPT (prénom, ton, souvenirs unifiés,
 // résumé grandissant multi-discussions auto-alimenté en fin de tour)

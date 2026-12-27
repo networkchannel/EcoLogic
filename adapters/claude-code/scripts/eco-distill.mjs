@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// EcoGravity v3.0.0 — eco-distill.mjs (Claude Code)
+// EcoLogic v3.0.0 — eco-distill.mjs (Claude Code)
 // Distillateur intelligent de logs tests/builds/CLI :
 // - Supprime ANSI, barres de progression (\r), répétitions consécutives et PASS répétitifs.
 // - Préserve 100 % des erreurs, stack traces (+ contexte ±2/4 lignes) et résumé final.
-// - Archive le log brut complet dans ~/.ecogravity/claude/cmd_out/ et propage le code de sortie exact.
+// - Archive le log brut complet dans ~/.ecologic/claude/cmd_out/ et propage le code de sortie exact.
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -117,7 +117,7 @@ export function distillText(rawText, opts = {}) {
 
   const logPath = opts.archive !== false ? archiveLog(text) : '';
   const pct = cleanedRaw.length > 0 ? Math.max(0, Math.round((1 - finalLines.length / cleanedRaw.length) * 100)) : 0;
-  finalLines.push(`[EcoGravity Distill : ${cleanedRaw.length} -> ${finalLines.length} lignes (-${pct} %, ${errorHits} alerte(s) préservée(s))${logPath ? ` — log : ${logPath}` : ''}]`);
+  finalLines.push(`[EcoLogic Distill : ${cleanedRaw.length} -> ${finalLines.length} lignes (-${pct} %, ${errorHits} alerte(s) préservée(s))${logPath ? ` — log : ${logPath}` : ''}]`);
 
   const result = finalLines.join('\n');
   const savedBytes = Math.max(0, rawBytes - Buffer.byteLength(result, 'utf8'));

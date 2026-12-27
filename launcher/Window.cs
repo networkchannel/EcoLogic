@@ -453,9 +453,9 @@ sealed class PanelWindow : Form
                 var parts = s.Split('/', StringSplitOptions.RemoveEmptyEntries);
                 if (parts.Length == 2) return $"{parts[0]}/{parts[1]}";
             }
-            return "networkchannel/EcoGravity";
+            return "networkchannel/EcoLogic";
         }
-        catch { return "networkchannel/EcoGravity"; }
+        catch { return "networkchannel/EcoLogic"; }
     }
 
     protected override void OnHandleCreated(EventArgs e)
@@ -485,7 +485,7 @@ sealed class PanelWindow : Form
         AutoScaleDimensions = new SizeF(96, 96);
         AutoScaleMode = AutoScaleMode.Dpi;
         ClientSize = new(540, 636);
-        Text = "EcoGravity — Configurateur";
+        Text = "EcoLogic — Configurateur";
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
@@ -494,7 +494,7 @@ sealed class PanelWindow : Form
         StartPosition = FormStartPosition.CenterScreen;
 
         // En-tête commun
-        L(this, "EcoGravity", 24, 14, 180, 30, 17f, EcoTheme.Text, true, ContentAlignment.MiddleLeft, true);
+        L(this, "EcoLogic", 24, 14, 180, 30, 17f, EcoTheme.Text, true, ContentAlignment.MiddleLeft, true);
         L(this, $"v{appVersion}", 156, 21, 60, 20, 8.8f, EcoTheme.Text3, true);
         state = L(this, "Connexion…", 24, 44, 320, 20, 8.8f, EcoTheme.Text2);
         statusDot = L(this, "●", 398, 20, 16, 20, 9f, EcoTheme.Ok, true, ContentAlignment.MiddleRight);
@@ -676,11 +676,11 @@ sealed class PanelWindow : Form
         btnInstallNode = new EcoButton { Text = "Installer Node", Bounds = new(356, 54, 118, 24), Kind = EcoButtonKind.Secondary, Visible = false };
         btnInstallNode.Click += async (_, _) => await InstallNodeClick();
         envCard.Controls.Add(btnInstallNode);
-        envPluginLabel = L(envCard, "Plugin EcoGravity : …", 18, 78, 456, 20, 8.6f, EcoTheme.Text2);
+        envPluginLabel = L(envCard, "Plugin EcoLogic : …", 18, 78, 456, 20, 8.6f, EcoTheme.Text2);
 
         var profCard = new EcoCard { Bounds = new(0, 122, 492, 116) };
         pageInst.Controls.Add(profCard);
-        L(profCard, "Installer ou réparer EcoGravity (1 clic)", 18, 12, 350, 20, 9.5f, EcoTheme.Text, true);
+        L(profCard, "Installer ou réparer EcoLogic (1 clic)", 18, 12, 350, 20, 9.5f, EcoTheme.Text, true);
         string[] pLabels = ["Essentiel", "Minimal", "Avancé"];
         for (int i = 0; i < 3; i++)
         {
@@ -749,7 +749,7 @@ sealed class PanelWindow : Form
         menu.Items.Add("Vérifier les mises à jour", null, async (_, _) => { Restore(); SwitchTab("install"); await CheckUpdates(); });
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("Quitter", null, (_, _) => Quit());
-        tray = new() { Icon = Icon, Text = "EcoGravity", Visible = true, ContextMenuStrip = menu };
+        tray = new() { Icon = Icon, Text = "EcoLogic", Visible = true, ContextMenuStrip = menu };
         tray.DoubleClick += (_, _) => Restore();
 
         // FileSystemWatcher pour synchro instantanée avec le sidecar Antigravity
@@ -986,8 +986,8 @@ sealed class PanelWindow : Form
     void UninstallClick()
     {
         var r = MessageBox.Show(this,
-            "Désinstaller le plugin EcoGravity d'Antigravity ?\n\nClique sur Oui pour retirer le plugin (tes réglages seront aussi nettoyés).",
-            "Désinstaller EcoGravity", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+            "Désinstaller le plugin EcoLogic d'Antigravity ?\n\nClique sur Oui pour retirer le plugin (tes réglages seront aussi nettoyés).",
+            "Désinstaller EcoLogic", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
         if (r != DialogResult.Yes) return;
         Installer.Uninstall(removeData: true);
         Quit();
@@ -1047,7 +1047,7 @@ sealed class PanelWindow : Form
             var repo = ReadRepoSlug();
             if (repo == null) { updateStatus.Text = "Dépôt GitHub non configuré."; return; }
             using var req = new HttpRequestMessage(HttpMethod.Get, $"https://api.github.com/repos/{repo}/releases/latest");
-            req.Headers.UserAgent.ParseAdd($"EcoGravity/{appVersion}");
+            req.Headers.UserAgent.ParseAdd($"EcoLogic/{appVersion}");
             req.Headers.Accept.ParseAdd("application/vnd.github+json");
             using var res = await Http.SendAsync(req);
             string? jsonBody = res.IsSuccessStatusCode ? await res.Content.ReadAsStringAsync() : null;
@@ -1222,7 +1222,7 @@ sealed class PanelWindow : Form
 
             statusLabel.Text = watch.Paused ? "En pause" : "Actif";
             statusDot.ForeColor = watch.Paused ? EcoTheme.Warn : EcoTheme.Ok;
-            tray.Text = watch.Paused ? "EcoGravity · En pause" : $"EcoGravity · Seuil {watch.Threshold} %";
+            tray.Text = watch.Paused ? "EcoLogic · En pause" : $"EcoLogic · Seuil {watch.Threshold} %";
         }
         catch
         {
@@ -1262,7 +1262,7 @@ sealed class PanelWindow : Form
         last = DateTime.Now.ToString("HH:mm") + "  " + message;
         activity.Text = last;
         if (!Visible && notice && !message.StartsWith("/compact"))
-            tray.ShowBalloonTip(4500, "EcoGravity", message, ToolTipIcon.Info);
+            tray.ShowBalloonTip(4500, "EcoLogic", message, ToolTipIcon.Info);
     }
 
     protected override void WndProc(ref Message m)

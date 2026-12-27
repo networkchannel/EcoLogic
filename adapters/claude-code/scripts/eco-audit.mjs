@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// EcoGravity v3.0.0 — eco-audit.mjs (Claude Code)
+// EcoLogic v3.0.1 — eco-audit.mjs (Claude Code)
 // Bilan quota/cache/RTK/env + détection des dossiers lourds non ignorés (+ --write-ignore).
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -60,8 +60,8 @@ function main() {
 
   const ignorePath = existsSync(join(cwd, '.claudeignore'))
     ? join(cwd, '.claudeignore')
-    : (existsSync(join(cwd, '.ecogravityignore')) ? join(cwd, '.ecogravityignore') : '');
-  const existingPatterns = loadIgnorePatterns(cwd, ['.claudeignore', '.ecogravityignore']);
+    : (existsSync(join(cwd, '.ecologicignore')) ? join(cwd, '.ecologicignore') : (existsSync(join(cwd, '.ecogravityignore')) ? join(cwd, '.ecogravityignore') : ''));
+  const existingPatterns = loadIgnorePatterns(cwd, ['.claudeignore', '.ecologicignore', '.ecogravityignore']);
   const heavyDirs = scanHeavyDirs(cwd);
   const uncovered = heavyDirs.filter((d) => !existingPatterns.some((p) => p.replace(/\/$/, '') === d.replace(/\/$/, '')));
 
@@ -71,7 +71,7 @@ function main() {
     const existingSet = new Set(prev.split(/\r?\n/).map((l) => l.trim()).filter(Boolean));
     const toAdd = [...new Set([...uncovered, ...DEFAULT_IGNORE_ENTRIES])].filter((e) => !existingSet.has(e));
     if (toAdd.length > 0) {
-      const header = prev.trim() ? '\n\n# Added by EcoGravity v3.0.0\n' : '# EcoGravity v3.0.0 — .claudeignore\n';
+      const header = prev.trim() ? '\n\n# Added by EcoLogic v3.0.1\n' : '# EcoLogic v3.0.1 — .claudeignore\n';
       writeFileSync(target, prev.trimEnd() + header + toAdd.join('\n') + '\n', 'utf8');
       console.log(`Fichier ignore mis à jour : ${target} (+${toAdd.length} règles)`);
     } else {
@@ -80,7 +80,7 @@ function main() {
     return;
   }
 
-  console.log('=== EcoGravity v3.0.0 — Audit Claude Code ===');
+  console.log('=== EcoLogic v3.0.1 — Audit Claude Code ===');
   console.log(`Projet       : ${cwd}`);
   console.log(`RTK          : ${rtk ? `actif (${rtk})` : 'absent (fallback eco-distill actif)'}`);
   console.log(`StatusLine   : ${settings?.statusLine?.command ? 'actif' : 'inactif'}`);

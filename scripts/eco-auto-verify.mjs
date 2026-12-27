@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// EcoGravity — eco-auto-verify.mjs
+// EcoLogic — eco-auto-verify.mjs
 // Vérifie la syntaxe d'un fichier juste après edit_file/write_file sans jamais l'exécuter.
 // Zéro jeton si le fichier est valide ; injecte l'erreur exacte au PreInvocation suivant sinon.
 
@@ -147,7 +147,7 @@ try {
     out({
       injectSteps: [{
         systemMessage: {
-          systemMessage: `EcoGravity Auto-Verify : erreur de syntaxe détectée juste après modification de « ${name} » : ${data.error}. Corrige ce fichier immédiatement avant toute autre action.`
+          systemMessage: `EcoLogic Auto-Verify : erreur de syntaxe détectée juste après modification de « ${name} » : ${data.error}. Corrige ce fichier immédiatement avant toute autre action.`
         }
       }]
     });

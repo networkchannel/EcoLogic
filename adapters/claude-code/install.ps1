@@ -7,7 +7,7 @@ $ErrorActionPreference = 'Stop'
 $adapterDir = $PSScriptRoot
 $repoRoot = Split-Path (Split-Path $adapterDir -Parent) -Parent
 $claudeDir = Join-Path $env:USERPROFILE '.claude'
-$ecoDir = Join-Path $claudeDir 'ecogravity'
+$ecoDir = Join-Path $claudeDir 'ecologic'
 $settingsPath = Join-Path $claudeDir 'settings.json'
 
 function Read-Settings {
@@ -31,19 +31,21 @@ function Save-Settings($obj) {
 }
 
 if ($Uninstall) {
-  Write-Host 'Désinstallation de EcoGravity pour Claude Code...' -ForegroundColor Yellow
+  Write-Host 'Désinstallation de EcoLogic pour Claude Code...' -ForegroundColor Yellow
   if (Get-Command claude -ErrorAction SilentlyContinue) {
+    & claude plugin uninstall ecologic@ecologic 2>$null | Out-Null
     & claude plugin uninstall ecogravity@ecogravity 2>$null | Out-Null
+    & claude plugin marketplace remove ecogravity 2>$null | Out-Null
   }
   if (Test-Path $settingsPath) {
     $s = Read-Settings
-    if ($s.PSObject.Properties['statusLine'] -and $s.statusLine.command -match 'ecogravity') {
+    if ($s.PSObject.Properties['statusLine'] -and $s.statusLine.command -match 'ecologic|ecogravity') {
       $s.PSObject.Properties.Remove('statusLine')
     }
     if ($s.PSObject.Properties['hooks']) {
       foreach ($prop in @($s.hooks.PSObject.Properties)) {
         $kept = @($prop.Value | Where-Object {
-          ($_.hooks | ConvertTo-Json -Compress) -notmatch 'ecogravity'
+          ($_.hooks | ConvertTo-Json -Compress) -notmatch 'ecologic|ecogravity'
         })
         if ($kept.Count -eq 0) { $s.hooks.PSObject.Properties.Remove($prop.Name) }
         else { $s.hooks.($prop.Name) = $kept }
@@ -54,17 +56,27 @@ if ($Uninstall) {
     }
     Save-Settings $s
   }
+  $legacyEcoDir = Join-Path $claudeDir 'ecogravity'
+  if (Test-Path $legacyEcoDir) { Remove-Item $legacyEcoDir -Recurse -Force }
   if (Test-Path $ecoDir) { Remove-Item $ecoDir -Recurse -Force }
-  Write-Host 'EcoGravity retiré de Claude Code.' -ForegroundColor Green
+  Write-Host 'EcoLogic retiré de Claude Code.' -ForegroundColor Green
   return
 }
 
 if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
-  throw 'Node.js est requis pour exécuter les hooks EcoGravity.'
+  throw 'Node.js est requis pour exécuter les hooks EcoLogic.'
 }
 
 New-Item -ItemType Directory -Path (Join-Path $ecoDir 'scripts') -Force | Out-Null
 Copy-Item (Join-Path $adapterDir 'scripts\*') (Join-Path $ecoDir 'scripts') -Force
+
+# Nettoyage de l'ancienne installation EcoGravity si présente
+$legacyEcoDir = Join-Path $claudeDir 'ecogravity'
+if (Test-Path $legacyEcoDir) { Remove-Item $legacyEcoDir -Recurse -Force }
+if (Get-Command claude -ErrorAction SilentlyContinue) {
+  & claude plugin uninstall ecogravity@ecogravity 2>$null | Out-Null
+  & claude plugin marketplace remove ecogravity 2>$null | Out-Null
+}
 
 # Tente l'installation officielle via le marketplace local Claude Code
 $pluginInstalled = $false
@@ -72,10 +84,10 @@ if (Get-Command claude -ErrorAction SilentlyContinue) {
   try {
     & claude plugin marketplace add $repoRoot 2>&1 | Out-Null
     if ($LASTEXITCODE -eq 0) {
-      & claude plugin install ecogravity@ecogravity 2>&1 | Out-Null
+      & claude plugin install ecologic@ecologic 2>&1 | Out-Null
       if ($LASTEXITCODE -eq 0) {
         $pluginInstalled = $true
-        Write-Host 'Plugin ecogravity@ecogravity installé via claude plugin.' -ForegroundColor Green
+        Write-Host 'Plugin ecologic@ecologic installé via claude plugin.' -ForegroundColor Green
       }
     }
   } catch {
@@ -98,7 +110,7 @@ if (-not $pluginInstalled) {
     $existing = @()
     if ($s.hooks.PSObject.Properties[$evt.Name]) {
       $existing = @($s.hooks.($evt.Name) | Where-Object {
-        ($_.hooks | ConvertTo-Json -Compress) -notmatch 'ecogravity'
+        ($_.hooks | ConvertTo-Json -Compress) -notmatch 'ecologic|ecogravity'
       })
     }
     $merged = @($existing) + @($evt.Value)
@@ -142,4 +154,4 @@ foreach ($key in $recommendedEnv.Keys) {
 }
 
 Save-Settings $s
-Write-Host "EcoGravity v3.0.0 Claude Code prêt ($settingsPath)." -ForegroundColor Green
+Write-Host "EcoLogic v3.0.1 Claude Code prêt ($settingsPath)." -ForegroundColor Green

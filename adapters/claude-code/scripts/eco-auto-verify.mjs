@@ -20,7 +20,7 @@ function main() {
     writeJson({
       hookSpecificOutput: {
         hookEventName: 'PostToolUse',
-        additionalContext: `EcoGravity Auto-Verify — erreur syntaxique détectée : ${err}. Corrige-la avant de continuer.`,
+        additionalContext: `EcoLogic Auto-Verify — erreur syntaxique détectée : ${err}. Corrige-la avant de continuer.`,
       },
     });
     return;

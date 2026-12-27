@@ -105,7 +105,7 @@ static class Program
             bool hasBundle = Installer.HasEmbeddedBundle();
             lines.Add($"Version : {Installer.EmbeddedVersion()}");
             lines.Add($"Bundle embarqué : {(hasBundle ? "OK" : "ABSENT")}");
-            if (!hasBundle) throw new Exception("EcoGravity.plugin-bundle.zip manquant");
+            if (!hasBundle) throw new Exception("EcoLogic.plugin-bundle.zip manquant");
             bool cLogo = File.Exists(Path.Combine(Settings.PluginDir, "assets", "cosmic-logo.svg"));
             bool cAgent = File.Exists(Path.Combine(Settings.PluginDir, "agents", "cosmic.md"));
             bool cRouter = File.Exists(Path.Combine(Settings.PluginDir, "scripts", "eco-cosmic-router.mjs"));

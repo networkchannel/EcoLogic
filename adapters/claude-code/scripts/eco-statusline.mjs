@@ -76,5 +76,5 @@ function main() {
 try {
   main();
 } catch {
-  process.stdout.write('[EcoGravity]\n');
+  process.stdout.write('[EcoLogic]\n');
 }

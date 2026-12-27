@@ -5,7 +5,7 @@
 $ErrorActionPreference = 'Stop'
 $adapterDir = $PSScriptRoot
 $codexDir = Join-Path $env:USERPROFILE '.codex'
-$ecoDir = Join-Path $codexDir 'ecogravity'
+$ecoDir = Join-Path $codexDir 'ecologic'
 $skillsDst = Join-Path $codexDir 'skills'
 $hooksPath = Join-Path $codexDir 'hooks.json'
 $configPath = Join-Path $codexDir 'config.toml'
@@ -17,14 +17,16 @@ function Backup-File($path) {
 }
 
 function Update-CodexConfig($removeOnly) {
-  $markerStart = '# BEGIN ECOGRAVITY'
-  $markerEnd = '# END ECOGRAVITY'
+  $markerStart = '# BEGIN ECOLOGIC'
+  $markerEnd = '# END ECOLOGIC'
   $raw = if (Test-Path $configPath) { [System.IO.File]::ReadAllText($configPath, [System.Text.Encoding]::UTF8) } else { '' }
   Backup-File $configPath
 
-  # Retire tout ancien bloc délimité EcoGravity
+  # Retire tout ancien bloc délimité EcoLogic ou EcoGravity
   $pattern = "(?s)\r?\n?$([regex]::Escape($markerStart)).*?$([regex]::Escape($markerEnd))\r?\n?"
   $clean = [regex]::Replace($raw, $pattern, "`n")
+  $legacyPattern = "(?s)\r?\n?$([regex]::Escape('# BEGIN ECOGRAVITY')).*?$([regex]::Escape('# END ECOGRAVITY'))\r?\n?"
+  $clean = [regex]::Replace($clean, $legacyPattern, "`n")
 
   if ($removeOnly) {
     [System.IO.File]::WriteAllText($configPath, $clean.TrimEnd() + "`n", (New-Object System.Text.UTF8Encoding($false)))
@@ -110,25 +112,29 @@ function Update-CodexConfig($removeOnly) {
 }
 
 if ($Uninstall) {
-  Write-Host 'Désinstallation de EcoGravity pour OpenAI Codex...' -ForegroundColor Yellow
+  Write-Host 'Désinstallation de EcoLogic pour OpenAI Codex...' -ForegroundColor Yellow
   if (Test-Path $hooksPath) {
     Backup-File $hooksPath
-    node -e "const fs=require('fs'),p=process.argv[1];const d=JSON.parse(fs.readFileSync(p,'utf8'));const h=d.hooks?d.hooks:{};for(const k of Object.keys(h)){h[k]=h[k].filter(g=>!JSON.stringify(g).includes('ecogravity'));if(!h[k].length)delete h[k];}fs.writeFileSync(p,JSON.stringify({hooks:h},null,2)+'\n');" $hooksPath
+    node -e "const fs=require('fs'),p=process.argv[1];const d=JSON.parse(fs.readFileSync(p,'utf8'));const h=d.hooks?d.hooks:{};for(const k of Object.keys(h)){h[k]=h[k].filter(g=>!/ecologic|ecogravity/.test(JSON.stringify(g)));if(!h[k].length)delete h[k];}fs.writeFileSync(p,JSON.stringify({hooks:h},null,2)+'\n');" $hooksPath
   }
   if (Test-Path $configPath) { Update-CodexConfig $true }
   foreach ($s in @('eco-fresh', 'eco-concis', 'eco-audit')) {
     $sd = Join-Path $skillsDst $s
     if (Test-Path $sd) { Remove-Item $sd -Recurse -Force }
   }
+  $legacyEcoDir = Join-Path $codexDir 'ecogravity'
+  if (Test-Path $legacyEcoDir) { Remove-Item $legacyEcoDir -Recurse -Force }
   if (Test-Path $ecoDir) { Remove-Item $ecoDir -Recurse -Force }
-  Write-Host 'EcoGravity retiré de OpenAI Codex.' -ForegroundColor Green
+  Write-Host 'EcoLogic retiré de OpenAI Codex.' -ForegroundColor Green
   return
 }
 
 if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
-  throw 'Node.js est requis pour exécuter les hooks EcoGravity.'
+  throw 'Node.js est requis pour exécuter les hooks EcoLogic.'
 }
 
+$legacyEcoDir = Join-Path $codexDir 'ecogravity'
+if (Test-Path $legacyEcoDir) { Remove-Item $legacyEcoDir -Recurse -Force }
 New-Item -ItemType Directory -Path (Join-Path $ecoDir 'scripts') -Force | Out-Null
 New-Item -ItemType Directory -Path $skillsDst -Force | Out-Null
 Copy-Item (Join-Path $adapterDir 'scripts\*') (Join-Path $ecoDir 'scripts') -Force
@@ -155,7 +161,7 @@ const tpl=JSON.parse(fs.readFileSync(tplPath,'utf8').replaceAll('__ECO_CODEX_DIR
 const merged={};
 for(const [k,v] of Object.entries(cur.hooks)){
   if(!Array.isArray(v)) continue;
-  const kept=v.filter(g=>!JSON.stringify(g).includes('ecogravity'));
+  const kept=v.filter(g=>!/ecologic|ecogravity/.test(JSON.stringify(g)));
   if(kept.length) merged[k]=kept;
 }
 for(const [k,v] of Object.entries(tpl.hooks)){
@@ -168,5 +174,5 @@ if ($LASTEXITCODE -ne 0) { throw 'Échec de fusion de ~/.codex/hooks.json' }
 
 Update-CodexConfig $false
 
-Write-Host "EcoGravity OpenAI Codex prêt ($hooksPath, $configPath)." -ForegroundColor Green
-Write-Host 'Ouvre une session Codex et lance /hooks pour approuver les nouveaux hooks EcoGravity.' -ForegroundColor Cyan
+Write-Host "EcoLogic OpenAI Codex prêt ($hooksPath, $configPath)." -ForegroundColor Green
+Write-Host 'Ouvre une session Codex et lance /hooks pour approuver les nouveaux hooks EcoLogic.' -ForegroundColor Cyan

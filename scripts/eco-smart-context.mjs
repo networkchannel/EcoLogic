@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// EcoGravity — eco-smart-context.mjs
+// EcoLogic — eco-smart-context.mjs
 // Hook SessionStart : injecte un mini-brief structuré (stack, arborescence, git, leçons mémoire)
 // strictement plafonné à 1 600 caractères (~400 jetons max) pour réduire les lectures d'orientation.
 
@@ -121,7 +121,7 @@ try {
   const ws = (Array.isArray(e.workspacePaths) && e.workspacePaths[0]) || e.cwd || "";
   if (!isProjectRoot(ws)) out({});
 
-  const parts = [`EcoGravity Smart Context — ${basename(ws)}`];
+  const parts = [`EcoLogic Smart Context — ${basename(ws)}`];
   const stack = detectStack(ws);
   if (stack.length) parts.push(`Stack : ${stack.join(" | ")}`);
 

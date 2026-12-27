@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import {
+  cpSync,
   existsSync,
   mkdirSync,
   readFileSync,
@@ -27,7 +28,16 @@ export function writeJson(obj) {
 }
 
 export function dataDir(platform) {
-  const dir = join(homedir(), '.ecogravity', platform);
+  const dir = join(homedir(), '.ecologic', platform);
+  const legacy = join(homedir(), '.ecogravity', platform);
+  if (!existsSync(dir) && existsSync(legacy)) {
+    try {
+      mkdirSync(dir, { recursive: true });
+      cpSync(legacy, dir, { recursive: true, force: false });
+    } catch {
+      // Non-blocking legacy migration
+    }
+  }
   mkdirSync(dir, { recursive: true });
   return dir;
 }
@@ -273,7 +283,7 @@ const LOCK_FILES = new Set([
   'go.sum', 'Pipfile.lock', 'flake.lock',
 ]);
 
-export function loadIgnorePatterns(cwd, extraFiles = ['.claudeignore', '.ecogravityignore']) {
+export function loadIgnorePatterns(cwd, extraFiles = ['.claudeignore', '.ecologicignore', '.ecogravityignore']) {
   const patterns = [];
   const base = resolve(String(cwd || process.cwd()));
   for (const name of extraFiles) {
@@ -316,7 +326,7 @@ function globToRegex(pat) {
   }
 }
 
-export function isIgnoredPath(filePath, cwd, extraFiles = ['.claudeignore', '.ecogravityignore']) {
+export function isIgnoredPath(filePath, cwd, extraFiles = ['.claudeignore', '.ecologicignore', '.ecogravityignore']) {
   const norm = String(filePath || '').replace(/\\/g, '/');
   const baseName = basename(norm);
   const ext = extname(baseName).toLowerCase();

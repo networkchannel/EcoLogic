@@ -186,7 +186,7 @@ sealed class Watcher : IDisposable
                                 await Task.Delay(2000);
                                 if (Stopping || Client == null) return;
                                 if ((await Client.Read(convId))?.State == "RUN_STATE_IDLE")
-                                    await Client.SendText(convId, $"EcoGravity Persistent Mode : la commande bloquée « {shortSum} » a été arrêtée après {cfg.stallSeconds}s sans activité. Contourne le blocage et poursuis la tâche en cours.");
+                                    await Client.SendText(convId, $"EcoLogic Persistent Mode : la commande bloquée « {shortSum} » a été arrêtée après {cfg.stallSeconds}s sans activité. Contourne le blocage et poursuis la tâche en cours.");
                             } catch { }
                         });
                     }

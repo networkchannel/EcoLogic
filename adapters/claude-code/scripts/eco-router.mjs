@@ -12,9 +12,9 @@ import {
 
 // Delta-only v3.0.0 : silence {} sur low/medium et sur niveaux inchangés pour 0 bruit de contexte.
 const ACTIONABLE_HINTS = {
-  scout: 'EcoGravity [SCOUT] : exploration multi-fichiers — délègue à `eco-scout` (Haiku) pour préserver le contexte principal.',
-  high: 'EcoGravity [HIGH] : tâche complexe — pense à `/effort high` si ce n’est pas déjà actif.',
-  xhigh: 'EcoGravity [XHIGH] : tâche critique multi-domaine — recommande `/effort max` (ou mode plan) avant d’éditer.',
+  scout: 'EcoLogic [SCOUT] : exploration multi-fichiers — délègue à `eco-scout` (Haiku) pour préserver le contexte principal.',
+  high: 'EcoLogic [HIGH] : tâche complexe — pense à `/effort high` si ce n’est pas déjà actif.',
+  xhigh: 'EcoLogic [XHIGH] : tâche critique multi-domaine — recommande `/effort max` (ou mode plan) avant d’éditer.',
 };
 
 function main() {

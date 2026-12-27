@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>EcoGravity</title>
+<title>EcoLogic</title>
 <script src="/preload.js"></script>
 <style>
 :root {
@@ -1623,7 +1623,7 @@ button, input { font: inherit; color: inherit; }
         <line x1="2.2" y1="8" x2="13.8" y2="8"/>
         <line x1="8" y1="8" x2="8" y2="13.8"/>
       </svg>
-      <span class="brand-name">EcoGravity</span>
+      <span class="brand-name">EcoLogic</span>
     </div>
 
     <nav class="nav" role="tablist" aria-label="Navigation">
@@ -2236,7 +2236,7 @@ const ADDON_COPY = {
 };
 
 const INTEL_IDS = new Set(['auto-verify', 'smart-context', 'project-memory', 'cosmic', 'user-memory', 'memory-mcp']);
-const GUIDE_KEY = 'ecogravity_guide_dismissed_v24';
+const GUIDE_KEY = 'ecologic_guide_dismissed_v3';
 const RELOAD_COUNTDOWN_MS = 12000;
 
 let noteTimer = null;
@@ -2590,7 +2590,7 @@ function renderTechDetails(x) {
     box.appendChild(make('span', 'kv-k', k));
     box.appendChild(make('span', 'kv-v', v));
   };
-  add('Version', `EcoGravity ${x.version || '2.4.0'}`);
+  add('Version', `EcoLogic ${x.version || '3.0.1'}`);
   add('Moniteur', x.online ? 'en ligne' : 'arrêté');
   add('Antigravity', x.connected ? 'connecté' : 'en attente');
   add('Hooks de protection', x.hooksActive ? 'actifs' : 'inactifs');
@@ -3101,7 +3101,7 @@ function renderAddonsTab() {
     if (a.conflict) {
       stateLabel = 'Doublon';
       stateCls = 'state-txt is-warn';
-      stateTip = 'Actif dans EcoGravity et quota-optimizer à la fois.';
+      stateTip = 'Actif dans EcoLogic et quota-optimizer à la fois.';
     } else if (a.configured && a.managedBy === 'quota-optimizer') {
       stateLabel = 'Actif (externe)';
       stateCls = 'state-txt is-ok';
@@ -3458,7 +3458,7 @@ function checkHotUiReload(x) {
     || (x.bootId && initialBootId && x.bootId !== initialBootId);
   if (changed) {
     reloadingUi = true;
-    const toast = make('div', 'ui-toast', 'Mise à jour du panneau EcoGravity…');
+    const toast = make('div', 'ui-toast', 'Mise à jour du panneau EcoLogic…');
     document.body.appendChild(toast);
     setTimeout(() => location.reload(), 800);
   }

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// EcoGravity v3.0.0 — eco-read-guard.mjs
+// EcoLogic v3.0.0 — eco-read-guard.mjs
 // Hook PreToolUse (read_file) + PreInvocation (injection Smart Outline 1-shot).
 // - Bloque binaires, archives, lockfiles, minifiés, dossiers parasites et .antigravityignore.
 // - Read-Once Deduplication (compaction-aware, mtime+size, TTL 20 min, override auto au 2e essai).
@@ -287,7 +287,7 @@ function handlePreInvocation(payload) {
     process.stdout.write("{}");
     process.exit(0);
   }
-  const msg = `[EcoGravity Smart Outline — ${info.file} (${info.totalLines} l., tranche affichée L${info.shownStart}-L${info.shownEnd})] ${info.symbols.join(" | ")}`;
+  const msg = `[EcoLogic Smart Outline — ${info.file} (${info.totalLines} l., tranche affichée L${info.shownStart}-L${info.shownEnd})] ${info.symbols.join(" | ")}`;
   process.stdout.write(JSON.stringify({
     injectSteps: [{ systemMessage: { systemMessage: msg } }]
   }));
@@ -315,19 +315,19 @@ try {
   const base = basename(lower);
 
   if (MEDIA_EXTS.has(ext)) allow();
-  if (BINARY_EXTS.has(ext)) deny(`EcoGravity Read Guard : fichier binaire/archive ignoré (${ext}).`, Math.min(safeFileSize(filePath), READ_FILE_CAP_BYTES));
-  if (NOISE_FILES.has(base)) deny(`EcoGravity Read Guard : lockfile ignoré (${base}).`, Math.min(safeFileSize(filePath), READ_FILE_CAP_BYTES));
-  if (NOISE_SUFFIXES.some(s => lower.endsWith(s))) deny(`EcoGravity Read Guard : fichier minifié/map ignoré (${base}).`, Math.min(safeFileSize(filePath), READ_FILE_CAP_BYTES));
+  if (BINARY_EXTS.has(ext)) deny(`EcoLogic Read Guard : fichier binaire/archive ignoré (${ext}).`, Math.min(safeFileSize(filePath), READ_FILE_CAP_BYTES));
+  if (NOISE_FILES.has(base)) deny(`EcoLogic Read Guard : lockfile ignoré (${base}).`, Math.min(safeFileSize(filePath), READ_FILE_CAP_BYTES));
+  if (NOISE_SUFFIXES.some(s => lower.endsWith(s))) deny(`EcoLogic Read Guard : fichier minifié/map ignoré (${base}).`, Math.min(safeFileSize(filePath), READ_FILE_CAP_BYTES));
 
   const parts = filePath.split(/[\\/]+/).map(p => p.toLowerCase());
   const noiseDir = parts.slice(0, -1).find(p => NOISE_DIRS.has(p));
   if (noiseDir && !lower.includes(`${sep}plugins${sep}`)) {
-    deny(`EcoGravity Read Guard : dossier parasite ignoré (${noiseDir}).`, Math.min(safeFileSize(filePath), READ_FILE_CAP_BYTES));
+    deny(`EcoLogic Read Guard : dossier parasite ignoré (${noiseDir}).`, Math.min(safeFileSize(filePath), READ_FILE_CAP_BYTES));
   }
 
   const matchedRule = isIgnoredByFile(filePath);
   if (matchedRule) {
-    deny(`EcoGravity Read Guard : exclu par .antigravityignore (${matchedRule}).`, Math.min(safeFileSize(filePath), READ_FILE_CAP_BYTES));
+    deny(`EcoLogic Read Guard : exclu par .antigravityignore (${matchedRule}).`, Math.min(safeFileSize(filePath), READ_FILE_CAP_BYTES));
   }
 
   let st;
@@ -350,7 +350,7 @@ try {
   const hasEnd = Number.isInteger(endLine) && endLine >= 1;
 
   if (isWideLineFile(filePath) && size > MAX_DATA_BYTES && !(hasStart && hasEnd && endLine - startLine <= 25)) {
-    deny(`EcoGravity Read Guard : fichier à lignes très longues/minifié (${Math.round(size / 1024)} Ko). Utilise une recherche ciblée.`, Math.min(size, READ_FILE_CAP_BYTES));
+    deny(`EcoLogic Read Guard : fichier à lignes très longues/minifié (${Math.round(size / 1024)} Ko). Utilise une recherche ciblée.`, Math.min(size, READ_FILE_CAP_BYTES));
   }
 
   const isData = DATA_EXTS.has(ext);
@@ -391,7 +391,7 @@ try {
   if (dedup.duplicate) {
     const rangeTxt = finalEnd < 1e9 ? `L${finalStart}-${finalEnd}` : "complet";
     deny(
-      `EcoGravity Read-Once : « ${base} » (${rangeTxt}) est déjà en contexte et inchangé. Réutilise le contenu déjà lu (ou relance immédiatement ce read_file pour forcer une relecture).`,
+      `EcoLogic Read-Once : « ${base} » (${rangeTxt}) est déjà en contexte et inchangé. Réutilise le contenu déjà lu (ou relance immédiatement ce read_file pour forcer une relecture).`,
       Math.min(size, READ_FILE_CAP_BYTES),
       "deduped"
     );

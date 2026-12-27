@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// EcoGravity v3.0.0 — eco-audit.mjs (OpenAI Codex)
+// EcoLogic v3.0.1 — eco-audit.mjs (OpenAI Codex)
 // Bilan quota/hooks/config.toml/RTK + détection des dossiers lourds non ignorés (+ --write-ignore).
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -47,8 +47,8 @@ function main() {
 
   const ignorePath = existsSync(join(cwd, '.codexignore'))
     ? join(cwd, '.codexignore')
-    : (existsSync(join(cwd, '.ecogravityignore')) ? join(cwd, '.ecogravityignore') : '');
-  const existingPatterns = loadIgnorePatterns(cwd, ['.codexignore', '.ecogravityignore']);
+    : (existsSync(join(cwd, '.ecologicignore')) ? join(cwd, '.ecologicignore') : (existsSync(join(cwd, '.ecogravityignore')) ? join(cwd, '.ecogravityignore') : ''));
+  const existingPatterns = loadIgnorePatterns(cwd, ['.codexignore', '.ecologicignore', '.ecogravityignore']);
   const heavyDirs = scanHeavyDirs(cwd);
   const uncovered = heavyDirs.filter((d) => !existingPatterns.some((p) => p.replace(/\/$/, '') === d.replace(/\/$/, '')));
 
@@ -58,7 +58,7 @@ function main() {
     const existingSet = new Set(prev.split(/\r?\n/).map((l) => l.trim()).filter(Boolean));
     const toAdd = [...new Set([...uncovered, ...DEFAULT_IGNORE_ENTRIES])].filter((e) => !existingSet.has(e));
     if (toAdd.length > 0) {
-      const header = prev.trim() ? '\n\n# Added by EcoGravity v3.0.0\n' : '# EcoGravity v3.0.0 — .codexignore\n';
+      const header = prev.trim() ? '\n\n# Added by EcoLogic v3.0.1\n' : '# EcoLogic v3.0.1 — .codexignore\n';
       writeFileSync(target, prev.trimEnd() + header + toAdd.join('\n') + '\n', 'utf8');
       console.log(`Fichier ignore mis à jour : ${target} (+${toAdd.length} règles)`);
     } else {
@@ -67,7 +67,7 @@ function main() {
     return;
   }
 
-  console.log('=== EcoGravity v3.0.0 — Audit OpenAI Codex ===');
+  console.log('=== EcoLogic v3.0.1 — Audit OpenAI Codex ===');
   console.log(`Projet       : ${cwd}`);
   console.log(`Hooks actifs : ${hookEvents.length ? hookEvents.join(', ') : 'aucun'}`);
   console.log(`Features     : hooks=${hasHooksFlag}, memories=${hasMemFlag}, shell_snapshot=${hasSnapFlag}`);

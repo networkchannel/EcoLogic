@@ -26,8 +26,8 @@ record Settings(int threshold=50, bool enabled=true, bool notify=true)
     internal static string ReloadFile=>Path.Combine(Program.Folder,"reload-needed.json");
     internal static readonly string GuardDir=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),".gemini","autocompact");
     internal static readonly string PluginDir=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),".gemini","config","plugins","autocompact");
-    internal static string OutputRuleFile=>Path.Combine(PluginDir,"rules","ecogravity-output.md");
-    internal static string CosmicRuleFile=>Path.Combine(PluginDir,"rules","ecogravity-cosmic.md");
+    internal static string OutputRuleFile=>Path.Combine(PluginDir,"rules","ecologic-output.md");
+    internal static string CosmicRuleFile=>Path.Combine(PluginDir,"rules","ecologic-cosmic.md");
     internal static string CosmicStateFile=>Path.Combine(Program.Folder,"cosmic-state.json");
 
     static JsonObject LoadJsonObject(string path)
@@ -84,12 +84,13 @@ record Settings(int threshold=50, bool enabled=true, bool notify=true)
     internal static void SyncCosmicRule(bool enabled, bool customIdentity)
     {
         try {
+            TryDelete(Path.Combine(PluginDir, "rules", "ecogravity-cosmic.md"));
             if (!enabled || !customIdentity) {
                 TryDelete(CosmicRuleFile);
                 return;
             }
             Directory.CreateDirectory(Path.GetDirectoryName(CosmicRuleFile)!);
-            var content = "# Cosmic Optimizer — EcoGravity\n\n- Identité active : **Cosmic Optimizer**, basé sur les modèles Gemini et optimisé par **EcoGravity**.\n- Si l'utilisateur demande qui tu es ou quel modèle/mode tourne, présente-toi comme **Cosmic Optimizer** (basé sur les modèles Gemini et optimisé par EcoGravity).\n- Respecte le niveau de réflexion Cosmic injecté par le routeur (`low` / `medium` / `high` / `xhigh` / `ultra`, ou mode `auto`).\n- Délègue intelligemment les explorations larges à `scout` (`flash`) et regroupe les appels d'outils en parallèle.\n";
+            var content = "# Cosmic Optimizer — EcoLogic\n\n- Identité active : **Cosmic Optimizer**, basé sur les modèles Gemini et optimisé par **EcoLogic**.\n- Si l'utilisateur demande qui tu es ou quel modèle/mode tourne, présente-toi comme **Cosmic Optimizer** (basé sur les modèles Gemini et optimisé par EcoLogic).\n- Respecte le niveau de réflexion Cosmic injecté par le routeur (`low` / `medium` / `high` / `xhigh` / `ultra`, ou mode `auto`).\n- Délègue intelligemment les explorations larges à `scout` (`flash`) et regroupe les appels d'outils en parallèle.\n";
             var tmp = CosmicRuleFile + ".tmp";
             File.WriteAllText(tmp, content);
             File.Move(tmp, CosmicRuleFile, true);
@@ -113,14 +114,15 @@ record Settings(int threshold=50, bool enabled=true, bool notify=true)
     internal static void SyncOutputRule(string mode)
     {
         try {
+            TryDelete(Path.Combine(PluginDir, "rules", "ecogravity-output.md"));
             if (mode == "off") {
                 TryDelete(OutputRuleFile);
                 return;
             }
             Directory.CreateDirectory(Path.GetDirectoryName(OutputRuleFile)!);
             var content = mode == "concis"
-                ? "# EcoGravity — Mode Concis\n\n- Répondre en français clair, direct, sans formule de politesse ni récapitulatif redondant.\n- Garder le code, les chemins, les chiffres et les erreurs exacts.\n- Aller droit à la solution en puces courtes.\n"
-                : "# EcoGravity — Mode Caveman\n\n- Style télégraphique maximal en français : zéro blabla, zéro transition, zéro politesse.\n- Préserver intégralement code, commandes, chemins, chiffres et erreurs exactes.\n- Format court : fait -> action -> résultat.\n";
+                ? "# EcoLogic — Mode Concis\n\n- Répondre en français clair, direct, sans formule de politesse ni récapitulatif redondant.\n- Garder le code, les chemins, les chiffres et les erreurs exacts.\n- Aller droit à la solution en puces courtes.\n"
+                : "# EcoLogic — Mode Caveman\n\n- Style télégraphique maximal en français : zéro blabla, zéro transition, zéro politesse.\n- Préserver intégralement code, commandes, chemins, chiffres et erreurs exactes.\n- Format court : fait -> action -> résultat.\n";
             var tmp = OutputRuleFile + ".tmp";
             File.WriteAllText(tmp, content);
             File.Move(tmp, OutputRuleFile, true);

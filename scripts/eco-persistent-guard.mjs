@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// EcoGravity — eco-persistent-guard.mjs
+// EcoLogic — eco-persistent-guard.mjs
 // Hooks PreToolUse + PostToolUse + PreInvocation + Stop pour empêcher
 // les commandes terminal bloquantes et les boucles infinies (100 % Node.js, fail-open).
 
@@ -133,7 +133,7 @@ function handlePreToolUse(e, cfg, state, statePath) {
       recordStat("loop", `Commande bloquante bloquée (${blockedReason})`);
       return {
         decision: "deny",
-        reason: `EcoGravity Persistent Mode : ${blockedReason} bloquée pour éviter un freeze. Utilise une variante non interactive.`
+        reason: `EcoLogic Persistent Mode : ${blockedReason} bloquée pour éviter un freeze. Utilise une variante non interactive.`
       };
     }
     const nextCmd = addNonInteractiveFlags(cmd);
@@ -170,7 +170,7 @@ function handlePreToolUse(e, cfg, state, statePath) {
       recordStat("loop", `Boucle coupée : ${toolName}`);
       return {
         decision: "deny",
-        reason: `EcoGravity Persistent Mode : ${why}. Change d'approche ou diagnostique la cause avant de réessayer.`
+        reason: `EcoLogic Persistent Mode : ${why}. Change d'approche ou diagnostique la cause avant de réessayer.`
       };
     }
   }
@@ -206,7 +206,7 @@ function handlePreInvocation(e, cfg, id, state, statePath) {
       const summary = String(info.summary || "commande terminal").slice(0, 80);
       injectSteps.push({
         systemMessage: {
-          systemMessage: `EcoGravity Persistent Mode : la tâche bloquée « ${summary} » a été interrompue automatiquement après inactivité. Contourne la cause (timeout plus court, option non interactive ou autre commande) et termine la tâche en cours.`,
+          systemMessage: `EcoLogic Persistent Mode : la tâche bloquée « ${summary} » a été interrompue automatiquement après inactivité. Contourne la cause (timeout plus court, option non interactive ou autre commande) et termine la tâche en cours.`,
           metadata: { user_markdown: "> ✦　**Persistent Mode · tâche terminal bloquée libérée**" }
         }
       });
@@ -219,7 +219,7 @@ function handlePreInvocation(e, cfg, id, state, statePath) {
     recordStat("loop", `Recadrage après erreurs répétées (${tool})`);
     injectSteps.push({
       systemMessage: {
-        systemMessage: `EcoGravity Persistent Mode : ${state.consecutiveErrors} erreurs consécutives détectées (dernière sur ${tool}). Arrête de répéter la même tentative, inspecte l'erreur racine et change de méthode.`
+        systemMessage: `EcoLogic Persistent Mode : ${state.consecutiveErrors} erreurs consécutives détectées (dernière sur ${tool}). Arrête de répéter la même tentative, inspecte l'erreur racine et change de méthode.`
       }
     });
   }
@@ -249,7 +249,7 @@ function handleStop(e, cfg, id, state, statePath) {
   recordStat("continue", `Reprise auto après ${e.terminationReason}`);
   return {
     decision: "continue",
-    reason: "EcoGravity Persistent Mode : reprise automatique après interruption. Contourne l'obstacle avec une autre approche et termine proprement."
+    reason: "EcoLogic Persistent Mode : reprise automatique après interruption. Contourne l'obstacle avec une autre approche et termine proprement."
   };
 }
 

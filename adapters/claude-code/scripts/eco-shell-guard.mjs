@@ -22,7 +22,7 @@ function deny(reason) {
     hookSpecificOutput: {
       hookEventName: 'PreToolUse',
       permissionDecision: 'deny',
-      permissionDecisionReason: `EcoGravity : ${reason}`,
+      permissionDecisionReason: `EcoLogic : ${reason}`,
     },
   });
 }
@@ -47,7 +47,7 @@ function main() {
   const dumpMatch = cmd.match(/^\s*(?:cat|head|tail|type|Get-Content|gc)\s+(?:-[^\s]+\s+)*["']?([^\s"'|;&]+)["']?/i);
   if (dumpMatch) {
     const target = dumpMatch[1];
-    const ignored = isIgnoredPath(target, input.cwd || process.cwd(), ['.claudeignore', '.ecogravityignore']);
+    const ignored = isIgnoredPath(target, input.cwd || process.cwd(), ['.claudeignore', '.ecologicignore', '.ecogravityignore']);
     if (ignored) {
       deny(`lecture shell bloquée sur ${target} (${ignored.reason}). Utilise grep/rg ciblé.`);
       return;

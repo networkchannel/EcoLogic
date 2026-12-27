@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// EcoGravity — context-fresh.mjs
+// EcoLogic — context-fresh.mjs
 // Moteur du module facultatif Contexte Frais :
 // - Détection automatique de la taille du contexte (4 paliers couleur)
 // - Synthèse propre & sans secrets d'une conversation depuis transcript.jsonl
@@ -448,7 +448,7 @@ export async function createFreshConversation(params = {}, deps = {}) {
 
   const body = {
     title,
-    tags: ["ecogravity-fresh"],
+    tags: ["ecologic-fresh"],
     model,
     prompt: [{ text: prompt }]
   };

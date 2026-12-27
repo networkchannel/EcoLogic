@@ -14,10 +14,10 @@ import {
 // - Ne conseille JAMAIS de changer de profil Codex en milieu de session (casserait le prompt cache).
 // - Silence {} sur low/medium ; n'injecte que scout (exploration) ou profil au tour 1 (high/xhigh).
 const TURN1_HINTS = {
-  high: 'EcoGravity [HIGH] : tâche complexe — profil dédié disponible pour une nouvelle session : `codex -p eco-high`.',
-  xhigh: 'EcoGravity [XHIGH] : tâche critique multi-domaine — profil dédié disponible : `codex -p eco-xhigh`.',
+  high: 'EcoLogic [HIGH] : tâche complexe — profil dédié disponible pour une nouvelle session : `codex -p eco-high`.',
+  xhigh: 'EcoLogic [XHIGH] : tâche critique multi-domaine — profil dédié disponible : `codex -p eco-xhigh`.',
 };
-const SCOUT_HINT = 'EcoGravity [SCOUT] : exploration multi-fichiers — privilégie rg/glob bornés pour préserver le contexte.';
+const SCOUT_HINT = 'EcoLogic [SCOUT] : exploration multi-fichiers — privilégie rg/glob bornés pour préserver le contexte.';
 
 function main() {
   const input = readStdinJson();

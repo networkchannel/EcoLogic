@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// EcoGravity v3.0.0 — eco-distill.mjs
+// EcoLogic v3.0.0 — eco-distill.mjs
 // Distillateur intelligent de logs tests/builds/CLI (100 % Node.js, zéro dépendance).
 // - Supprime ANSI, barres de progression (\r), répétitions consécutives et PASS répétitifs.
 // - PRÉSERVE 100 % des erreurs, exceptions, stack traces (+ contexte ±3/4 lignes) et résumé final.
@@ -160,7 +160,7 @@ export function distillText(rawText, opts = {}) {
 
   const logPath = opts.archive !== false ? archiveRaw(text, opts.logDir || LOG_DIR) : "";
   const pct = cleanedRaw.length > 0 ? Math.max(0, Math.round((1 - finalLines.length / cleanedRaw.length) * 100)) : 0;
-  const footer = `[EcoGravity Distill : ${cleanedRaw.length} -> ${finalLines.length} lignes (-${pct} %, ${errorHits} alerte(s) préservée(s))${logPath ? ` — log : ${logPath}` : ""}]`;
+  const footer = `[EcoLogic Distill : ${cleanedRaw.length} -> ${finalLines.length} lignes (-${pct} %, ${errorHits} alerte(s) préservée(s))${logPath ? ` — log : ${logPath}` : ""}]`;
   finalLines.push(footer);
 
   const resultText = finalLines.join("\n");

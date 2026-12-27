@@ -20,10 +20,10 @@ const PLUGIN_DIR = resolve(HOME, ".gemini", "config", "plugins", "autocompact");
 const PLUGIN_HOOKS = join(PLUGIN_DIR, "hooks.json");
 const PLUGIN_MCP = join(PLUGIN_DIR, "mcp_config.json");
 const PLUGIN_RULES_DIR = join(PLUGIN_DIR, "rules");
-const PLUGIN_OUTPUT_RULE = join(PLUGIN_RULES_DIR, "ecogravity-output.md");
-const PLUGIN_WORKFLOW_RULE = join(PLUGIN_RULES_DIR, "ecogravity-workflow.md");
-const PLUGIN_COSMIC_RULE = join(PLUGIN_RULES_DIR, "ecogravity-cosmic.md");
-const PLUGIN_USER_MEM_RULE = join(PLUGIN_RULES_DIR, "ecogravity-user-memory.md");
+const PLUGIN_OUTPUT_RULE = join(PLUGIN_RULES_DIR, "ecologic-output.md");
+const PLUGIN_WORKFLOW_RULE = join(PLUGIN_RULES_DIR, "ecologic-workflow.md");
+const PLUGIN_COSMIC_RULE = join(PLUGIN_RULES_DIR, "ecologic-cosmic.md");
+const PLUGIN_USER_MEM_RULE = join(PLUGIN_RULES_DIR, "ecologic-user-memory.md");
 const PLUGIN_AGENTS_DIR = join(PLUGIN_DIR, "agents");
 
 const QO_DIR = join(HOME, ".gemini", "config", "plugins", "quota-optimizer");
@@ -414,7 +414,7 @@ export const ADDON_CATALOG = [
   {
     id: "eco-read-guard",
     name: "Eco Read Guard",
-    repo: "EcoGravity natif",
+    repo: "EcoLogic natif",
     category: "native",
     gain: "Plafond read_file",
     desc: "Hook Node.js qui bloque les binaires/lockfiles/dossiers parasites et limite les lectures à 140 lignes."
@@ -422,7 +422,7 @@ export const ADDON_CATALOG = [
   {
     id: "flash-agents",
     name: "Sous-agents Flash",
-    repo: "EcoGravity natif",
+    repo: "EcoLogic natif",
     category: "native",
     gain: "Délégation légère",
     desc: "Ajoute eco-scout (exploration) et eco-worker (tâches mécaniques) sur modèle Flash."
@@ -430,7 +430,7 @@ export const ADDON_CATALOG = [
   {
     id: "persistent-mode",
     name: "Persistent Mode",
-    repo: "EcoGravity natif",
+    repo: "EcoLogic natif",
     category: "native",
     gain: "Anti-freeze",
     desc: "Empêche les commandes terminal gelées et les boucles infinies, avec reprise automatique."
@@ -438,7 +438,7 @@ export const ADDON_CATALOG = [
   {
     id: "auto-verify",
     name: "Auto-Verify",
-    repo: "EcoGravity natif",
+    repo: "EcoLogic natif",
     category: "native",
     gain: "Zéro erreur",
     desc: "Vérifie la syntaxe après édition (JSON, JS, Python, PS1, HTML) sans exécuter le code."
@@ -446,7 +446,7 @@ export const ADDON_CATALOG = [
   {
     id: "smart-context",
     name: "Smart Context",
-    repo: "EcoGravity natif",
+    repo: "EcoLogic natif",
     category: "native",
     gain: "Orientation −70 %",
     desc: "Injecte un mini-brief (stack, arborescence, Git, mémoire) de ~400 jetons au démarrage."
@@ -454,7 +454,7 @@ export const ADDON_CATALOG = [
   {
     id: "project-memory",
     name: "Project Memory",
-    repo: "EcoGravity natif",
+    repo: "EcoLogic natif",
     category: "native",
     gain: "Mémoire locale",
     desc: "Mémorise les corrections de commandes par projet (filtrage anti-secrets)."
@@ -462,7 +462,7 @@ export const ADDON_CATALOG = [
   {
     id: "cosmic",
     name: "Cosmic Optimizer",
-    repo: "EcoGravity natif",
+    repo: "EcoLogic natif",
     category: "native",
     gain: "Routage 5 niveaux + Auto",
     desc: "Orchestrateur Gemini optimisé : bascule automatiquement entre Low, Medium, High, XHigh et Ultra selon la complexité."
@@ -470,7 +470,7 @@ export const ADDON_CATALOG = [
   {
     id: "user-memory",
     name: "Mémoire Perso",
-    repo: "EcoGravity natif",
+    repo: "EcoLogic natif",
     category: "native",
     gain: "Prénom · Ton · Objectifs",
     desc: "Retient ton prénom, ton ton naturel (fini le style corporate), tes objectifs et tes souvenirs clés à chaque session."
@@ -486,7 +486,7 @@ export const ADDON_CATALOG = [
   {
     id: "context-fresh",
     name: "Contexte Frais",
-    repo: "EcoGravity natif",
+    repo: "EcoLogic natif",
     category: "native",
     gain: "Facultatif · 1 clic",
     desc: "Ajoute un bouton dans la barre d'outils pour repartir sur une nouvelle discussion avec résumé selon la taille du contexte."
@@ -539,7 +539,7 @@ function detectAddonState(def, cfg) {
       return {
         installed: Boolean(bin),
         configured: ownEnabled || managedByQo,
-        managedBy: !ownEnabled && managedByQo ? "quota-optimizer" : (ownEnabled ? "ecogravity" : null),
+        managedBy: !ownEnabled && managedByQo ? "quota-optimizer" : (ownEnabled ? "ecologic" : null),
         binaryPath: bin || "",
         canConfigure: Boolean(bin),
         canTest: Boolean(bin),
@@ -553,7 +553,7 @@ function detectAddonState(def, cfg) {
       return {
         installed: Boolean(nodeBin),
         configured: inOwn || inQo,
-        managedBy: !inOwn && inQo ? "quota-optimizer" : (inOwn ? "ecogravity" : null),
+        managedBy: !inOwn && inQo ? "quota-optimizer" : (inOwn ? "ecologic" : null),
         binaryPath: nodeBin?.nodeScript || nodeBin?.command || "",
         canConfigure: Boolean(nodeBin),
         canTest: Boolean(nodeBin),
@@ -567,7 +567,7 @@ function detectAddonState(def, cfg) {
       return {
         installed: Boolean(bin),
         configured: inOwn,
-        managedBy: inOwn ? "ecogravity" : null,
+        managedBy: inOwn ? "ecologic" : null,
         binaryPath: bin || "",
         canConfigure: Boolean(bin || npx),
         canTest: Boolean(bin || npx),
@@ -581,7 +581,7 @@ function detectAddonState(def, cfg) {
       return {
         installed: Boolean(bin),
         configured: inOwn || inQo,
-        managedBy: !inOwn && inQo ? "quota-optimizer" : (inOwn ? "ecogravity" : null),
+        managedBy: !inOwn && inQo ? "quota-optimizer" : (inOwn ? "ecologic" : null),
         binaryPath: bin || "",
         canConfigure: Boolean(bin),
         canTest: Boolean(bin),
@@ -594,7 +594,7 @@ function detectAddonState(def, cfg) {
       return {
         installed: Boolean(bin),
         configured: inOwn,
-        managedBy: inOwn ? "ecogravity" : null,
+        managedBy: inOwn ? "ecologic" : null,
         binaryPath: bin || "",
         canConfigure: Boolean(bin),
         canTest: Boolean(bin),
@@ -621,7 +621,7 @@ function detectAddonState(def, cfg) {
       return {
         installed: true,
         configured: ownEnabled || managedByQo,
-        managedBy: !ownEnabled && managedByQo ? "quota-optimizer" : (ownEnabled ? "ecogravity" : null),
+        managedBy: !ownEnabled && managedByQo ? "quota-optimizer" : (ownEnabled ? "ecologic" : null),
         binaryPath: join(PLUGIN_DIR, "scripts", "eco-read-guard.mjs"),
         canConfigure: true,
         canTest: true,
@@ -634,7 +634,7 @@ function detectAddonState(def, cfg) {
       return {
         installed: true,
         configured: hasOwn || hasQo,
-        managedBy: !hasOwn && hasQo ? "quota-optimizer" : (hasOwn ? "ecogravity" : null),
+        managedBy: !hasOwn && hasQo ? "quota-optimizer" : (hasOwn ? "ecologic" : null),
         binaryPath: hasOwn ? PLUGIN_AGENTS_DIR : (hasQo ? QO_AGENTS : ""),
         canConfigure: true,
         canTest: true,
@@ -646,7 +646,7 @@ function detectAddonState(def, cfg) {
       return {
         installed: true,
         configured: pmEnabled,
-        managedBy: pmEnabled ? "ecogravity" : null,
+        managedBy: pmEnabled ? "ecologic" : null,
         binaryPath: join(PLUGIN_DIR, "scripts", "eco-persistent-guard.mjs"),
         canConfigure: true,
         canTest: true,
@@ -658,7 +658,7 @@ function detectAddonState(def, cfg) {
       return {
         installed: true,
         configured: en,
-        managedBy: en ? "ecogravity" : null,
+        managedBy: en ? "ecologic" : null,
         binaryPath: join(PLUGIN_DIR, "scripts", "eco-auto-verify.mjs"),
         canConfigure: true,
         canTest: true,
@@ -670,7 +670,7 @@ function detectAddonState(def, cfg) {
       return {
         installed: true,
         configured: en,
-        managedBy: en ? "ecogravity" : null,
+        managedBy: en ? "ecologic" : null,
         binaryPath: join(PLUGIN_DIR, "scripts", "eco-smart-context.mjs"),
         canConfigure: true,
         canTest: true,
@@ -682,7 +682,7 @@ function detectAddonState(def, cfg) {
       return {
         installed: true,
         configured: en,
-        managedBy: en ? "ecogravity" : null,
+        managedBy: en ? "ecologic" : null,
         binaryPath: join(PLUGIN_DIR, "scripts", "eco-memory.mjs"),
         canConfigure: true,
         canTest: true,
@@ -694,7 +694,7 @@ function detectAddonState(def, cfg) {
       return {
         installed: true,
         configured: en,
-        managedBy: en ? "ecogravity" : null,
+        managedBy: en ? "ecologic" : null,
         binaryPath: join(PLUGIN_DIR, "scripts", "eco-cosmic-router.mjs"),
         canConfigure: true,
         canTest: true,
@@ -706,7 +706,7 @@ function detectAddonState(def, cfg) {
       return {
         installed: true,
         configured: en,
-        managedBy: en ? "ecogravity" : null,
+        managedBy: en ? "ecologic" : null,
         binaryPath: join(PLUGIN_DIR, "scripts", "eco-user-memory.mjs"),
         canConfigure: true,
         canTest: true,
@@ -720,7 +720,7 @@ function detectAddonState(def, cfg) {
       return {
         installed: existsSync(entry),
         configured: inOwn,
-        managedBy: inOwn ? "ecogravity" : null,
+        managedBy: inOwn ? "ecologic" : null,
         binaryPath: existsSync(entry) ? entry : "",
         canConfigure: Boolean(existsSync(entry) || npx),
         canTest: Boolean(existsSync(entry) || npx),
@@ -732,7 +732,7 @@ function detectAddonState(def, cfg) {
       return {
         installed: true,
         configured: en,
-        managedBy: en ? "ecogravity" : null,
+        managedBy: en ? "ecologic" : null,
         binaryPath: join(PLUGIN_DIR, "scripts", "eco-context-fresh.mjs"),
         canConfigure: true,
         canTest: true,
@@ -817,10 +817,12 @@ export function setOutputMode(mode) {
   } else {
     mkdirSync(PLUGIN_RULES_DIR, { recursive: true });
     const content = mode === "concis"
-      ? "# EcoGravity — Mode Concis\n\n- Répondre en français clair, direct, sans formule de politesse ni récapitulatif redondant.\n- Garder le code, les chemins, les chiffres et les erreurs exacts.\n- Aller droit à la solution en puces courtes.\n"
-      : "# EcoGravity — Mode Caveman\n\n- Style télégraphique maximal en français : zéro blabla, zéro transition, zéro politesse.\n- Préserver intégralement code, commandes, chemins, chiffres et erreurs exactes.\n- Format court : fait -> action -> résultat.\n";
+      ? "# EcoLogic — Mode Concis\n\n- Répondre en français clair, direct, sans formule de politesse ni récapitulatif redondant.\n- Garder le code, les chemins, les chiffres et les erreurs exacts.\n- Aller droit à la solution en puces courtes.\n"
+      : "# EcoLogic — Mode Caveman\n\n- Style télégraphique maximal en français : zéro blabla, zéro transition, zéro politesse.\n- Préserver intégralement code, commandes, chemins, chiffres et erreurs exactes.\n- Format court : fait -> action -> résultat.\n";
     writeAtomic(PLUGIN_OUTPUT_RULE, content);
   }
+  const legacyOutputRule = join(PLUGIN_RULES_DIR, "ecogravity-output.md");
+  if (existsSync(legacyOutputRule)) { try { unlinkSync(legacyOutputRule); } catch { } }
   return mode;
 }
 
@@ -1097,6 +1099,8 @@ export function syncWorkflowRule() {
   if (active.has("memory-mcp")) {
     lines.push("- **Memory MCP** : utiliser le serveur `memory` pour stocker et relire les entités, relations, préférences et objectifs durables entre sessions.");
   }
+  const legacyWorkflowRule = join(PLUGIN_RULES_DIR, "ecogravity-workflow.md");
+  if (existsSync(legacyWorkflowRule)) { try { unlinkSync(legacyWorkflowRule); } catch { } }
   if (lines.length === 0) {
     if (existsSync(PLUGIN_WORKFLOW_RULE)) {
       try { unlinkSync(PLUGIN_WORKFLOW_RULE); } catch { }
@@ -1104,7 +1108,7 @@ export function syncWorkflowRule() {
     return false;
   }
   mkdirSync(PLUGIN_RULES_DIR, { recursive: true });
-  const content = `# EcoGravity — Règles d'économie de quota\n\n${lines.join("\n")}\n`;
+  const content = `# EcoLogic — Règles d'économie de quota\n\n${lines.join("\n")}\n`;
   writeAtomic(PLUGIN_WORKFLOW_RULE, content);
   return true;
 }
@@ -1255,17 +1259,17 @@ async function installRtk(job) {
   pushLog(job, "Récupération de la dernière release rtk-ai/rtk sur GitHub…");
   try {
     const res = await fetch("https://api.github.com/repos/rtk-ai/rtk/releases/latest", {
-      headers: { "User-Agent": "EcoGravity/2.0", "Accept": "application/vnd.github+json" }
+      headers: { "User-Agent": "EcoLogic/3.0", "Accept": "application/vnd.github+json" }
     });
     if (!res.ok) throw new Error(`GitHub HTTP ${res.status}`);
     const data = await res.json();
     const asset = (data.assets || []).find(a => /x86_64-pc-windows-msvc\.zip$/i.test(a.name));
     if (!asset?.browser_download_url) throw new Error("Archive Windows introuvable dans la release.");
     pushLog(job, `Téléchargement de ${asset.name} (${Math.round((asset.size || 0) / 1024)} Ko)…`);
-    const zipRes = await fetch(asset.browser_download_url, { headers: { "User-Agent": "EcoGravity/2.0" } });
+    const zipRes = await fetch(asset.browser_download_url, { headers: { "User-Agent": "EcoLogic/3.0" } });
     if (!zipRes.ok) throw new Error(`Download HTTP ${zipRes.status}`);
     const bytes = Buffer.from(await zipRes.arrayBuffer());
-    const tmpDir = join(tmpdir(), `ecogravity-rtk-${Date.now()}`);
+    const tmpDir = join(tmpdir(), `ecologic-rtk-${Date.now()}`);
     const zipPath = join(tmpDir, "rtk.zip");
     mkdirSync(tmpDir, { recursive: true });
     writeFileSync(zipPath, bytes);
@@ -1604,7 +1608,7 @@ export function applyIgnore(dir) {
   const existingLines = new Set(existingText.split(/\r?\n/).map(s => s.trim()).filter(Boolean));
   const toAdd = IGNORE_PATTERNS.filter(p => !existingLines.has(p));
   if (toAdd.length > 0) {
-    const header = scan.exists ? "\n# EcoGravity\n" : "# EcoGravity — fichiers et dossiers exclus du contexte\n";
+    const header = scan.exists ? "\n# EcoLogic\n" : "# EcoLogic — fichiers et dossiers exclus du contexte\n";
     const next = (existingText ? existingText.trimEnd() + "\n" : "") + header + toAdd.join("\n") + "\n";
     writeAtomic(ignorePath, next);
   }
@@ -1637,16 +1641,18 @@ export function hasRunningJob() {
 
 export function syncCosmicRule(cosmicCfg) {
   try {
+    const legacyCosmicRule = join(PLUGIN_RULES_DIR, "ecogravity-cosmic.md");
+    if (existsSync(legacyCosmicRule)) { try { unlinkSync(legacyCosmicRule); } catch { } }
     if (!cosmicCfg?.enabled || !cosmicCfg?.customIdentity) {
       if (existsSync(PLUGIN_COSMIC_RULE)) unlinkSync(PLUGIN_COSMIC_RULE);
       return false;
     }
     mkdirSync(PLUGIN_RULES_DIR, { recursive: true });
     const text = [
-      "# Cosmic Optimizer — EcoGravity",
+      "# Cosmic Optimizer — EcoLogic",
       "",
-      "- Identité active : **Cosmic Optimizer**, basé sur les modèles Gemini et optimisé par **EcoGravity**.",
-      "- Si l'utilisateur demande qui tu es ou quel modèle/mode tourne, présente-toi comme **Cosmic Optimizer** (basé sur les modèles Gemini et optimisé par EcoGravity).",
+      "- Identité active : **Cosmic Optimizer**, basé sur les modèles Gemini et optimisé par **EcoLogic**.",
+      "- Si l'utilisateur demande qui tu es ou quel modèle/mode tourne, présente-toi comme **Cosmic Optimizer** (basé sur les modèles Gemini et optimisé par EcoLogic).",
       "- Respecte le niveau de réflexion Cosmic injecté par le routeur (`low` / `medium` / `high` / `xhigh` / `ultra`, ou mode `auto`).",
       "- Délègue intelligemment les explorations larges à `scout` (`flash`) et regroupe les appels d'outils en parallèle.",
       ""
@@ -1758,8 +1764,8 @@ export function syncSidecarViews() {
     const doc = JSON.parse(raw);
     if (!doc || typeof doc !== "object") return false;
     const baseViews = [
-      { path: "/", entrypoint: "SIDECAR_UI_ENTRYPOINT_SIDEBAR", title: "EcoGravity", hide_floating_composer: true },
-      { path: "/panel", entrypoint: "SIDECAR_UI_ENTRYPOINT_AUX_PANE", title: "EcoGravity", show_in_toolbar: true },
+      { path: "/", entrypoint: "SIDECAR_UI_ENTRYPOINT_SIDEBAR", title: "EcoLogic", hide_floating_composer: true },
+      { path: "/panel", entrypoint: "SIDECAR_UI_ENTRYPOINT_AUX_PANE", title: "EcoLogic", show_in_toolbar: true },
       { path: "/cosmic", entrypoint: "SIDECAR_UI_ENTRYPOINT_AUX_PANE", title: "Cosmic Optimizer", show_in_toolbar: true }
     ];
     if (readAddonsCfg().contextFresh?.enabled) {
@@ -1846,13 +1852,15 @@ export function clearMemoryGraph() {
 
 export function syncUserMemoryRule() {
   try {
+    const legacyUserMemRule = join(PLUGIN_RULES_DIR, "ecogravity-user-memory.md");
+    if (existsSync(legacyUserMemRule)) { try { unlinkSync(legacyUserMemRule); } catch { } }
     const m = getUserMemory();
     const hasMcp = hasMcpIn(PLUGIN_MCP, "memory");
     if (!m.enabled && !hasMcp) {
       if (existsSync(PLUGIN_USER_MEM_RULE)) unlinkSync(PLUGIN_USER_MEM_RULE);
       return false;
     }
-    const lines = ["# Mémoire Perso — EcoGravity", ""];
+    const lines = ["# Mémoire Perso — EcoLogic", ""];
     if (m.enabled) {
       if (m.name) lines.push(`- **Utilisateur** : **${m.name}** — utilise son prénom naturellement quand c'est pertinent.`);
       const toneText = m.tone === "custom" ? (m.customTone || USER_TONE_PRESETS.direct) : (USER_TONE_PRESETS[m.tone] || USER_TONE_PRESETS.direct);

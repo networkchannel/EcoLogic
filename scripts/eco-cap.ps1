@@ -1,4 +1,4 @@
-﻿# EcoGravity — eco-cap.ps1
+﻿# EcoLogic — eco-cap.ps1
 # Plafonne les sorties PowerShell volumineuses (~80 lignes / 8 Ko) et archive le flux complet.
 # Concu pour Windows PowerShell 5.1, sans appel a Format-List ni binaire externe.
 
@@ -56,7 +56,7 @@ end {
     Write-Output $lines[$i]
   }
   if ($hidden -gt 0) {
-    Write-Output "[EcoGravity : $hidden lignes masquees sur $count — log : $logPath]"
+    Write-Output "[EcoLogic : $hidden lignes masquees sur $count — log : $logPath]"
   }
   for ($j = $count - $keepTail; $j -lt $count; $j++) {
     Write-Output $lines[$j]

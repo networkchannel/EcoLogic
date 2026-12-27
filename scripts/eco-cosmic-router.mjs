@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// EcoGravity — eco-cosmic-router.mjs
+// EcoLogic — eco-cosmic-router.mjs
 // Hook SessionStart + PreInvocation : routeur intelligent Cosmic Optimizer (5 niveaux + mode Auto)
 // 100 % déterministe, zéro dépendance, < 2 ms, écriture atomique dans %LOCALAPPDATA%\AutoCompact-AG\cosmic-state.json.
 
@@ -253,7 +253,7 @@ export function classifyCosmicLevel(rawInput) {
 
 function buildIdentityText(customIdentity) {
   if (!customIdentity) return "";
-  return "Identité active : tu es Cosmic Optimizer, basé sur les modèles Gemini et optimisé par EcoGravity. Si l'utilisateur demande qui tu es ou quel mode est actif, présente-toi ainsi (sans jamais masquer que tu reposes sur les modèles Gemini).";
+  return "Identité active : tu es Cosmic Optimizer, basé sur les modèles Gemini et optimisé par EcoLogic. Si l'utilisateur demande qui tu es ou quel mode est actif, présente-toi ainsi (sans jamais masquer que tu reposes sur les modèles Gemini).";
 }
 
 function hashKey(conversationId, userInput) {

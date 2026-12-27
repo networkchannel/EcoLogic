@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// EcoGravity — eco-context-fresh.mjs
+// EcoLogic — eco-context-fresh.mjs
 // Hook PreInvocation léger : signale quand la discussion dépasse 75 % (puis 88 %)
 // et propose le pill officiel vers le panneau Contexte frais.
 
@@ -61,7 +61,7 @@ try {
   try { writeAtomic(markerPath, { tier, pct, at: Date.now() }); } catch { }
 
   const levelLabel = tier >= 88 ? "critique" : "élevé";
-  const msg = `EcoGravity Contexte Frais : contexte ${levelLabel} (${pct} %). Mentionne brièvement le bouton [Contexte frais](sidecar://autocompact/panel/fresh) pour repartir sur une nouvelle discussion avec résumé si l'utilisateur veut alléger la session.`;
+  const msg = `EcoLogic Contexte Frais : contexte ${levelLabel} (${pct} %). Mentionne brièvement le bouton [Contexte frais](sidecar://autocompact/panel/fresh) pour repartir sur une nouvelle discussion avec résumé si l'utilisateur veut alléger la session.`;
   process.stdout.write(JSON.stringify({
     injectSteps: [{ systemMessage: { systemMessage: msg } }],
     terminationBehavior: ""

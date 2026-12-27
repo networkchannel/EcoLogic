@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// EcoGravity — eco-memory.mjs
+// EcoLogic — eco-memory.mjs
 // Mémoire passive locale par projet (PostToolUse run_command + PreInvocation).
 // Apprend les corrections outil (commande échouée -> commande réussie) sans jamais stocker de secret.
 
@@ -139,7 +139,7 @@ try {
     out({
       injectSteps: [{
         systemMessage: {
-          systemMessage: `EcoGravity Project Memory (leçons apprises sur ce projet) :\n${body}`
+          systemMessage: `EcoLogic Project Memory (leçons apprises sur ce projet) :\n${body}`
         }
       }]
     });

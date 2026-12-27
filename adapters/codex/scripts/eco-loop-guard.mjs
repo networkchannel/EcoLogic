@@ -79,7 +79,7 @@ function main() {
     writeJson({
       hookSpecificOutput: {
         hookEventName: 'PostToolUse',
-        additionalContext: `EcoGravity anti-boucle : ${reason} Change d'approche ou diagnostique la cause avant de relancer.`,
+        additionalContext: `EcoLogic anti-boucle : ${reason} Change d'approche ou diagnostique la cause avant de relancer.`,
       },
     });
     return;

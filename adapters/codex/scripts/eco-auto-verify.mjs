@@ -57,7 +57,7 @@ function main() {
     bumpStats('codex', 'syntaxCaught', errors.length);
     writeJson({
       decision: 'block',
-      reason: `EcoGravity Auto-Verify — erreur syntaxique détectée : ${errors.join(' ; ')}. Corrige-la avant de terminer.`,
+      reason: `EcoLogic Auto-Verify — erreur syntaxique détectée : ${errors.join(' ; ')}. Corrige-la avant de terminer.`,
     });
     return;
   }

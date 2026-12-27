@@ -1,23 +1,23 @@
-# EcoGravity
+# EcoLogic
 
 Suite modulaire d’économie de quota, de stabilité et d’intelligence pour **Antigravity** (Windows x64).
 
 ## Installation rapide (public)
 
 ### Option 1 — En 1 clic (recommandé)
-Télécharge **`AutoCompact.exe`** depuis la [dernière release GitHub](https://github.com/networkchannel/EcoGravity/releases/latest) et lance-le.
+Télécharge **`AutoCompact.exe`** depuis la [dernière release GitHub](https://github.com/networkchannel/EcoLogic/releases/latest) et lance-le.
 
-Le **configurateur intégré** embarque tout le plugin (aucun `git clone` nécessaire), vérifie Antigravity & Node.js, te laisse choisir un profil (**Essentiel**, **Minimal** ou **Avancé**), et installe EcoGravity en 1 clic sans jamais écraser tes fichiers locaux (`mcp_config.json`, `rules/`, `agents/`).
+Le **configurateur intégré** embarque tout le plugin (aucun `git clone` nécessaire), vérifie Antigravity & Node.js, te laisse choisir un profil (**Essentiel**, **Minimal** ou **Avancé**), et installe EcoLogic en 1 clic sans jamais écraser tes fichiers locaux (`mcp_config.json`, `rules/`, `agents/`).
 
 ### Option 2 — En 1 ligne PowerShell
 ```powershell
-irm https://raw.githubusercontent.com/networkchannel/EcoGravity/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/networkchannel/EcoLogic/main/install.ps1 | iex
 ```
 Installe automatiquement `.NET Desktop Runtime 8` et `Node.js LTS` via `winget` si absents, vérifie la signature **SHA-256** de `AutoCompact.exe` et ouvre le configurateur.
 
 ## Multi-plateformes (Antigravity · Claude Code · OpenAI Codex)
 
-EcoGravity s’adapte nativement à **Claude Code (`2.1.x`)** et **OpenAI Codex (`0.159.x`)** en **retirant** ce qui est déjà natif sur chaque plateforme et en ajoutant leurs équivalents officiels.
+EcoLogic s’adapte nativement à **Claude Code (`2.1.x`)** et **OpenAI Codex (`0.159.x`)** en **retirant** ce qui est déjà natif sur chaque plateforme et en ajoutant leurs équivalents officiels.
 
 | Fonction | Antigravity | Claude Code | OpenAI Codex |
 | :--- | :--- | :--- | :--- |
@@ -35,7 +35,7 @@ EcoGravity s’adapte nativement à **Claude Code (`2.1.x`)** et **OpenAI Codex 
 ### Installation Claude Code & Codex
 
 ```powershell
-# Windows (depuis le dépôt EcoGravity)
+# Windows (depuis le dépôt EcoLogic)
 .\install.ps1 -Target claude
 .\install.ps1 -Target codex
 .\install.ps1 -Target all
@@ -50,9 +50,9 @@ bash install.sh --target all
 # Désinstallation : ajouter --uninstall
 ```
 
-> **Note Codex** : après installation, ouvre une session Codex et exécute `/hooks` pour approuver les nouveaux hooks EcoGravity.
+> **Note Codex** : après installation, ouvre une session Codex et exécute `/hooks` pour approuver les nouveaux hooks EcoLogic.
 
-## Nouveautés v3.0.0 — Économie de quota maximale sans perte de raisonnement
+## Nouveautés v3.0.1 — Économie de quota maximale sans perte de raisonnement
 
 - **Read-Once File Deduplication (Antigravity, Claude Code, Codex)** : évite les re-lectures redondantes d’un fichier inchangé déjà en contexte (`mtime` + taille + plage), avec **invalidation automatique** dès édition ou compaction, TTL 20 min, et **override instantané au 2e essai** pour ne jamais bloquer le raisonnement.
 - **Smart Outline-on-Clamp (0 jeton)** : seuil relevé (laisse passer jusqu’à 220 lignes / 20 Ko en une passe, borne à 180 l. au-delà) accompagné d’une carte des symboles (`L<num> fonction/classe`) pour sauter directement au bon endroit en un seul appel.
@@ -83,17 +83,17 @@ bash install.sh --target all
 
 ## Nouveautés v2.5.2 — UI Cosmic Optimizer épurée
 
-- Refonte visuelle de la carte **Cosmic Optimizer**, de la barre latérale (`index.html`), du sélecteur toolbar (`cosmic.html`) et du logo astral (`assets/cosmic-logo.svg`) : palette alignée sur EcoGravity, switches réparés, zéro texte de remplissage, options repliées sous `⚙`.
+- Refonte visuelle de la carte **Cosmic Optimizer**, de la barre latérale (`index.html`), du sélecteur toolbar (`cosmic.html`) et du logo astral (`assets/cosmic-logo.svg`) : palette alignée sur EcoLogic, switches réparés, zéro texte de remplissage, options repliées sous `⚙`.
 
 ## Nouveautés v2.5.1 — Sélecteurs UI Cosmic Optimizer
 
 - **Bouton `Cosmic Optimizer` dans la barre d’outils Antigravity** : vue dédiée `/cosmic` (`sidecars/panel/cosmic.html`) avec icône astrale et 6 gros boutons cliquables (`Auto`, `Low`, `Medium`, `High`, `XHigh`, `Ultra`).
-- **Sélecteur rapide `Cosmic Optimizer ▾` permanent** dans la barre latérale du panneau EcoGravity (accessible depuis tous les onglets) avec menu popover à chaud.
+- **Sélecteur rapide `Cosmic Optimizer ▾` permanent** dans la barre latérale du panneau EcoLogic (accessible depuis tous les onglets) avec menu popover à chaud.
 - **Launcher Windows (`AutoCompact.exe`)** : carte-bouton `Cosmic Optimizer` sur le Tableau de bord + sous-menu clic-droit dans l’icône Tray pour changer de niveau en 1 clic.
 
 ## Nouveautés v2.5.0 — Cosmic Optimizer
 
-- **Cosmic Optimizer** (basé sur les modèles Gemini et optimisé par EcoGravity) :
+- **Cosmic Optimizer** (basé sur les modèles Gemini et optimisé par EcoLogic) :
   - **Icône astrale sur mesure** ([`assets/cosmic-logo.svg`](assets/cosmic-logo.svg)) intégrée dans le manifeste du plugin, la carte héro du panneau Sidecar et le Launcher Windows (`AutoCompact.exe`).
   - **5 niveaux de réflexion + mode `Auto`** (0 jeton, < 2 ms) pilotés à chaud sans redémarrer Antigravity :
 
@@ -107,7 +107,7 @@ bash install.sh --target all
 | **`ultra`** | Cosmic Ultra | `Orchestrator (Carbon) / Carbon (High)` | `Gemini Helium (High)` |
 
   - **Agent officiel** `agents/cosmic.md` + commande **`/cosmic`** (`skills/cosmic/SKILL.md`) + surcharge ponctuelle `[cosmic:low|medium|high|xhigh|ultra]`.
-  - **Identité custom** synchronisée à chaud (`rules/ecogravity-cosmic.md`) et badge discret en chat (`✦ Cosmic Optimizer · Auto → High`).
+  - **Identité custom** synchronisée à chaud (`rules/ecologic-cosmic.md`) et badge discret en chat (`✦ Cosmic Optimizer · Auto → High`).
   - **Note transparente** : le sélecteur de modèles natif d’Antigravity ne pouvant pas être modifié par un plugin officiel, Cosmic fonctionne proprement par-dessus **Orchestrator** (ou l’agent **Cosmic**) via le hook `eco-cosmic-router.mjs`.
 
 ## Nouveautés v2.4.0
@@ -143,8 +143,8 @@ bash install.sh --target all
 ## Développement local
 
 ```powershell
-git clone https://github.com/networkchannel/EcoGravity.git
-cd EcoGravity
+git clone https://github.com/networkchannel/EcoLogic.git
+cd EcoLogic
 .\install.ps1 -Build   # compile AutoCompact.exe (bundle embarqué), déploie et lance
 .\install.ps1 -Update  # git pull + redéploiement sans écraser les configs locales
 ```
@@ -155,5 +155,5 @@ Chaque push de tag `v*` déclenche `.github/workflows/release.yml` (`windows-lat
 
 ## Désinstallation
 
-Ouvre le **Launcher EcoGravity** → onglet **Installation** → **Retirer**.
+Ouvre le **Launcher EcoLogic** → onglet **Installation** → **Retirer**.
 Ou manuellement : quitte `AutoCompact.exe`, ferme Antigravity et supprime `%USERPROFILE%\.gemini\config\plugins\autocompact` (ainsi que `%LOCALAPPDATA%\AutoCompact-AG` pour effacer les réglages).

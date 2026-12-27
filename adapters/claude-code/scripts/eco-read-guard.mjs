@@ -24,14 +24,14 @@ function main() {
   }
 
   const cwd = input.cwd || process.cwd();
-  const ignored = isIgnoredPath(filePath, cwd, ['.claudeignore', '.ecogravityignore']);
+  const ignored = isIgnoredPath(filePath, cwd, ['.claudeignore', '.ecologicignore', '.ecogravityignore']);
   if (ignored) {
     bumpStats('claude', 'readBlocked', 1);
     writeJson({
       hookSpecificOutput: {
         hookEventName: 'PreToolUse',
         permissionDecision: 'deny',
-        permissionDecisionReason: `EcoGravity : lecture bloquée (${ignored.reason}). Utilise Grep ou une commande ciblée si nécessaire.`,
+        permissionDecisionReason: `EcoLogic : lecture bloquée (${ignored.reason}). Utilise Grep ou une commande ciblée si nécessaire.`,
       },
     });
     return;
@@ -86,7 +86,7 @@ function main() {
           hookSpecificOutput: {
             hookEventName: 'PreToolUse',
             permissionDecision: 'deny',
-            permissionDecisionReason: `EcoGravity : lignes très larges (~${Math.round(avg)} o/ligne, fichier potentiellement compacté/minifié). Utilise Grep ou un script ciblé.`,
+            permissionDecisionReason: `EcoLogic : lignes très larges (~${Math.round(avg)} o/ligne, fichier potentiellement compacté/minifié). Utilise Grep ou un script ciblé.`,
           },
         });
         return;
@@ -125,7 +125,7 @@ function main() {
       hookSpecificOutput: {
         hookEventName: 'PreToolUse',
         permissionDecision: 'deny',
-        permissionDecisionReason: `EcoGravity Read-Once : « ${basename(abs)} » (${rangeTxt}) est déjà en contexte et inchangé. Réutilise le contenu déjà lu (ou relance Read immédiatement pour forcer une relecture).`,
+        permissionDecisionReason: `EcoLogic Read-Once : « ${basename(abs)} » (${rangeTxt}) est déjà en contexte et inchangé. Réutilise le contenu déjà lu (ou relance Read immédiatement pour forcer une relecture).`,
       },
     });
     return;
@@ -146,7 +146,7 @@ function main() {
     if (content) {
       const outline = extractOutline(content, extname(abs));
       if (outline.symbols.length > 0) {
-        hookOut.additionalContext = `[EcoGravity Smart Outline — ${basename(abs)} (${outline.totalLines} l., tranche L${reqStart}-L${finalEnd})] ${outline.symbols.join(' | ')}`;
+        hookOut.additionalContext = `[EcoLogic Smart Outline — ${basename(abs)} (${outline.totalLines} l., tranche L${reqStart}-L${finalEnd})] ${outline.symbols.join(' | ')}`;
       }
     }
     writeJson({ hookSpecificOutput: hookOut });

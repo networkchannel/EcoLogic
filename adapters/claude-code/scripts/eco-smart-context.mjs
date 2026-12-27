@@ -14,7 +14,7 @@ function main() {
   const cwd = input.cwd || process.cwd();
   const isPostCompact = String(input.source || '').toLowerCase() === 'compact';
 
-  const lines = [isPostCompact ? '[EcoGravity Post-Compaction Recovery]' : '[EcoGravity Smart Context]'];
+  const lines = [isPostCompact ? '[EcoLogic Post-Compaction Recovery]' : '[EcoLogic Smart Context]'];
 
   if (isPostCompact) {
     const handoff = readHandoff('claude', cwd);

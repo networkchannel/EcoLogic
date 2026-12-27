@@ -1,11 +1,11 @@
 {
-  "name": "ecogravity",
+  "name": "ecologic",
   "interface": {
-    "displayName": "EcoGravity"
+    "displayName": "EcoLogic"
   },
   "plugins": [
     {
-      "name": "ecogravity",
+      "name": "ecologic",
       "source": {
         "source": "local",
         "path": "./adapters/codex"

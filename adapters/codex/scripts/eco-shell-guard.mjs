@@ -23,7 +23,7 @@ function block(message, statKey = 'shellBlocked', savedBytes = 0) {
   if (savedBytes > 0) bumpStats('codex', 'savedBytes', savedBytes);
   // IMPORTANT: Codex rejects `hookSpecificOutput.additionalContext` on PreToolUse.
   // Blocking via stderr + exit code 2 is the documented Codex contract.
-  process.stderr.write(`EcoGravity : ${message}\n`);
+  process.stderr.write(`EcoLogic : ${message}\n`);
   process.exit(2);
 }
 
@@ -47,7 +47,7 @@ function main() {
     const target = dumpMatch[1];
     const hasBound = /\b(head|tail|sed|Select-Object|-TotalCount|-First|-Last)\b/i.test(cmd);
     if (!hasBound) {
-      const ignored = isIgnoredPath(target, cwd, ['.codexignore', '.ecogravityignore']);
+      const ignored = isIgnoredPath(target, cwd, ['.codexignore', '.ecologicignore', '.ecogravityignore']);
       if (ignored) {
         const rtkNote = findRtkBin() ? ' (ou utilise `rtk`)' : '';
         block(`lecture shell bloquée sur ${target} (${ignored.reason}). Utilise rg/grep ciblé${rtkNote}.`);

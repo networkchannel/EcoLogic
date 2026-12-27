@@ -1,4 +1,4 @@
-# Référence de configuration EcoGravity v3.0.0 pour ~/.codex/config.toml
+# Référence de configuration EcoLogic v3.0.1 pour ~/.codex/config.toml
 # L'installeur fusionne automatiquement les clés [features] et les profils
 # sans écraser notify, model, [plugins.*], [marketplaces.*] ni [desktop].
 

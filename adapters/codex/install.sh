@@ -3,7 +3,7 @@ set -euo pipefail
 
 ADAPTER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CODEX_DIR="$HOME/.codex"
-ECO_DIR="$CODEX_DIR/ecogravity"
+ECO_DIR="$CODEX_DIR/ecologic"
 SKILLS_DST="$CODEX_DIR/skills"
 HOOKS="$CODEX_DIR/hooks.json"
 CONFIG="$CODEX_DIR/config.toml"
@@ -18,10 +18,11 @@ update_config() {
   node -e "
 const fs=require('fs');
 const [p,removeOnly]=process.argv.slice(1);
-const start='# BEGIN ECOGRAVITY', end='# END ECOGRAVITY';
+const start='# BEGIN ECOLOGIC', end='# END ECOLOGIC';
 let raw=fs.existsSync(p)?fs.readFileSync(p,'utf8'):'';
 if(fs.existsSync(p)) fs.copyFileSync(p,p+'.bak');
 raw=raw.replace(new RegExp('\\r?\\n?'+start+'[\\s\\S]*?'+end+'\\r?\\n?','g'),'\n');
+raw=raw.replace(/\r?\n?# BEGIN ECOGRAVITY[\s\S]*?# END ECOGRAVITY\r?\n?/g,'\n');
 if(removeOnly==='1'){ fs.writeFileSync(p,raw.trimEnd()+'\n'); process.exit(0); }
 const lines=raw.split(/\r?\n/);
 const fi=lines.findIndex(l=>/^\s*\[features\]\s*$/.test(l));
@@ -57,15 +58,16 @@ fs.writeFileSync(p,(body?body+'\n\n':'')+block.join('\n')+'\n');
 if [ "$UNINSTALL" -eq 1 ]; then
   if [ -f "$HOOKS" ]; then
     cp "$HOOKS" "$HOOKS.bak"
-    node -e "const fs=require('fs'),p=process.argv[1];const d=JSON.parse(fs.readFileSync(p,'utf8'));const h=d.hooks||{};for(const k of Object.keys(h)){h[k]=h[k].filter(g=>!JSON.stringify(g).includes('ecogravity'));if(!h[k].length)delete h[k];}fs.writeFileSync(p,JSON.stringify({hooks:h},null,2)+'\n');" "$HOOKS"
+    node -e "const fs=require('fs'),p=process.argv[1];const d=JSON.parse(fs.readFileSync(p,'utf8'));const h=d.hooks||{};for(const k of Object.keys(h)){h[k]=h[k].filter(g=>!/ecologic|ecogravity/.test(JSON.stringify(g)));if(!h[k].length)delete h[k];}fs.writeFileSync(p,JSON.stringify({hooks:h},null,2)+'\n');" "$HOOKS"
   fi
   [ -f "$CONFIG" ] && update_config 1
-  rm -rf "$SKILLS_DST/eco-fresh" "$SKILLS_DST/eco-concis" "$SKILLS_DST/eco-audit" "$ECO_DIR"
-  echo "EcoGravity retiré de OpenAI Codex."
+  rm -rf "$SKILLS_DST/eco-fresh" "$SKILLS_DST/eco-concis" "$SKILLS_DST/eco-audit" "$ECO_DIR" "$CODEX_DIR/ecogravity"
+  echo "EcoLogic retiré de OpenAI Codex."
   exit 0
 fi
 
 command -v node >/dev/null 2>&1 || { echo "Node.js requis." >&2; exit 1; }
+rm -rf "$CODEX_DIR/ecogravity"
 mkdir -p "$ECO_DIR/scripts" "$SKILLS_DST"
 cp -f "$ADAPTER_DIR"/scripts/* "$ECO_DIR/scripts/"
 for s in eco-fresh eco-concis eco-audit; do
@@ -81,10 +83,10 @@ let cur={hooks:{}};
 if(fs.existsSync(hp)){ try{ const p=JSON.parse(fs.readFileSync(hp,'utf8')); cur={hooks:p.hooks||{}}; }catch{} }
 const tpl=JSON.parse(fs.readFileSync(tp,'utf8').replaceAll('__ECO_CODEX_DIR__',ed));
 const merged={};
-for(const [k,v] of Object.entries(cur.hooks)){ if(!Array.isArray(v)) continue; const kept=v.filter(g=>!JSON.stringify(g).includes('ecogravity')); if(kept.length) merged[k]=kept; }
+for(const [k,v] of Object.entries(cur.hooks)){ if(!Array.isArray(v)) continue; const kept=v.filter(g=>!/ecologic|ecogravity/.test(JSON.stringify(g))); if(kept.length) merged[k]=kept; }
 for(const [k,v] of Object.entries(tpl.hooks)){ merged[k]=[...(merged[k]||[]),...v]; }
 fs.writeFileSync(hp,JSON.stringify({hooks:merged},null,2)+'\n');
 " "$HOOKS" "$ADAPTER_DIR/hooks.template.json" "$ECO_DIR"
 
 update_config 0
-echo "EcoGravity OpenAI Codex prêt ($HOOKS, $CONFIG). Lance /hooks dans Codex pour approuver les hooks."
+echo "EcoLogic OpenAI Codex prêt ($HOOKS, $CONFIG). Lance /hooks dans Codex pour approuver les hooks."

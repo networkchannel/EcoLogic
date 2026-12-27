@@ -45,7 +45,7 @@ function main() {
         hookSpecificOutput: {
           hookEventName: 'PreToolUse',
           permissionDecision: 'deny',
-          permissionDecisionReason: `EcoGravity anti-boucle : l'outil ${toolName} vient d'échouer ${state.streak.count} fois avec exactement les mêmes paramètres. Change d'approche ou diagnostique la cause avant de réessayer.`,
+          permissionDecisionReason: `EcoLogic anti-boucle : l'outil ${toolName} vient d'échouer ${state.streak.count} fois avec exactement les mêmes paramètres. Change d'approche ou diagnostique la cause avant de réessayer.`,
         },
       });
       return;
@@ -87,7 +87,7 @@ function main() {
       writeJson({
         hookSpecificOutput: {
           hookEventName: 'PostToolUse',
-          additionalContext: `EcoGravity anti-boucle : ${reason} Arrête de répéter cette action, vérifie les prérequis ou propose une alternative.`,
+          additionalContext: `EcoLogic anti-boucle : ${reason} Arrête de répéter cette action, vérifie les prérequis ou propose une alternative.`,
         },
       });
       return;
