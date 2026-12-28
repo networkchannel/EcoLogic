@@ -2,15 +2,20 @@
 set -euo pipefail
 
 ADAPTER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$ADAPTER_DIR/../.." && pwd)"
 CODEX_DIR="$HOME/.codex"
 ECO_DIR="$CODEX_DIR/ecologic"
 SKILLS_DST="$CODEX_DIR/skills"
 HOOKS="$CODEX_DIR/hooks.json"
 CONFIG="$CODEX_DIR/config.toml"
 UNINSTALL=0
+SLOP_ACTION=refresh
 
 for arg in "$@"; do
-  [ "$arg" = "--uninstall" ] && UNINSTALL=1
+  case "$arg" in
+    --uninstall) UNINSTALL=1 ;;
+    --anti-ai-slop) SLOP_ACTION=on ;;
+  esac
 done
 
 update_config() {
@@ -61,6 +66,7 @@ if [ "$UNINSTALL" -eq 1 ]; then
     node -e "const fs=require('fs'),p=process.argv[1];const d=JSON.parse(fs.readFileSync(p,'utf8'));const h=d.hooks||{};for(const k of Object.keys(h)){h[k]=h[k].filter(g=>!/ecologic|ecogravity/.test(JSON.stringify(g)));if(!h[k].length)delete h[k];}fs.writeFileSync(p,JSON.stringify({hooks:h},null,2)+'\n');" "$HOOKS"
   fi
   [ -f "$CONFIG" ] && update_config 1
+  node "$REPO_ROOT/scripts/eco-anti-ai-slop.mjs" off --target codex || true
   rm -rf "$SKILLS_DST/eco-fresh" "$SKILLS_DST/eco-concis" "$SKILLS_DST/eco-audit" "$ECO_DIR" "$CODEX_DIR/ecogravity"
   echo "EcoLogic retiré de OpenAI Codex."
   exit 0
@@ -89,4 +95,5 @@ fs.writeFileSync(hp,JSON.stringify({hooks:merged},null,2)+'\n');
 " "$HOOKS" "$ADAPTER_DIR/hooks.template.json" "$ECO_DIR"
 
 update_config 0
+node "$REPO_ROOT/scripts/eco-anti-ai-slop.mjs" "$SLOP_ACTION" --target codex || echo "Module anti-ai-slop non appliqué (voir ci-dessus)." >&2
 echo "EcoLogic OpenAI Codex prêt ($HOOKS, $CONFIG). Lance /hooks dans Codex pour approuver les hooks."

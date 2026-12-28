@@ -14,7 +14,10 @@ record AddonsSnapshot(
     string cosmicMode="auto",
     bool cosmicIdentity=true,
     bool cosmicBadge=true,
-    bool contextFresh=false
+    bool contextFresh=false,
+    bool antiAiSlop=false,
+    bool geminiBridge=false,
+    string[]? activeTools=null
 );
 record CosmicState(string resolvedLevel="medium", string reason="", int turnsRouted=0);
 record ReloadInfo(bool needed, string[] reasons, long since, int agPid);
@@ -54,6 +57,11 @@ record Settings(int threshold=50, bool enabled=true, bool notify=true)
         var cosmicObj = obj["cosmic"] as JsonObject;
         var cMode = cosmicObj?["mode"]?.GetValue<string>() ?? "auto";
         if (cMode is not ("auto" or "low" or "medium" or "high" or "xhigh" or "ultra")) cMode = "auto";
+        var toolsObj = obj["tools"] as JsonObject;
+        var tools = ExternalTools
+            .Where(t => toolsObj?[t.Key] is JsonValue v && v.TryGetValue<bool>(out var on) && on)
+            .Select(t => t.Name)
+            .ToArray();
         return new AddonsSnapshot(
             readGuard: obj["readGuard"]?["enabled"]?.GetValue<bool>() == true,
             persistentMode: obj["persistentMode"]?["enabled"]?.GetValue<bool>() == true,
@@ -66,8 +74,36 @@ record Settings(int threshold=50, bool enabled=true, bool notify=true)
             cosmicMode: cMode,
             cosmicIdentity: cosmicObj?["customIdentity"] == null || cosmicObj["customIdentity"]!.GetValue<bool>(),
             cosmicBadge: cosmicObj?["showBadge"] == null || cosmicObj["showBadge"]!.GetValue<bool>(),
-            contextFresh: obj["contextFresh"]?["enabled"]?.GetValue<bool>() == true
+            contextFresh: obj["contextFresh"]?["enabled"]?.GetValue<bool>() == true,
+            antiAiSlop: obj["antiAiSlop"]?["enabled"]?.GetValue<bool>() == true,
+            geminiBridge: obj["geminiBridge"]?["enabled"] is JsonValue gb && gb.TryGetValue<bool>(out var gbOn) && gbOn,
+            activeTools: tools
         );
+    }
+
+    // Outils externes de addons.json (clé JSON, nom affiché), comme dans sidecars/panel/addons-tools.mjs
+    static readonly (string Key, string Name)[] ExternalTools =
+    [
+        ("ccusage", "ccusage"), ("gitleaks", "Gitleaks"), ("agent-browser", "Agent Browser"),
+        ("ctx7", "Context7"), ("ast-grep", "ast-grep"), ("markitdown", "MarkItDown")
+    ];
+
+    // Jetons économisés par les compressions (même calcul que le panneau : somme de history.json)
+    internal static (long Tokens, int Compactions) ReadSavings()
+    {
+        try {
+            var arr = JsonNode.Parse(File.ReadAllText(Path.Combine(Program.Folder, "history.json"))) as JsonArray;
+            if (arr == null) return (0, 0);
+            long tokens = 0; int count = 0;
+            foreach (var item in arr) {
+                var v = item?["saved"] as JsonValue;
+                if (v != null && v.TryGetValue<double>(out var saved) && double.IsFinite(saved) && saved > 0) {
+                    tokens += (long)Math.Round(saved);
+                    count++;
+                }
+            }
+            return (tokens, count);
+        } catch { return (0, 0); }
     }
 
     internal static CosmicState LoadCosmicState()
@@ -97,18 +133,32 @@ record Settings(int threshold=50, bool enabled=true, bool notify=true)
         } catch { }
     }
 
+    // Lit addons.json pour écriture : les clés inconnues sont conservées ; un fichier illisible
+    // est mis de côté (.bak-*) au lieu d'être écrasé.
+    static JsonObject LoadAddonsForWrite()
+    {
+        if (!File.Exists(AddonsFile)) return new JsonObject();
+        try {
+            if (JsonNode.Parse(File.ReadAllText(AddonsFile)) is JsonObject o) return o;
+        } catch { }
+        try { File.Copy(AddonsFile, AddonsFile + ".bak-" + DateTimeOffset.UtcNow.ToUnixTimeSeconds(), true); } catch { }
+        return new JsonObject();
+    }
+
     internal static void PatchAddons(Action<JsonObject> mutate)
     {
-        var obj = LoadJsonObject(AddonsFile);
+        var obj = LoadAddonsForWrite();
         mutate(obj);
         SaveRawObject(AddonsFile, obj);
     }
 
     internal static void SetNestedEnabled(JsonObject root, string key, bool enabled)
     {
-        var node = root[key] as JsonObject ?? new JsonObject();
+        if (root[key] is not JsonObject node) {
+            node = new JsonObject();
+            root[key] = node;
+        }
         node["enabled"] = enabled;
-        root[key] = node;
     }
 
     internal static void SyncOutputRule(string mode)

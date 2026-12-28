@@ -1,11 +1,13 @@
 ﻿param(
   [switch]$Uninstall,
-  [switch]$NoStatusLine
+  [switch]$NoStatusLine,
+  [switch]$AntiAiSlop
 )
 
 $ErrorActionPreference = 'Stop'
 $adapterDir = $PSScriptRoot
 $repoRoot = Split-Path (Split-Path $adapterDir -Parent) -Parent
+$slopScript = Join-Path $repoRoot 'scripts\eco-anti-ai-slop.mjs'
 $claudeDir = Join-Path $env:USERPROFILE '.claude'
 $ecoDir = Join-Path $claudeDir 'ecologic'
 $settingsPath = Join-Path $claudeDir 'settings.json'
@@ -56,6 +58,7 @@ if ($Uninstall) {
     }
     Save-Settings $s
   }
+  if (Get-Command node -ErrorAction SilentlyContinue) { node $slopScript off --target claude }
   $legacyEcoDir = Join-Path $claudeDir 'ecogravity'
   if (Test-Path $legacyEcoDir) { Remove-Item $legacyEcoDir -Recurse -Force }
   if (Test-Path $ecoDir) { Remove-Item $ecoDir -Recurse -Force }
@@ -154,4 +157,8 @@ foreach ($key in $recommendedEnv.Keys) {
 }
 
 Save-Settings $s
+# Module facultatif anti-ai-slop : activé sur demande, sinon simplement tenu à jour s'il l'est déjà
+$slopAction = if ($AntiAiSlop) { 'on' } else { 'refresh' }
+node $slopScript $slopAction --target claude
+if ($LASTEXITCODE -ne 0) { Write-Warning 'Module anti-ai-slop non appliqué (voir le message ci-dessus).' }
 Write-Host "EcoLogic v3.0.1 Claude Code prêt ($settingsPath)." -ForegroundColor Green

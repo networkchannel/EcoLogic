@@ -11,7 +11,7 @@ while [ $# -gt 0 ]; do
       TARGET="${2:-all}"
       shift 2
       ;;
-    --uninstall|--no-statusline)
+    --uninstall|--no-statusline|--anti-ai-slop)
       EXTRA+=("$1")
       shift
       ;;

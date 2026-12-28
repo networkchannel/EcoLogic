@@ -1,0 +1,5 @@
+interface:
+  display_name: "Anti-AI Slop"
+  short_description: "Interfaces web sans rendu générique d'IA"
+policy:
+  allow_implicit_invocation: false

@@ -22,7 +22,7 @@ EcoLogic s’adapte nativement à **Claude Code (`2.1.x`)** et **OpenAI Codex (`
 | Fonction | Antigravity | Claude Code | OpenAI Codex |
 | :--- | :--- | :--- | :--- |
 | Auto-compact / seuil | `AutoCompact.exe` + `compact-guard` | **Retiré** (natif + `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=78`) | **Retiré** (natif serveur + `/compact`) |
-| Mémoire utilisateur | `eco-user-memory.mjs` + Memory MCP | **Retiré** (natif `MEMORY.md` + `CLAUDE.md`) | **Retiré** (natif `memories = true` + `AGENTS.md`) |
+| Mémoire utilisateur | `eco-user-memory.mjs` | **Retiré** (natif `MEMORY.md` + `CLAUDE.md`) | **Retiré** (natif `memories = true` + `AGENTS.md`) |
 | Read-Once Deduplication | `eco-read-guard.mjs` (mtime, compaction-aware, override 2e essai) | `eco-read-guard.mjs` (idem, invalidé sur Edit & `PreCompact`) | `eco-shell-guard.mjs` (lectures shell répétées, override 2e essai) |
 | Smart Outline & bornage | Passe ≤ 220 l., borne 180 l. + Outline 1-shot | Passe ≤ 220 l., borne 180 l. + Outline inline | Outline dans `stderr` sur lecture brute > 35 Ko |
 | Distillateur de logs | `eco-distill.mjs` + RTK (100 % erreurs préservées) | `eco-distill.mjs` + RTK (fallback runners tests/builds) | `tool_output_token_limit` natif (`8000`/`12000`) + RTK |
@@ -31,6 +31,7 @@ EcoLogic s’adapte nativement à **Claude Code (`2.1.x`)** et **OpenAI Codex (`
 | Anti-boucle & Auto-Verify | `eco-persistent-guard` + `eco-auto-verify` | `eco-loop-guard` + `eco-auto-verify` | `eco-loop-guard` + `eco-auto-verify` (`Stop`) |
 | Recovery post-compaction | `compact-guard` + Sidecar `/fresh` | `PreCompact` + `SessionStart(compact)` + `/eco-fresh` | `PreCompact` + `SessionStart(compact)` + `/eco-fresh` |
 | Audit & Auto-Ignore | Panneau Sidecar + `.antigravityignore` | `eco-audit.mjs` + `/eco-audit` (`--write-ignore`) | `eco-audit.mjs` + `/eco-audit` (`--write-ignore`) |
+| Anti-AI Slop (facultatif) | Panneau → Add-ons, puis `/anti-ai-slop` | `-AntiAiSlop`, puis `/anti-ai-slop` | `-AntiAiSlop`, puis `$anti-ai-slop` |
 
 ### Installation Claude Code & Codex
 
@@ -51,6 +52,14 @@ bash install.sh --target all
 ```
 
 > **Note Codex** : après installation, ouvre une session Codex et exécute `/hooks` pour approuver les nouveaux hooks EcoLogic.
+
+## À venir — Panneau refondu, X3 BOOST et nouveaux outils
+
+- **Panneau entièrement refait** : une phrase d'état et une seule action à la fois, grande jauge de contexte, add-ons regroupés par usage, consommation réelle des 7 derniers jours par agent.
+- **X3 BOOST** (facultatif, désactivé par défaut) : pioche dans le quota du site Gemini, en plus de celui d'Antigravity, depuis Antigravity, Claude Code et Codex. « X3 » est un nom, pas une mesure. Voir l'avertissement plus bas.
+- **Six outils facultatifs en ligne de commande**, à version épinglée et sans serveur MCP : ccusage, Gitleaks, Agent Browser, Context7, ast-grep, MarkItDown.
+- **Doublons retirés** : jCodeMunch (même rôle que Serena, licence interdisant l'usage commercial), Repomix et Memory MCP (environ 8 400 jetons de descriptions à eux deux). Les programmes restent installés ; un graphe Memory MCP déjà rempli n'est pas débranché.
+- **Correctif** : `eco-read-guard` et `eco-shell-guard` ignoraient le format d'appel d'Antigravity (`toolCall.args`) et laissaient tout passer.
 
 ## Nouveautés v3.0.1 — Économie de quota maximale sans perte de raisonnement
 
@@ -131,7 +140,32 @@ bash install.sh --target all
 - **Auto-Verify** : contrôle syntaxique post-édition sans exécuter le code (`.json`, `.js`/`.mjs`/`.cjs`, `.py`, `.ps1`, `.html`).
 - **Smart Context** : mini-brief `SessionStart` (~400 jetons max : stack, arborescence, Git, leçons mémoire).
 - **Project Memory** : mémoire locale des corrections de commandes par projet (filtrage anti-secrets).
+- **Anti-AI Slop** (facultatif, désactivé par défaut) : commande `/anti-ai-slop [explication]` pour créer, refondre ou auditer une interface web sans rendu générique d’IA. Voir ci-dessous.
+- **X3 BOOST** (facultatif, désactivé par défaut) : passerelle locale vers l'app web Gemini. Voir ci-dessous.
+- **Outils facultatifs** : ccusage (consommation réelle), Gitleaks (bloque un commit de l'agent contenant un secret), Agent Browser (vérification dans un vrai navigateur), Context7 (documentation à jour, service externe), ast-grep (refactor par structure), MarkItDown (PDF et Office en Markdown).
 - **Packs d’add-ons en 1 clic** : **Essentiel**, **Développeur** (recommandé) et **Complet**.
+
+### Module facultatif Anti-AI Slop
+
+```text
+/anti-ai-slop page d’accueil pour un atelier de réparation de vélos, prise de rendez-vous
+```
+
+- **Antigravity** : panneau EcoLogic → Add-ons → **Anti-AI Slop** → Activer. L’activation couvre aussi Claude Code et Codex si EcoLogic y est installé ; la désactivation retire la commande partout.
+- **Claude Code / Codex seuls** : `.\install.ps1 -Target claude -AntiAiSlop` (Windows) ou `bash install.sh --target claude --anti-ai-slop` (macOS / Linux). Idem avec `codex`.
+- **Désactiver ou vérifier depuis le dépôt** : `node scripts/eco-anti-ai-slop.mjs off --target claude`, `node scripts/eco-anti-ai-slop.mjs status`.
+
+Ouvre une nouvelle discussion après activation. Dans Codex, une skill s’appelle avec `$` : `$anti-ai-slop [explication]`. Sources et crédits : `modules/anti-ai-slop/`.
+
+### Module facultatif X3 BOOST
+
+> **Non officiel.** Il pilote le site Gemini dans un Chrome dédié, ce qui peut enfreindre les conditions de Google et faire limiter ou suspendre le compte utilisé. Les demandes et le code envoyés partent chez Google. N'utilise pas un compte principal ou professionnel.
+
+1. Panneau EcoLogic → Add-ons → **X3 BOOST** → activer, puis onglet **X3 BOOST** → Démarrer.
+2. Connecte-toi à Gemini dans la fenêtre Chrome dédiée, puis lance le test.
+3. Branche Antigravity, Claude Code ou Codex : l'agent reçoit un seul outil, `ask_gemini_web`, pour déléguer une recherche, une relecture ou un long brouillon.
+
+La passerelle n'écoute que sur `127.0.0.1`, exige une clé et s'arrête seule après 30 min d'inactivité (réglable). Pas de tunnel public. Moteur adapté de [DaBinBinah/gemini-mcp-bridge](https://github.com/DaBinBinah/gemini-mcp-bridge) (MIT), voir `modules/gemini-bridge/CREDITS.md`.
 
 ## Prérequis
 

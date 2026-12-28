@@ -306,8 +306,8 @@ try {
   const cfg = readConfig();
   if (cfg.enabled === false) allow();
 
-  const input = payload.tool_input || payload.toolInput || payload.args || payload.arguments || payload;
-  const filePath = input?.Path || input?.path || "";
+  const input = payload.toolCall?.args || payload.tool_input || payload.toolInput || payload.args || payload.arguments || payload;
+  const filePath = input?.Path || input?.path || input?.AbsolutePath || "";
   if (typeof filePath !== "string" || !filePath) allow();
 
   const lower = filePath.toLowerCase();

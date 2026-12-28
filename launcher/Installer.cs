@@ -345,30 +345,45 @@ static class Installer
         return proc.ExitCode == 0;
     }
 
+    static bool StillRunning(Process p)
+    {
+        try { return !p.HasExited; } catch { return false; }
+    }
+
+    static bool IsLanguageServerRunning()
+    {
+        var found = Process.GetProcessesByName("language_server");
+        foreach (var p in found) p.Dispose();
+        return found.Length > 0;
+    }
+
     internal static async Task<(bool ok, string message)> RestartAntigravityAsync()
     {
         var exe = FindAntigravityExe();
         if (string.IsNullOrEmpty(exe))
             return (false, "Antigravity.exe introuvable sur ce PC.");
 
-        var procs = Process.GetProcessesByName("Antigravity");
-        if (procs.Length > 0)
+        // Les panneaux de plugins tournent aussi sous le nom « Antigravity » et peuvent survivre à l'application :
+        // on n'attend que les processus qui portent une fenêtre, sinon Antigravity se ferme sans se rouvrir.
+        var all = Process.GetProcessesByName("Antigravity");
+        var windows = all.Where(p => { try { return p.MainWindowHandle != IntPtr.Zero; } catch { return false; } }).ToArray();
+        try
         {
-            foreach (var p in procs)
+            if (windows.Length == 0 && IsLanguageServerRunning())
+                return (false, "Ouvre la fenêtre d'Antigravity, puis relance le rechargement.");
+            foreach (var p in windows)
             {
-                try { if (p.MainWindowHandle != IntPtr.Zero) p.CloseMainWindow(); } catch { }
+                try { p.CloseMainWindow(); } catch { }
             }
-            var deadline = DateTime.UtcNow.AddSeconds(12);
-            while (DateTime.UtcNow < deadline)
-            {
-                if (Process.GetProcessesByName("Antigravity").Length == 0) break;
+            var deadline = DateTime.UtcNow.AddSeconds(20);
+            while (DateTime.UtcNow < deadline && windows.Any(StillRunning))
                 await Task.Delay(350);
-            }
-            var still = Process.GetProcessesByName("Antigravity");
-            foreach (var p in still) p.Dispose();
-            foreach (var p in procs) p.Dispose();
-            if (still.Length > 0)
+            if (windows.Any(StillRunning))
                 return (false, "Antigravity n'a pas fini de se fermer (sauvegarde ou boîte de dialogue ouverte).");
+        }
+        finally
+        {
+            foreach (var p in all) p.Dispose();
         }
 
         Settings.ClearReloadNeeded();

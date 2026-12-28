@@ -8,11 +8,13 @@ ECO_DIR="$CLAUDE_DIR/ecologic"
 SETTINGS="$CLAUDE_DIR/settings.json"
 UNINSTALL=0
 NO_STATUSLINE=0
+SLOP_ACTION=refresh
 
 for arg in "$@"; do
   case "$arg" in
     --uninstall) UNINSTALL=1 ;;
     --no-statusline) NO_STATUSLINE=1 ;;
+    --anti-ai-slop) SLOP_ACTION=on ;;
   esac
 done
 
@@ -26,6 +28,7 @@ if [ "$UNINSTALL" -eq 1 ]; then
     cp "$SETTINGS" "$SETTINGS.bak"
     node -e "const fs=require('fs'),p=process.argv[1];const s=JSON.parse(fs.readFileSync(p,'utf8'));if(/ecologic|ecogravity/.test(s.statusLine?.command||''))delete s.statusLine;if(s.hooks){for(const k of Object.keys(s.hooks)){s.hooks[k]=s.hooks[k].filter(g=>!/ecologic|ecogravity/.test(JSON.stringify(g)));if(!s.hooks[k].length)delete s.hooks[k];}if(!Object.keys(s.hooks).length)delete s.hooks;}fs.writeFileSync(p,JSON.stringify(s,null,2)+'\n');" "$SETTINGS"
   fi
+  node "$REPO_ROOT/scripts/eco-anti-ai-slop.mjs" off --target claude || true
   rm -rf "$ECO_DIR" "$CLAUDE_DIR/ecogravity"
   echo "EcoLogic retiré de Claude Code."
   exit 0
@@ -80,5 +83,7 @@ if [ "$PLUGIN_OK" -eq 0 ]; then
   cp -rf "$ADAPTER_DIR"/agents/* "$CLAUDE_DIR/agents/"
   cp -rf "$ADAPTER_DIR"/skills/* "$CLAUDE_DIR/skills/"
 fi
+
+node "$REPO_ROOT/scripts/eco-anti-ai-slop.mjs" "$SLOP_ACTION" --target claude || echo "Module anti-ai-slop non appliqué (voir ci-dessus)." >&2
 
 echo "EcoLogic Claude Code prêt ($SETTINGS)."

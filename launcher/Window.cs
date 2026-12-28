@@ -7,27 +7,32 @@ using System.Text.Json;
 
 namespace AutoCompact;
 
+// Jetons repris de sidecars/panel/ui/tokens.css (thème sombre unique).
 static class EcoTheme
 {
     static Color C(string hex) => ColorTranslator.FromHtml(hex);
 
-    internal static readonly Color Bg = C("#1C1C1A");
-    internal static readonly Color BgAlt = C("#161614");
-    internal static readonly Color Surface = C("#252522");
-    internal static readonly Color Surface2 = C("#2E2E2A");
-    internal static readonly Color SurfaceHover = C("#383833");
-    internal static readonly Color Border = C("#33332E");
-    internal static readonly Color BorderStrong = C("#45453E");
-    internal static readonly Color Text = C("#F0EEE9");
-    internal static readonly Color Text2 = C("#B5B2A8");
-    internal static readonly Color Text3 = C("#838077");
-    internal static readonly Color Accent = C("#D97757");
-    internal static readonly Color AccentHover = C("#E38667");
-    internal static readonly Color AccentInk = C("#161513");
-    internal static readonly Color Ok = C("#4CAF78");
-    internal static readonly Color Warn = C("#D4A14C");
-    internal static readonly Color Err = C("#D96B6B");
-    internal static readonly Color Thumb = C("#F4F2ED");
+    internal static readonly Color Bg = C("#161513");
+    internal static readonly Color Surface = C("#1e1d1a");
+    internal static readonly Color Surface2 = C("#272621");
+    internal static readonly Color Surface3 = C("#33312b");
+    internal static readonly Color SurfaceHover = C("#3e3c35");
+    internal static readonly Color Border = C("#34322c");
+    internal static readonly Color BorderStrong = C("#4b4841");
+    // Piste de switch éteint et repères : contraste 3:1 sur Surface2
+    internal static readonly Color Muted = C("#77736b");
+    internal static readonly Color Text = C("#f0ede7");
+    internal static readonly Color Text2 = C("#bdb8ad");
+    internal static readonly Color Text3 = C("#9c978b");
+    internal static readonly Color Accent = C("#ec9a69");
+    internal static readonly Color AccentHover = C("#f2aa80");
+    internal static readonly Color AccentInk = C("#1d1510");
+    internal static readonly Color Ok = C("#86cc9f");
+    internal static readonly Color Warn = C("#e8bd6a");
+    internal static readonly Color Err = C("#ec8e8e");
+    internal static readonly Color ErrSurface = C("#3b2d2a");
+    internal static readonly Color ErrSurfaceHover = C("#4a3431");
+    internal static readonly Color Thumb = C("#f0ede7");
 
     static readonly bool HasVarText = HasFont("Segoe UI Variable Text");
     static readonly bool HasVarDisplay = HasFont("Segoe UI Variable Display");
@@ -145,6 +150,7 @@ sealed class EcoMeter : Control
             e.Graphics.FillPath(fb, fp);
         }
 
+        // Repère du seuil de déclenchement
         var markX = (float)(trackRect.Width * _threshold / 100.0);
         var markRect = new RectangleF(Math.Clamp(markX - 1f, 0f, trackRect.Width - 2f), trackY - 3f, 2f, trackH + 6f);
         using (var mp = EcoTheme.RoundRect(markRect, 1f))
@@ -175,9 +181,9 @@ sealed class EcoSwitch : Control
     {
         DoubleBuffered = true;
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.Selectable | ControlStyles.StandardClick, true);
-        Size = new Size(38, 21);
+        Size = new Size(38, 22);
         Cursor = Cursors.Hand;
-        BackColor = EcoTheme.Surface;
+        BackColor = EcoTheme.Bg;
         TabStop = true;
     }
 
@@ -188,9 +194,7 @@ sealed class EcoSwitch : Control
 
     protected override void OnClick(EventArgs e)
     {
-        _checked = !_checked;
-        Invalidate();
-        CheckedChanged?.Invoke(this, EventArgs.Empty);
+        Toggle();
         base.OnClick(e);
     }
 
@@ -198,40 +202,45 @@ sealed class EcoSwitch : Control
     {
         if (e.KeyCode is Keys.Space or Keys.Enter)
         {
-            _checked = !_checked;
-            Invalidate();
-            CheckedChanged?.Invoke(this, EventArgs.Empty);
+            Toggle();
             e.Handled = true;
         }
         base.OnKeyDown(e);
     }
 
+    void Toggle()
+    {
+        _checked = !_checked;
+        Invalidate();
+        CheckedChanged?.Invoke(this, EventArgs.Empty);
+    }
+
     protected override void OnPaint(PaintEventArgs e)
     {
         e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-        e.Graphics.Clear(Parent is EcoCard ? EcoTheme.Surface : BackColor);
+        e.Graphics.Clear(Parent is EcoCard ? EcoTheme.Surface : (Parent?.BackColor ?? EcoTheme.Bg));
 
-        var trackRect = new RectangleF(1f, 1f, Width - 2f, Height - 2f);
-        var bg = _checked ? EcoTheme.Ok : (_hover ? EcoTheme.Text3 : EcoTheme.BorderStrong);
+        var trackRect = new RectangleF(1f, 2f, Width - 2f, Height - 4f);
+        var bg = _checked ? EcoTheme.Accent : (_hover ? EcoTheme.Text3 : EcoTheme.Muted);
         using (var tp = EcoTheme.RoundRect(trackRect, trackRect.Height / 2f))
         using (var tb = new SolidBrush(bg))
             e.Graphics.FillPath(tb, tp);
 
         var d = trackRect.Height - 6f;
         var kx = _checked ? trackRect.Right - d - 3f : trackRect.X + 3f;
-        using (var kb = new SolidBrush(EcoTheme.Thumb))
+        using (var kb = new SolidBrush(_checked ? EcoTheme.AccentInk : EcoTheme.Thumb))
             e.Graphics.FillEllipse(kb, kx, trackRect.Y + 3f, d, d);
 
         if (Focused)
         {
-            using var fp = EcoTheme.RoundRect(new RectangleF(0.5f, 0.5f, Width - 1f, Height - 1f), Height / 2f);
-            using var pen = new Pen(EcoTheme.Accent, 1.2f);
+            using var fp = EcoTheme.RoundRect(new RectangleF(0f, 0f, Width - 1f, Height - 1f), Height / 2f);
+            using var pen = new Pen(EcoTheme.Text, 2f);
             e.Graphics.DrawPath(pen, fp);
         }
     }
 }
 
-enum EcoButtonKind { Primary, Secondary, Ghost, Danger }
+enum EcoButtonKind { Primary, Secondary, Ghost, Danger, Tab }
 
 sealed class EcoButton : Button
 {
@@ -241,6 +250,7 @@ sealed class EcoButton : Button
     EcoButtonKind _kind = EcoButtonKind.Secondary;
 
     internal EcoButtonKind Kind { get => _kind; set { _kind = value; Invalidate(); } }
+    // Sélection : contour accent (chips, préréglages) ou soulignement (onglets)
     internal bool Active { get => _active; set { _active = value; Invalidate(); } }
 
     internal EcoButton()
@@ -249,7 +259,7 @@ sealed class EcoButton : Button
         FlatStyle = FlatStyle.Flat;
         FlatAppearance.BorderSize = 0;
         Cursor = Cursors.Hand;
-        Font = EcoTheme.MakeFont(8.8f, FontStyle.Bold);
+        Font = EcoTheme.MakeFont(9f, FontStyle.Bold);
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer, true);
     }
 
@@ -257,6 +267,8 @@ sealed class EcoButton : Button
     protected override void OnMouseLeave(EventArgs e) { _hover = false; _pressed = false; Invalidate(); base.OnMouseLeave(e); }
     protected override void OnMouseDown(MouseEventArgs e) { _pressed = true; Invalidate(); base.OnMouseDown(e); }
     protected override void OnMouseUp(MouseEventArgs e) { _pressed = false; Invalidate(); base.OnMouseUp(e); }
+    protected override void OnGotFocus(EventArgs e) { Invalidate(); base.OnGotFocus(e); }
+    protected override void OnLostFocus(EventArgs e) { _pressed = false; Invalidate(); base.OnLostFocus(e); }
     protected override void OnEnabledChanged(EventArgs e) { Cursor = Enabled ? Cursors.Hand : Cursors.Default; Invalidate(); base.OnEnabledChanged(e); }
 
     protected override void OnPaint(PaintEventArgs e)
@@ -265,53 +277,57 @@ sealed class EcoButton : Button
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.Clear(Parent is EcoCard ? EcoTheme.Surface : (Parent?.BackColor ?? EcoTheme.Bg));
 
-        Color bg, fg, border;
-        var hasBorder = true;
-
-        if (_active)
+        bool hot = _hover || _pressed;
+        Color fill, fg;
+        switch (_kind)
         {
-            bg = EcoTheme.Accent;
-            fg = EcoTheme.AccentInk;
-            border = EcoTheme.Accent;
-        }
-        else
-        {
-            switch (_kind)
-            {
-                case EcoButtonKind.Primary:
-                    bg = !Enabled ? EcoTheme.Surface2 : (_hover || _pressed ? EcoTheme.AccentHover : EcoTheme.Accent);
-                    fg = !Enabled ? EcoTheme.Text3 : EcoTheme.AccentInk;
-                    border = !Enabled ? EcoTheme.Border : bg;
-                    break;
-                case EcoButtonKind.Danger:
-                    bg = _hover || _pressed ? C("#5B2B2B") : EcoTheme.Surface2;
-                    fg = EcoTheme.Err;
-                    border = EcoTheme.Err;
-                    break;
-                case EcoButtonKind.Ghost:
-                    bg = _hover || _pressed ? EcoTheme.Surface2 : Color.Transparent;
-                    fg = _hover || _pressed ? EcoTheme.Text : EcoTheme.Text2;
-                    border = Color.Transparent;
-                    hasBorder = false;
-                    break;
-                default:
-                    bg = !Enabled ? EcoTheme.Surface : (_hover || _pressed ? EcoTheme.SurfaceHover : EcoTheme.Surface2);
-                    fg = !Enabled ? EcoTheme.Text3 : EcoTheme.Text;
-                    border = !Enabled ? EcoTheme.Border : EcoTheme.BorderStrong;
-                    break;
-            }
+            case EcoButtonKind.Tab:
+                fill = Color.Transparent;
+                fg = !Enabled ? EcoTheme.Text3 : (_active || hot ? EcoTheme.Text : EcoTheme.Text2);
+                break;
+            case EcoButtonKind.Primary:
+                fill = !Enabled ? EcoTheme.Surface3 : (hot ? EcoTheme.AccentHover : EcoTheme.Accent);
+                fg = !Enabled ? EcoTheme.Text3 : EcoTheme.AccentInk;
+                break;
+            case EcoButtonKind.Danger:
+                fill = hot ? EcoTheme.ErrSurfaceHover : EcoTheme.ErrSurface;
+                fg = EcoTheme.Err;
+                break;
+            case EcoButtonKind.Ghost:
+                fill = hot ? EcoTheme.Surface3 : Color.Transparent;
+                fg = !Enabled ? EcoTheme.Text3 : (hot ? EcoTheme.Text : EcoTheme.Text2);
+                break;
+            default:
+                fill = !Enabled ? EcoTheme.Surface2 : (hot ? EcoTheme.SurfaceHover : EcoTheme.Surface3);
+                fg = !Enabled ? EcoTheme.Text3 : EcoTheme.Text;
+                break;
         }
 
-        var rect = new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f);
-        using var path = EcoTheme.RoundRect(rect, 8f);
-        if (bg.A > 0)
+        var rect = new RectangleF(0.5f, 0.5f, Width - 1f, Height - 1f);
+        if (fill.A > 0)
         {
-            using var brush = new SolidBrush(bg);
+            using var path = EcoTheme.RoundRect(rect, 8f);
+            using var brush = new SolidBrush(fill);
             g.FillPath(brush, path);
         }
-        if (hasBorder)
+
+        if (_active && _kind == EcoButtonKind.Secondary || _active && _kind == EcoButtonKind.Ghost)
         {
-            using var pen = new Pen(border, 1f);
+            using var path = EcoTheme.RoundRect(rect, 8f);
+            using var pen = new Pen(EcoTheme.Accent, 1.5f);
+            g.DrawPath(pen, path);
+        }
+
+        if (_kind == EcoButtonKind.Tab && _active)
+        {
+            using var brush = new SolidBrush(EcoTheme.Accent);
+            g.FillRectangle(brush, 10, Height - 3, Math.Max(0, Width - 20), 2);
+        }
+
+        if (Focused)
+        {
+            using var path = EcoTheme.RoundRect(new RectangleF(1.5f, 1.5f, Width - 3f, Height - 3f), 7f);
+            using var pen = new Pen(EcoTheme.Accent, 2f);
             g.DrawPath(pen, path);
         }
 
@@ -320,17 +336,15 @@ sealed class EcoButton : Button
             TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix
         );
     }
-
-    static Color C(string hex) => ColorTranslator.FromHtml(hex);
 }
 
 sealed class EcoMenuColorTable : ProfessionalColorTable
 {
     public override Color MenuBorder => EcoTheme.BorderStrong;
-    public override Color MenuItemBorder => EcoTheme.Surface2;
-    public override Color MenuItemSelected => EcoTheme.Surface2;
-    public override Color MenuItemSelectedGradientBegin => EcoTheme.Surface2;
-    public override Color MenuItemSelectedGradientEnd => EcoTheme.Surface2;
+    public override Color MenuItemBorder => EcoTheme.Surface3;
+    public override Color MenuItemSelected => EcoTheme.Surface3;
+    public override Color MenuItemSelectedGradientBegin => EcoTheme.Surface3;
+    public override Color MenuItemSelectedGradientEnd => EcoTheme.Surface3;
     public override Color MenuStripGradientBegin => EcoTheme.Surface;
     public override Color MenuStripGradientEnd => EcoTheme.Surface;
     public override Color ToolStripDropDownBackground => EcoTheme.Surface;
@@ -360,9 +374,16 @@ sealed class EcoMenuRenderer : ToolStripProfessionalRenderer
 sealed class PanelWindow : Form
 {
     static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(10) };
+    const int PadX = 28;
+    const int PageW = 544;
+    // Largeur utile des pages défilantes (place réservée à la barre de défilement)
+    const int InnerW = 500;
+    const int PageTop = 140;
 
     [DllImport("dwmapi.dll")]
     static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
+    [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)]
+    static extern int SetWindowTheme(IntPtr hwnd, string app, string? id);
 
     readonly NotifyIcon tray;
     readonly System.Windows.Forms.Timer timer = new() { Interval = 6500 };
@@ -370,21 +391,22 @@ sealed class PanelWindow : Form
     readonly Watcher watch = new();
     readonly FileSystemWatcher? cfgWatcher;
 
-    readonly Label state, statusDot, statusLabel, activity;
+    readonly Label state, statusLabel, activity;
     readonly EcoButton tabDashBtn, tabCfgBtn, tabInstBtn;
     readonly Panel pageDash, pageCfg, pageInst;
 
-    // Dashboard controls
-    readonly Label threadTitle, headline, note, dashModulesSummary, dashReloadLabel, dashCosmicSub;
+    // Tableau de bord
+    readonly Label verdict, verdictSub, threadTitle, headline, note, dashModulesSummary, savedValue, savedSub, dashCosmicSub;
     readonly EcoMeter meter;
-    readonly EcoCard dashReloadCard;
-    readonly EcoButton btnCompactNow, btnReloadAgDash, btnDashCosmic;
+    readonly EcoButton btnReloadAgDash, btnResume, btnCompactNow, btnReloadDash2, btnGotoCfg, btnDashCosmic;
     readonly ContextMenuStrip cosmicDashMenu;
     readonly ToolStripMenuItem[] trayCosmicItems = new ToolStripMenuItem[6];
     readonly ToolStripMenuItem[] dashCosmicItems = new ToolStripMenuItem[6];
     ToolStripMenuItem? trayCosmicToggle, dashCosmicToggle;
+    bool reloadNeeded;
+    string[] reloadReasons = [];
 
-    // Config controls
+    // Configuration
     readonly EcoSwitch swEnabled, swNotify, swPersist, swAutoVerify, swSmartCtx, swMemory, swReadGuard, swAutoReload, swCosmic;
     readonly Label lblThreshold, lblCosmicDesc;
     readonly EcoButton[] thresholdPresets = new EcoButton[4];
@@ -395,7 +417,7 @@ sealed class PanelWindow : Form
     readonly string[] cosmicKeys = ["auto", "low", "medium", "high", "xhigh", "ultra"];
     string selectedCosmicMode = "auto";
 
-    // Install controls
+    // Installation
     readonly Label envAgLabel, envNodeLabel, envPluginLabel, updateStatus, installStatus;
     readonly EcoButton btnInstallNode, btnInstallPlugin, btnUpdate;
     readonly EcoButton[] profileBtns = new EcoButton[3];
@@ -424,11 +446,39 @@ sealed class PanelWindow : Form
             Font = EcoTheme.MakeFont(size, bold ? FontStyle.Bold : FontStyle.Regular, display),
             ForeColor = color,
             TextAlign = align,
-            AutoEllipsis = true,
             BackColor = Color.Transparent
         };
         parent.Controls.Add(label);
         return label;
+    }
+
+    static Panel Rule(Control parent, int x, int y, int w)
+    {
+        var p = new Panel { Bounds = new(x, y, w, 1), BackColor = EcoTheme.Border };
+        parent.Controls.Add(p);
+        return p;
+    }
+
+    // Largeur d'un bouton = texte + marges, jamais coupé
+    static int MeasureButton(EcoButton b, int minW) =>
+        Math.Max(minW, TextRenderer.MeasureText(b.Text, b.Font, new Size(int.MaxValue, int.MaxValue),
+            TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width + 32);
+
+    static EcoButton Btn(Control parent, string text, EcoButtonKind kind, int x, int y, int minW = 0, int h = 32)
+    {
+        var b = new EcoButton { Text = text, Kind = kind, Top = y, Height = h };
+        b.Width = MeasureButton(b, minW);
+        b.Left = x;
+        parent.Controls.Add(b);
+        return b;
+    }
+
+    // Change le texte ; rightEdge fixe le bord droit du bouton quand il est aligné à droite
+    static void SetBtnText(EcoButton b, string text, int minW, int? rightEdge = null)
+    {
+        b.Text = text;
+        b.Width = MeasureButton(b, minW);
+        if (rightEdge is int r) b.Left = r - b.Width;
     }
 
     static string? ReadRepoSlug()
@@ -484,69 +534,91 @@ sealed class PanelWindow : Form
         Font = EcoTheme.MakeFont(9.2f);
         AutoScaleDimensions = new SizeF(96, 96);
         AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new(540, 636);
+        ClientSize = new(600, 660);
+        MinimumSize = new Size(600, 560);
         Text = "EcoLogic — Configurateur";
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-        FormBorderStyle = FormBorderStyle.FixedSingle;
+        FormBorderStyle = FormBorderStyle.Sizable;
         MaximizeBox = false;
         BackColor = EcoTheme.Bg;
         ForeColor = EcoTheme.Text;
         StartPosition = FormStartPosition.CenterScreen;
 
-        // En-tête commun
-        L(this, "EcoLogic", 24, 14, 180, 30, 17f, EcoTheme.Text, true, ContentAlignment.MiddleLeft, true);
-        L(this, $"v{appVersion}", 156, 21, 60, 20, 8.8f, EcoTheme.Text3, true);
-        state = L(this, "Connexion…", 24, 44, 320, 20, 8.8f, EcoTheme.Text2);
-        statusDot = L(this, "●", 398, 20, 16, 20, 9f, EcoTheme.Ok, true, ContentAlignment.MiddleRight);
-        statusLabel = L(this, "Actif", 418, 20, 98, 20, 9.2f, EcoTheme.Text2, true, ContentAlignment.MiddleLeft);
+        // En-tête
+        L(this, "EcoLogic", PadX, 20, 120, 34, 18f, EcoTheme.Text, true, ContentAlignment.MiddleLeft, true);
+        L(this, $"v{appVersion}", 138, 29, 80, 20, 8.8f, EcoTheme.Text3, true);
+        state = L(this, "Connexion…", PadX, 56, 380, 20, 8.8f, EcoTheme.Text2);
+        statusLabel = L(this, "● Actif", ClientSize.Width - PadX - 200, 26, 200, 24, 9.2f, EcoTheme.Ok, true, ContentAlignment.MiddleRight);
+        statusLabel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
 
-        // Barre d'onglets segmentée
-        var tabBar = new Panel { Bounds = new(24, 72, 492, 36), BackColor = EcoTheme.BgAlt };
+        // Onglets : soulignement pour l'onglet actif
+        var tabBar = new Panel { Bounds = new(PadX, 88, PageW, 36), BackColor = EcoTheme.Bg };
         Controls.Add(tabBar);
-        tabDashBtn = new EcoButton { Text = "Tableau de bord", Bounds = new(4, 4, 160, 28), Kind = EcoButtonKind.Ghost };
-        tabCfgBtn = new EcoButton { Text = "Configuration", Bounds = new(166, 4, 160, 28), Kind = EcoButtonKind.Ghost };
-        tabInstBtn = new EcoButton { Text = "Installation", Bounds = new(328, 4, 160, 28), Kind = EcoButtonKind.Ghost };
+        tabDashBtn = Btn(tabBar, "Tableau de bord", EcoButtonKind.Tab, 0, 0, 0, 36);
+        tabCfgBtn = Btn(tabBar, "Configuration", EcoButtonKind.Tab, tabDashBtn.Right + 4, 0, 0, 36);
+        tabInstBtn = Btn(tabBar, "Installation", EcoButtonKind.Tab, tabCfgBtn.Right + 4, 0, 0, 36);
         tabDashBtn.Click += (_, _) => SwitchTab("dash");
         tabCfgBtn.Click += (_, _) => SwitchTab("cfg");
         tabInstBtn.Click += (_, _) => SwitchTab("install");
-        tabBar.Controls.AddRange([tabDashBtn, tabCfgBtn, tabInstBtn]);
+        Rule(this, PadX, 124, PageW);
 
-        // Containers des 3 pages
-        pageDash = new Panel { Bounds = new(24, 120, 492, 468), BackColor = EcoTheme.Bg };
-        pageCfg = new Panel { Bounds = new(24, 120, 492, 468), BackColor = EcoTheme.Bg, Visible = false };
-        pageInst = new Panel { Bounds = new(24, 120, 492, 468), BackColor = EcoTheme.Bg, Visible = false };
+        // Pages
+        pageDash = new Panel { Bounds = new(PadX, PageTop, PageW, 440), BackColor = EcoTheme.Bg, Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right };
+        pageCfg = new Panel { Bounds = new(PadX, PageTop, PageW, 440), BackColor = EcoTheme.Bg, AutoScroll = true, Visible = false, Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right };
+        pageInst = new Panel { Bounds = new(PadX, PageTop, PageW, 440), BackColor = EcoTheme.Bg, AutoScroll = true, Visible = false, Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right };
         Controls.AddRange([pageDash, pageCfg, pageInst]);
+        // Barres de défilement sombres (thème Explorer sombre, sans effet si indisponible)
+        pageCfg.HandleCreated += (_, _) => { try { SetWindowTheme(pageCfg.Handle, "DarkMode_Explorer", null); } catch { } };
+        pageInst.HandleCreated += (_, _) => { try { SetWindowTheme(pageInst.Handle, "DarkMode_Explorer", null); } catch { } };
 
-        // Pied de page (initialisé tôt pour éviter CS8602 dans les handlers)
-        activity = L(this, "Prêt.", 24, 596, 412, 28, 8.3f, EcoTheme.Text3);
-        var quitBtn = new EcoButton { Text = "Quitter", Bounds = new(442, 594, 74, 28), Kind = EcoButtonKind.Ghost };
+        // Pied de page
+        Rule(this, PadX, ClientSize.Height - 64, PageW).Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+        activity = L(this, "Prêt.", PadX, ClientSize.Height - 50, 420, 36, 8.8f, EcoTheme.Text3);
+        activity.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+        var quitBtn = Btn(this, "Quitter", EcoButtonKind.Ghost, 0, ClientSize.Height - 50, 96, 32);
+        quitBtn.Left = ClientSize.Width - PadX - quitBtn.Width;
+        quitBtn.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
         quitBtn.Click += (_, _) => Quit();
-        Controls.Add(quitBtn);
 
-        // ===== PAGE 1 : TABLEAU DE BORD =====
-        var ctxCard = new EcoCard { Bounds = new(0, 0, 492, 132) };
-        pageDash.Controls.Add(ctxCard);
-        L(ctxCard, "Contexte de la conversation en cours", 18, 14, 290, 20, 8.8f, EcoTheme.Text2);
-        headline = L(ctxCard, "—", 360, 12, 114, 40, 21f, EcoTheme.Text, true, ContentAlignment.MiddleRight, true);
-        threadTitle = L(ctxCard, "En attente d’une discussion…", 18, 36, 338, 24, 10.5f, EcoTheme.Text, true);
-        meter = new EcoMeter { Bounds = new(18, 70, 456, 14) };
-        ctxCard.Controls.Add(meter);
-        note = L(ctxCard, "Ouvre une conversation dans Antigravity pour suivre le contexte.", 18, 92, 456, 26, 8.6f, EcoTheme.Text2);
-
-        dashReloadCard = new EcoCard { Bounds = new(0, 144, 492, 54), Visible = false };
-        pageDash.Controls.Add(dashReloadCard);
-        dashReloadLabel = L(dashReloadCard, "Rechargement d’Antigravity conseillé.", 18, 8, 310, 38, 8.8f, EcoTheme.Warn, true);
-        btnReloadAgDash = new EcoButton { Text = "Recharger", Bounds = new(346, 11, 128, 32), Kind = EcoButtonKind.Primary };
+        // ===== TABLEAU DE BORD =====
+        // Phrase d'état : le point à régler et son action
+        verdict = L(pageDash, "—", 0, 0, 380, 30, 15f, EcoTheme.Text, true, ContentAlignment.MiddleLeft, true);
+        verdictSub = L(pageDash, "", 0, 34, PageW, 36, 9.4f, EcoTheme.Text2);
+        btnReloadAgDash = new EcoButton { Text = "Recharger Antigravity", Kind = EcoButtonKind.Primary, Top = 0, Height = 32, Visible = false };
+        btnReloadAgDash.Width = MeasureButton(btnReloadAgDash, 180);
+        btnReloadAgDash.Left = PageW - btnReloadAgDash.Width;
         btnReloadAgDash.Click += async (_, _) => await RestartAntigravityUi();
-        dashReloadCard.Controls.Add(btnReloadAgDash);
+        btnResume = new EcoButton { Text = "Reprendre", Kind = EcoButtonKind.Primary, Top = 0, Height = 32, Visible = false };
+        btnResume.Width = MeasureButton(btnResume, 140);
+        btnResume.Left = PageW - btnResume.Width;
+        btnResume.Click += (_, _) => ResumeClick();
+        pageDash.Controls.Add(btnReloadAgDash);
+        pageDash.Controls.Add(btnResume);
 
-        var dashCosmicCard = new EcoCard { Bounds = new(0, 210, 492, 68) };
-        pageDash.Controls.Add(dashCosmicCard);
-        var dashCosmicIcon = new PictureBox { Bounds = new(16, 18, 32, 32), BackColor = Color.Transparent };
-        dashCosmicIcon.Paint += (_, e) => DrawCosmicIcon(e.Graphics, dashCosmicIcon.ClientRectangle);
-        dashCosmicCard.Controls.Add(dashCosmicIcon);
-        L(dashCosmicCard, "Cosmic Optimizer", 58, 13, 180, 22, 10f, Color.FromArgb(224, 242, 254), true);
-        dashCosmicSub = L(dashCosmicCard, "Auto · Hydrogen → Carbon", 58, 34, 256, 20, 8.4f, Color.FromArgb(165, 243, 252));
+        // Contexte de la conversation : carte unique, avec le repère de seuil
+        var ctxCard = new EcoCard { Bounds = new(0, 84, PageW, 112) };
+        pageDash.Controls.Add(ctxCard);
+        L(ctxCard, "Conversation en cours", 18, 14, 300, 18, 9f, EcoTheme.Text3);
+        threadTitle = L(ctxCard, "En attente d’une discussion…", 18, 34, 380, 26, 10.5f, EcoTheme.Text, true);
+        headline = L(ctxCard, "—", PageW - 18 - 130, 22, 130, 40, 22f, EcoTheme.Text, true, ContentAlignment.MiddleRight, true);
+        meter = new EcoMeter { Bounds = new(18, 66, PageW - 36, 14) };
+        ctxCard.Controls.Add(meter);
+        note = L(ctxCard, "Ouvre une conversation dans Antigravity pour suivre le contexte.", 18, 86, PageW - 36, 20, 8.8f, EcoTheme.Text2);
+
+        // Jetons économisés et modules actifs
+        L(pageDash, "Jetons économisés", 0, 214, 250, 18, 9f, EcoTheme.Text3);
+        savedValue = L(pageDash, "0", 0, 232, 250, 36, 20f, EcoTheme.Text, true, ContentAlignment.MiddleLeft, true);
+        savedSub = L(pageDash, "Aucune compression enregistrée.", 0, 268, 250, 20, 8.6f, EcoTheme.Text3);
+        L(pageDash, "Modules actifs", 280, 214, 264, 18, 9f, EcoTheme.Text3);
+        dashModulesSummary = L(pageDash, "Chargement…", 280, 234, 264, 76, 9f, EcoTheme.Text2);
+        Rule(pageDash, 0, 316, PageW);
+
+        // Accès à Cosmic
+        var cosmicIcon = new PictureBox { Bounds = new(0, 332, 28, 28), BackColor = Color.Transparent };
+        cosmicIcon.Paint += (_, e) => DrawCosmicIcon(e.Graphics, cosmicIcon.ClientRectangle);
+        pageDash.Controls.Add(cosmicIcon);
+        L(pageDash, "Cosmic Optimizer", 40, 328, 260, 20, 9.8f, EcoTheme.Text, true);
+        dashCosmicSub = L(pageDash, "Auto · Hydrogen → Carbon", 40, 348, 330, 20, 8.8f, EcoTheme.Text2);
 
         cosmicDashMenu = new ContextMenuStrip
         {
@@ -568,153 +640,145 @@ sealed class PanelWindow : Form
         dashCosmicToggle = new ToolStripMenuItem("Mettre Cosmic en pause", null, (_, _) => ToggleCosmicEnabled());
         cosmicDashMenu.Items.Add(dashCosmicToggle);
 
-        btnDashCosmic = new EcoButton { Text = "Auto ▾", Bounds = new(324, 18, 150, 32), Kind = EcoButtonKind.Secondary };
+        btnDashCosmic = new EcoButton { Text = "Auto ▾", Kind = EcoButtonKind.Secondary, Top = 330, Height = 32 };
+        SetBtnText(btnDashCosmic, "Auto ▾", 140, PageW);
         btnDashCosmic.Click += (_, _) => cosmicDashMenu.Show(btnDashCosmic, new Point(0, btnDashCosmic.Height + 2));
-        dashCosmicCard.Controls.Add(btnDashCosmic);
+        pageDash.Controls.Add(btnDashCosmic);
+        Rule(pageDash, 0, 384, PageW);
 
-        var modCard = new EcoCard { Bounds = new(0, 290, 492, 82) };
-        pageDash.Controls.Add(modCard);
-        L(modCard, "Protections actives", 18, 14, 220, 20, 9.8f, EcoTheme.Text, true);
-        dashModulesSummary = L(modCard, "Chargement…", 18, 38, 456, 34, 8.6f, EcoTheme.Text2);
-
-        btnCompactNow = new EcoButton { Text = "Compresser maintenant", Bounds = new(0, 388, 198, 36), Kind = EcoButtonKind.Primary };
+        // Actions
+        btnCompactNow = Btn(pageDash, "Compresser maintenant", EcoButtonKind.Primary, 0, 398, 190, 36);
         btnCompactNow.Click += async (_, _) =>
         {
             if (current == null || !current.Valid) { activity.Text = "Aucune discussion active à compresser."; return; }
             var ok = await watch.Send(current, true);
             activity.Text = ok ? "Compression envoyée." : "Compression non disponible (fil occupé ou verrouillé).";
         };
-        var btnReloadDash2 = new EcoButton { Text = "Recharger Antigravity", Bounds = new(210, 388, 166, 36), Kind = EcoButtonKind.Secondary };
+        btnReloadDash2 = Btn(pageDash, "Recharger Antigravity", EcoButtonKind.Secondary, btnCompactNow.Right + 8, 398, 0, 36);
         btnReloadDash2.Click += async (_, _) => await RestartAntigravityUi();
-        var btnGotoCfg = new EcoButton { Text = "Régler", Bounds = new(388, 388, 104, 36), Kind = EcoButtonKind.Ghost };
+        btnGotoCfg = Btn(pageDash, "Réglages", EcoButtonKind.Ghost, btnReloadDash2.Right + 8, 398, 0, 36);
         btnGotoCfg.Click += (_, _) => SwitchTab("cfg");
         pageDash.Controls.AddRange([btnCompactNow, btnReloadDash2, btnGotoCfg]);
 
-        // ===== PAGE 2 : CONFIGURATION =====
-        var acCard = new EcoCard { Bounds = new(0, 0, 492, 124) };
-        pageCfg.Controls.Add(acCard);
-        L(acCard, "Compression automatique (AutoCompact)", 18, 12, 320, 20, 9.6f, EcoTheme.Text, true);
-        swEnabled = new EcoSwitch { Location = new(436, 12) };
+        // ===== CONFIGURATION (défilante) =====
+        L(pageCfg, "Compression", 0, 0, 300, 22, 10f, EcoTheme.Text, true);
+        L(pageCfg, "Compression automatique", 0, 30, 380, 20, 9.5f, EcoTheme.Text, true);
+        L(pageCfg, "AutoCompact surveille la conversation en cours.", 0, 50, 420, 18, 8.8f, EcoTheme.Text3);
+        swEnabled = new EcoSwitch { Location = new(InnerW - 38, 30) };
         swEnabled.CheckedChanged += (_, _) => SaveCoreSettings();
-        acCard.Controls.Add(swEnabled);
+        pageCfg.Controls.Add(swEnabled);
 
-        L(acCard, "Seuil de déclenchement", 18, 46, 150, 22, 8.6f, EcoTheme.Text2);
-        lblThreshold = L(acCard, "50 %", 172, 46, 44, 22, 9f, EcoTheme.Accent, true);
-        var btnMinus = new EcoButton { Text = "−", Bounds = new(220, 43, 30, 26), Kind = EcoButtonKind.Secondary };
-        var btnPlus = new EcoButton { Text = "+", Bounds = new(254, 43, 30, 26), Kind = EcoButtonKind.Secondary };
+        L(pageCfg, "Seuil de déclenchement", 0, 84, 380, 20, 9.5f, EcoTheme.Text, true);
+        L(pageCfg, "Entre 30 et 95 %, par pas de 5.", 0, 104, 380, 18, 8.8f, EcoTheme.Text3);
+        var btnMinus = Btn(pageCfg, "−", EcoButtonKind.Secondary, InnerW - 128, 80, 32, 30);
+        lblThreshold = L(pageCfg, "50 %", InnerW - 92, 80, 56, 30, 10f, EcoTheme.Accent, true, ContentAlignment.MiddleCenter);
+        var btnPlus = Btn(pageCfg, "+", EcoButtonKind.Secondary, InnerW - 32, 80, 32, 30);
         btnMinus.Click += (_, _) => StepThreshold(-5);
         btnPlus.Click += (_, _) => StepThreshold(+5);
-        acCard.Controls.AddRange([btnMinus, btnPlus]);
+        L(pageCfg, "Préréglages", 0, 128, 90, 20, 8.8f, EcoTheme.Text3);
         for (int i = 0; i < 4; i++)
         {
             var val = presetValues[i];
-            var b = new EcoButton { Text = $"{val}%", Bounds = new(298 + i * 44, 43, 40, 26), Kind = EcoButtonKind.Secondary };
+            var b = Btn(pageCfg, $"{val} %", EcoButtonKind.Secondary, 96 + i * 70, 124, 64, 28);
             b.Click += (_, _) => SetThreshold(val);
             thresholdPresets[i] = b;
-            acCard.Controls.Add(b);
         }
 
-        L(acCard, "Bannière discrète après compression", 18, 86, 360, 22, 8.6f, EcoTheme.Text2);
-        swNotify = new EcoSwitch { Location = new(436, 86) };
+        L(pageCfg, "Bannière discrète après compression", 0, 168, 420, 20, 9.5f, EcoTheme.Text, true);
+        L(pageCfg, "Notification discrète à la fin d’une compression.", 0, 188, 420, 18, 8.8f, EcoTheme.Text3);
+        swNotify = new EcoSwitch { Location = new(InnerW - 38, 172) };
         swNotify.CheckedChanged += (_, _) => SaveCoreSettings();
-        acCard.Controls.Add(swNotify);
+        pageCfg.Controls.Add(swNotify);
+        Rule(pageCfg, 0, 222, InnerW);
 
-        var hotCard = new EcoCard { Bounds = new(0, 136, 492, 146) };
-        pageCfg.Controls.Add(hotCard);
-        L(hotCard, "Modules à chaud (sans redémarrer)", 18, 10, 350, 20, 9.4f, EcoTheme.Text, true);
+        L(pageCfg, "Modules à chaud", 0, 236, 380, 22, 10f, EcoTheme.Text, true);
+        L(pageCfg, "Effet immédiat, sans redémarrer Antigravity.", 0, 258, 480, 18, 8.8f, EcoTheme.Text3);
+        swPersist = AddModuleRow(pageCfg, "Persistent Mode", "Anti-blocage et anti-boucle", 0, 286);
+        swAutoVerify = AddModuleRow(pageCfg, "Auto-Verify", "Contrôle syntaxique après édition", 250, 286);
+        swSmartCtx = AddModuleRow(pageCfg, "Smart Context", "Mini-brief projet (~400 jetons)", 0, 338);
+        swMemory = AddModuleRow(pageCfg, "Project Memory", "Mémoire locale sans secrets", 250, 338);
+        swReadGuard = AddModuleRow(pageCfg, "Eco Read Guard", "Bloque binaires et gros fichiers", 0, 390);
+        Rule(pageCfg, 0, 440, InnerW);
 
-        swPersist = AddCfgRow(hotCard, "Persistent Mode", "Anti-freeze terminal & anti-boucle", 18, 36);
-        swAutoVerify = AddCfgRow(hotCard, "Auto-Verify", "Contrôle syntaxique post-édition", 254, 36);
-        swSmartCtx = AddCfgRow(hotCard, "Smart Context", "Mini-brief projet (~400 jetons)", 18, 72);
-        swMemory = AddCfgRow(hotCard, "Project Memory", "Mémoire locale anti-secrets", 254, 72);
-        swReadGuard = AddCfgRow(hotCard, "Eco Read Guard", "Bloque binaires & gros fichiers", 18, 108);
-
-        var styleCard = new EcoCard { Bounds = new(0, 294, 492, 78) };
-        pageCfg.Controls.Add(styleCard);
-        L(styleCard, "Style de réponse", 18, 14, 150, 20, 8.8f, EcoTheme.Text, true);
+        L(pageCfg, "Style de réponse", 0, 454, 380, 22, 10f, EcoTheme.Text, true);
         string[] sLabels = ["Normal", "Concis", "Ultra-court"];
         for (int i = 0; i < 3; i++)
         {
             var key = styleKeys[i];
-            var sb = new EcoButton { Text = sLabels[i], Bounds = new(18 + i * 94, 38, 88, 28), Kind = EcoButtonKind.Secondary };
+            var sb = Btn(pageCfg, sLabels[i], EcoButtonKind.Secondary, i * 108, 480, 100, 32);
             sb.Click += (_, _) => SetOutputStyle(key);
             styleButtons[i] = sb;
-            styleCard.Controls.Add(sb);
         }
-        L(styleCard, "Rechargement auto", 322, 16, 114, 20, 8.4f, EcoTheme.Text2, false, ContentAlignment.MiddleRight);
-        swAutoReload = new EcoSwitch { Location = new(436, 38) };
+        L(pageCfg, "Rechargement automatique", 0, 528, 420, 20, 9.5f, EcoTheme.Text, true);
+        L(pageCfg, "Recharge Antigravity au repos pour appliquer les modules (MCP).", 0, 548, 460, 18, 8.8f, EcoTheme.Text3);
+        swAutoReload = new EcoSwitch { Location = new(InnerW - 38, 532) };
         swAutoReload.CheckedChanged += (_, _) => SaveAddonsUi();
-        styleCard.Controls.Add(swAutoReload);
-        L(styleCard, "au repos (MCP)", 318, 38, 112, 21, 8.2f, EcoTheme.Text3, false, ContentAlignment.MiddleRight);
+        pageCfg.Controls.Add(swAutoReload);
+        Rule(pageCfg, 0, 580, InnerW);
 
-        var cosmicCard = new EcoCard { Bounds = new(0, 384, 492, 84) };
-        pageCfg.Controls.Add(cosmicCard);
-        var cosmicIcon = new PictureBox { Bounds = new(16, 12, 26, 26), BackColor = Color.Transparent };
-        cosmicIcon.Paint += (_, e) => DrawCosmicIcon(e.Graphics, cosmicIcon.ClientRectangle);
-        cosmicCard.Controls.Add(cosmicIcon);
-        L(cosmicCard, "Cosmic Optimizer", 48, 10, 146, 18, 9.4f, Color.FromArgb(224, 242, 254), true);
-        lblCosmicDesc = L(cosmicCard, "Auto · Hydrogen → Carbon", 196, 11, 234, 18, 8.1f, Color.FromArgb(165, 243, 252));
-        swCosmic = new EcoSwitch { Location = new(436, 12) };
+        var cosmicCfgIcon = new PictureBox { Bounds = new(0, 596, 28, 28), BackColor = Color.Transparent };
+        cosmicCfgIcon.Paint += (_, e) => DrawCosmicIcon(e.Graphics, cosmicCfgIcon.ClientRectangle);
+        pageCfg.Controls.Add(cosmicCfgIcon);
+        L(pageCfg, "Cosmic Optimizer", 40, 592, 300, 22, 10f, EcoTheme.Text, true);
+        lblCosmicDesc = L(pageCfg, "Auto · Hydrogen → Carbon", 40, 614, 440, 18, 8.8f, EcoTheme.Text2);
+        swCosmic = new EcoSwitch { Location = new(InnerW - 38, 598) };
         swCosmic.CheckedChanged += (_, _) => SaveAddonsUi();
-        cosmicCard.Controls.Add(swCosmic);
+        pageCfg.Controls.Add(swCosmic);
         string[] cLabels = ["Auto", "Low", "Med", "High", "XHigh", "Ultra"];
         for (int i = 0; i < 6; i++)
         {
             var ck = cosmicKeys[i];
-            var cb = new EcoButton { Text = cLabels[i], Bounds = new(16 + i * 77, 44, 72, 26), Kind = EcoButtonKind.Secondary };
+            var cb = Btn(pageCfg, cLabels[i], EcoButtonKind.Secondary, i * 84, 644, 78, 32);
             cb.Click += (_, _) => SetCosmicMode(ck);
             cosmicModeBtns[i] = cb;
-            cosmicCard.Controls.Add(cb);
         }
 
-        // ===== PAGE 3 : INSTALLATION =====
-        var envCard = new EcoCard { Bounds = new(0, 0, 492, 110) };
-        pageInst.Controls.Add(envCard);
-        L(envCard, "Environnement détecté", 18, 10, 300, 20, 9.5f, EcoTheme.Text, true);
-        envAgLabel = L(envCard, "Antigravity : …", 18, 34, 456, 20, 8.6f, EcoTheme.Text2);
-        envNodeLabel = L(envCard, "Node.js : …", 18, 56, 326, 20, 8.6f, EcoTheme.Text2);
-        btnInstallNode = new EcoButton { Text = "Installer Node", Bounds = new(356, 54, 118, 24), Kind = EcoButtonKind.Secondary, Visible = false };
+        // ===== INSTALLATION (défilante) =====
+        L(pageInst, "Environnement détecté", 0, 0, 380, 22, 10f, EcoTheme.Text, true);
+        envAgLabel = L(pageInst, "Antigravity : …", 0, 30, InnerW, 20, 9f, EcoTheme.Text2);
+        envNodeLabel = L(pageInst, "Node.js : …", 0, 54, 380, 20, 9f, EcoTheme.Text2);
+        btnInstallNode = Btn(pageInst, "Installer Node", EcoButtonKind.Secondary, 0, 50, 150, 30);
+        btnInstallNode.Left = InnerW - btnInstallNode.Width;
+        btnInstallNode.Visible = false;
         btnInstallNode.Click += async (_, _) => await InstallNodeClick();
-        envCard.Controls.Add(btnInstallNode);
-        envPluginLabel = L(envCard, "Plugin EcoLogic : …", 18, 78, 456, 20, 8.6f, EcoTheme.Text2);
+        envPluginLabel = L(pageInst, "Plugin EcoLogic : …", 0, 78, InnerW, 20, 9f, EcoTheme.Text2);
+        Rule(pageInst, 0, 110, InnerW);
 
-        var profCard = new EcoCard { Bounds = new(0, 122, 492, 116) };
-        pageInst.Controls.Add(profCard);
-        L(profCard, "Installer ou réparer EcoLogic (1 clic)", 18, 12, 350, 20, 9.5f, EcoTheme.Text, true);
+        L(pageInst, "Installer ou réparer EcoLogic", 0, 124, 380, 22, 10f, EcoTheme.Text, true);
         string[] pLabels = ["Essentiel", "Minimal", "Avancé"];
         for (int i = 0; i < 3; i++)
         {
             var pKey = profileKeys[i];
-            var pb = new EcoButton { Text = pLabels[i], Bounds = new(18 + i * 96, 38, 90, 26), Kind = EcoButtonKind.Secondary };
+            var pb = Btn(pageInst, pLabels[i], EcoButtonKind.Secondary, i * 100, 152, 92, 32);
             pb.Click += (_, _) => { selectedProfile = pKey; RefreshProfileButtons(); };
             profileBtns[i] = pb;
-            profCard.Controls.Add(pb);
         }
-        btnInstallPlugin = new EcoButton { Text = "Installer / Mettre à jour", Bounds = new(310, 36, 164, 30), Kind = EcoButtonKind.Primary };
+        btnInstallPlugin = Btn(pageInst, "Installer en 1 clic", EcoButtonKind.Primary, 0, 152, 200, 32);
+        btnInstallPlugin.Left = InnerW - btnInstallPlugin.Width;
         btnInstallPlugin.Click += (_, _) => RunInstallClick();
-        profCard.Controls.Add(btnInstallPlugin);
-        installStatus = L(profCard, "Les fichiers locaux (mcp_config, rules, agents) sont préservés.", 18, 76, 456, 28, 8.3f, EcoTheme.Text3);
+        installStatus = L(pageInst, "Les fichiers locaux (mcp_config, rules, agents) sont préservés.", 0, 194, InnerW, 36, 8.8f, EcoTheme.Text3);
+        Rule(pageInst, 0, 240, InnerW);
 
-        var sysCard = new EcoCard { Bounds = new(0, 250, 492, 114) };
-        pageInst.Controls.Add(sysCard);
-        L(sysCard, "Lancer avec Windows", 18, 14, 280, 20, 9.2f, EcoTheme.Text, true);
-        L(sysCard, "Démarre discrètement dans la barre des tâches.", 18, 34, 340, 18, 8.2f, EcoTheme.Text2);
-        startupSwitch = new EcoSwitch { Location = new(436, 20), Checked = Installer.IsStartupEnabled() };
+        L(pageInst, "Démarrage", 0, 254, 380, 22, 10f, EcoTheme.Text, true);
+        L(pageInst, "Lancer avec Windows", 0, 284, 420, 20, 9.5f, EcoTheme.Text, true);
+        L(pageInst, "Démarre discrètement dans la barre des tâches.", 0, 304, 440, 18, 8.8f, EcoTheme.Text3);
+        startupSwitch = new EcoSwitch { Location = new(InnerW - 38, 288), Checked = Installer.IsStartupEnabled() };
         startupSwitch.CheckedChanged += (_, _) => OnStartupChanged();
-        sysCard.Controls.Add(startupSwitch);
+        pageInst.Controls.Add(startupSwitch);
+        Rule(pageInst, 0, 340, InnerW);
 
-        var sep = new Panel { Bounds = new(18, 60, 456, 1), BackColor = EcoTheme.Border };
-        sysCard.Controls.Add(sep);
-        updateStatus = L(sysCard, $"Mises à jour · v{appVersion}", 18, 74, 230, 22, 8.6f, EcoTheme.Text2);
-        btnUpdate = new EcoButton { Text = "Vérifier", Bounds = new(256, 70, 98, 28), Kind = EcoButtonKind.Secondary };
-        btnUpdate.Click += async (_, _) => await OnUpdateClick();
-        var btnOpenDir = new EcoButton { Text = "Dossier", Bounds = new(360, 70, 56, 28), Kind = EcoButtonKind.Ghost };
+        L(pageInst, "Mises à jour et désinstallation", 0, 354, 380, 22, 10f, EcoTheme.Text, true);
+        updateStatus = L(pageInst, $"EcoLogic v{appVersion}", 0, 382, InnerW, 22, 9f, EcoTheme.Text2);
+        var btnOpenDir = Btn(pageInst, "Ouvrir le dossier", EcoButtonKind.Ghost, 0, 414, 150, 32);
         btnOpenDir.Click += (_, _) => OpenPluginDir();
-        var btnUninstall = new EcoButton { Text = "Retirer", Bounds = new(418, 70, 56, 28), Kind = EcoButtonKind.Danger };
+        btnUpdate = Btn(pageInst, "Vérifier", EcoButtonKind.Secondary, btnOpenDir.Right + 8, 414, 150, 32);
+        btnUpdate.Click += async (_, _) => await OnUpdateClick();
+        var btnUninstall = Btn(pageInst, "Désinstaller", EcoButtonKind.Danger, 0, 414, 150, 32);
+        btnUninstall.Left = InnerW - btnUninstall.Width;
         btnUninstall.Click += (_, _) => UninstallClick();
-        sysCard.Controls.AddRange([btnUpdate, btnOpenDir, btnUninstall]);
+        pageInst.Controls.AddRange([btnUpdate, btnOpenDir, btnUninstall]);
 
-        // Menu tray enrichi
+        // Menu de la zone de notification
         var menu = new ContextMenuStrip
         {
             Renderer = new EcoMenuRenderer(),
@@ -789,13 +853,13 @@ sealed class PanelWindow : Form
         if (hidden) { ShowInTaskbar = false; Opacity = 0; }
     }
 
-    EcoSwitch AddCfgRow(EcoCard card, string title, string sub, int x, int y)
+    EcoSwitch AddModuleRow(Control parent, string title, string sub, int x, int y)
     {
-        L(card, title, x, y, 165, 16, 8.8f, EcoTheme.Text, true);
-        L(card, sub, x, y + 16, 174, 15, 7.8f, EcoTheme.Text3);
-        var sw = new EcoSwitch { Location = new(x + 178, y + 4) };
+        L(parent, title, x, y, 196, 20, 9.2f, EcoTheme.Text, true);
+        L(parent, sub, x, y + 20, 196, 18, 8.4f, EcoTheme.Text3);
+        var sw = new EcoSwitch { Location = new(x + 206, y + 6) };
         sw.CheckedChanged += (_, _) => SaveAddonsUi();
-        card.Controls.Add(sw);
+        parent.Controls.Add(sw);
         return sw;
     }
 
@@ -829,7 +893,13 @@ sealed class PanelWindow : Form
             ? $"Plugin : installé (v{env.InstalledVersion}){(env.InstalledVersion != env.EmbeddedVersion ? $" → mise à jour v{env.EmbeddedVersion} prête" : "")}"
             : "Plugin : pas encore installé dans Antigravity";
         envPluginLabel.ForeColor = env.PluginInstalled ? EcoTheme.Ok : EcoTheme.Text2;
-        btnInstallPlugin.Text = env.PluginInstalled ? "Mettre à jour / Réparer" : "Installer en 1 clic";
+        SetBtnText(btnInstallPlugin, env.PluginInstalled ? "Mettre à jour / Réparer" : "Installer en 1 clic", 200, InnerW);
+    }
+
+    void ResumeClick()
+    {
+        swEnabled.Checked = true;
+        SaveCoreSettings();
     }
 
     void StepThreshold(int delta)
@@ -851,8 +921,12 @@ sealed class PanelWindow : Form
     void SetOutputStyle(string mode)
     {
         if (syncingUi) return;
-        Settings.PatchAddons(obj => obj["outputMode"] = mode);
-        Settings.SyncOutputRule(mode);
+        try
+        {
+            Settings.PatchAddons(obj => obj["outputMode"] = mode);
+            Settings.SyncOutputRule(mode);
+        }
+        catch { activity.Text = "Impossible d'enregistrer addons.json."; return; }
         for (int i = 0; i < styleKeys.Length; i++)
             styleButtons[i].Active = styleKeys[i] == mode;
         activity.Text = $"Style réglé sur {mode} (effet immédiat).";
@@ -997,8 +1071,10 @@ sealed class PanelWindow : Form
     {
         activity.Text = "Rechargement propre d'Antigravity…";
         btnReloadAgDash.Enabled = false;
+        btnReloadDash2.Enabled = false;
         var res = await Installer.RestartAntigravityAsync();
         btnReloadAgDash.Enabled = true;
+        btnReloadDash2.Enabled = true;
         activity.Text = res.message;
         Reload();
     }
@@ -1081,14 +1157,14 @@ sealed class PanelWindow : Form
                 updateShaUrl = shaAsset;
                 updatePageUrl = htmlUrl;
                 updateStatus.Text = $"Nouvelle version v{tag} disponible.";
-                btnUpdate.Text = exeAsset != null ? "Mettre à jour" : "Télécharger";
+                SetBtnText(btnUpdate, exeAsset != null ? "Mettre à jour" : "Télécharger", 150);
                 btnUpdate.Kind = EcoButtonKind.Primary;
             }
             else
             {
                 updateExeUrl = null; updateShaUrl = null; updatePageUrl = null;
                 updateStatus.Text = $"À jour (v{appVersion}).";
-                btnUpdate.Text = "Vérifier";
+                SetBtnText(btnUpdate, "Vérifier", 150);
                 btnUpdate.Kind = EcoButtonKind.Secondary;
             }
         }
@@ -1181,11 +1257,11 @@ sealed class PanelWindow : Form
                 _ => "Auto"
             };
             lblCosmicDesc.Text = !addons.cosmicEnabled
-                ? "En pause — active le switch"
+                ? "En pause"
                 : (addons.cosmicMode == "auto" && cSt.turnsRouted > 0
                     ? $"Auto → {cSt.resolvedLevel.ToUpperInvariant()} ({cSt.turnsRouted} tours)"
                     : CosmicDesc(addons.cosmicMode));
-            btnDashCosmic.Text = addons.cosmicEnabled ? $"{cLabel} ▾" : "En pause ▾";
+            SetBtnText(btnDashCosmic, addons.cosmicEnabled ? $"{cLabel} ▾" : "En pause ▾", 140, PageW);
             dashCosmicSub.Text = lblCosmicDesc.Text;
             for (int i = 0; i < cosmicKeys.Length; i++)
             {
@@ -1200,6 +1276,7 @@ sealed class PanelWindow : Form
             for (int i = 0; i < styleKeys.Length; i++)
                 styleButtons[i].Active = styleKeys[i] == addons.outputMode;
 
+            // Modules actifs (noms affichés dans le tableau de bord)
             var activeNames = new List<string>();
             if (cfg.enabled) activeNames.Add("AutoCompact");
             if (addons.cosmicEnabled) activeNames.Add($"Cosmic ({addons.cosmicMode})");
@@ -1209,28 +1286,72 @@ sealed class PanelWindow : Form
             if (addons.projectMemory) activeNames.Add("Memory");
             if (addons.readGuard) activeNames.Add("Read Guard");
             if (addons.contextFresh) activeNames.Add("Contexte Frais");
+            if (addons.antiAiSlop) activeNames.Add("Anti-AI Slop");
+            if (addons.geminiBridge) activeNames.Add("X3 BOOST");
+            activeNames.AddRange(addons.activeTools ?? []);
             dashModulesSummary.Text = activeNames.Count > 0
-                ? string.Join("  ·  ", activeNames)
-                : "Aucun module actif — active-les dans Configuration.";
+                ? string.Join(", ", activeNames)
+                : "Aucun module actif. Active-les dans Configuration.";
+
+            var (savedTokens, savedCount) = Settings.ReadSavings();
+            savedValue.Text = savedTokens.ToString("N0");
+            savedSub.Text = savedCount == 0
+                ? "Aucune compression enregistrée."
+                : $"Sur {savedCount} compression{(savedCount > 1 ? "s" : "")}.";
 
             var rel = Settings.ReadReloadState();
-            dashReloadCard.Visible = rel.needed;
-            if (rel.needed)
-                dashReloadLabel.Text = rel.reasons.Length > 0
-                    ? $"Rechargement requis : {string.Join(", ", rel.reasons)}."
-                    : "Rechargement d’Antigravity conseillé.";
+            reloadNeeded = rel.needed;
+            reloadReasons = rel.reasons;
 
-            statusLabel.Text = watch.Paused ? "En pause" : "Actif";
-            statusDot.ForeColor = watch.Paused ? EcoTheme.Warn : EcoTheme.Ok;
+            statusLabel.Text = watch.Paused ? "● En pause" : rel.needed ? "● À recharger" : "● Actif";
+            statusLabel.ForeColor = watch.Paused || rel.needed ? EcoTheme.Warn : EcoTheme.Ok;
             tray.Text = watch.Paused ? "EcoLogic · En pause" : $"EcoLogic · Seuil {watch.Threshold} %";
+            UpdateVerdict();
         }
         catch
         {
             watch.Paused = true;
-            statusLabel.Text = "En pause";
-            statusDot.ForeColor = EcoTheme.Warn;
+            statusLabel.Text = "● En pause";
+            statusLabel.ForeColor = EcoTheme.Warn;
         }
         finally { syncingUi = false; }
+    }
+
+    // Phrase d'état : une seule priorité affichée (pause, rechargement, attente, ok)
+    void UpdateVerdict()
+    {
+        var paused = watch.Paused;
+        var reload = !paused && reloadNeeded;
+        btnResume.Visible = paused;
+        btnReloadAgDash.Visible = reload;
+        btnReloadDash2.Visible = !reload;
+
+        if (paused)
+        {
+            verdict.Text = "En pause.";
+            verdict.ForeColor = EcoTheme.Warn;
+            verdictSub.Text = "AutoCompact ne compresse plus les conversations. Reprends-le ici.";
+        }
+        else if (reload)
+        {
+            verdict.Text = "Un point à régler.";
+            verdict.ForeColor = EcoTheme.Warn;
+            verdictSub.Text = reloadReasons.Length > 0
+                ? $"Recharge Antigravity pour appliquer : {string.Join(", ", reloadReasons)}."
+                : "Recharge Antigravity pour appliquer les réglages.";
+        }
+        else if (watch.Client == null)
+        {
+            verdict.Text = "En attente d’Antigravity.";
+            verdict.ForeColor = EcoTheme.Text;
+            verdictSub.Text = "Ouvre une conversation pour suivre son contexte.";
+        }
+        else
+        {
+            verdict.Text = "Tout va bien.";
+            verdict.ForeColor = EcoTheme.Ok;
+            verdictSub.Text = $"Aucune action requise. Compression automatique dès {watch.Threshold} %.";
+        }
     }
 
     void Display(ThreadInfo? t, Meter? m)

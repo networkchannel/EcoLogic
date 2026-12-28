@@ -26,9 +26,11 @@
       <_RootFiles Include="$(_RepoRoot)\plugin.json;$(_RepoRoot)\hooks.json;$(_RepoRoot)\notice.cjs" />
       <_ScriptFiles Include="$(_RepoRoot)\scripts\*.mjs;$(_RepoRoot)\scripts\*.ps1" />
       <_PanelFiles Include="$(_RepoRoot)\sidecars\panel\*.mjs;$(_RepoRoot)\sidecars\panel\*.html;$(_RepoRoot)\sidecars\panel\*.json;$(_RepoRoot)\sidecars\panel\*.woff2" />
+      <_PanelUiFiles Include="$(_RepoRoot)\sidecars\panel\ui\*.*" />
       <_AssetFiles Include="$(_RepoRoot)\assets\*.*" />
       <_AgentFiles Include="$(_RepoRoot)\agents\cosmic.md" />
       <_SkillCosmicFiles Include="$(_RepoRoot)\skills\cosmic\*.md" />
+      <_ModuleFiles Include="$(_RepoRoot)\modules\**\*.*" />
     </ItemGroup>
     <RemoveDir Directories="$(_StageDir)" />
     <Delete Files="$(_BundleZip)" />
@@ -36,9 +38,11 @@
     <Copy SourceFiles="@(_RootFiles)" DestinationFolder="$(_StageDir)" />
     <Copy SourceFiles="@(_ScriptFiles)" DestinationFolder="$(_StageDir)\scripts" />
     <Copy SourceFiles="@(_PanelFiles)" DestinationFolder="$(_StageDir)\sidecars\panel" />
+    <Copy SourceFiles="@(_PanelUiFiles)" DestinationFolder="$(_StageDir)\sidecars\panel\ui" />
     <Copy SourceFiles="@(_AssetFiles)" DestinationFolder="$(_StageDir)\assets" />
     <Copy SourceFiles="@(_AgentFiles)" DestinationFolder="$(_StageDir)\agents" />
     <Copy SourceFiles="@(_SkillCosmicFiles)" DestinationFolder="$(_StageDir)\skills\cosmic" />
+    <Copy SourceFiles="@(_ModuleFiles)" DestinationFolder="$(_StageDir)\modules\%(RecursiveDir)" />
     <ZipDirectory SourceDirectory="$(_StageDir)" DestinationFile="$(_BundleZip)" Overwrite="true" />
     <ItemGroup>
       <EmbeddedResource Remove="$(_BundleZip)" />

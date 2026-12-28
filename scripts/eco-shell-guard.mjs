@@ -150,7 +150,7 @@ try {
   const raw = readFileSync(0, "utf8");
   if (!raw || !raw.trim()) allow();
   const payload = JSON.parse(raw);
-  const input = payload.tool_input || payload.toolInput || payload.args || payload.arguments || payload;
+  const input = payload.toolCall?.args || payload.tool_input || payload.toolInput || payload.args || payload.arguments || payload;
   const cmd = input?.CommandLine || input?.commandLine || input?.command || "";
   if (typeof cmd !== "string" || !cmd.trim() || cmd.includes("\n") || cmd.includes("@'") || cmd.includes('@"')) {
     allow();

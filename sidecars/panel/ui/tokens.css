@@ -1,0 +1,68 @@
+/* EcoLogic : jetons de style partagés (panneau, Cosmic, Contexte frais).
+   Thème sombre forcé. Couleurs, rayons, espacements et mouvements passent par ici. */
+:root {
+  color-scheme: dark;
+
+  /* Surfaces, du fond vers le premier plan */
+  --eco-bg: #161513;
+  --eco-surface: #1e1d1a;
+  --eco-surface-2: #272621;
+  --eco-surface-3: #33312b;
+  --eco-line: #34322c;
+  --eco-line-strong: #4b4841;
+
+  /* Texte : contraste AA sur --eco-surface et --eco-surface-2 */
+  --eco-text: #f0ede7;
+  --eco-text-2: #bdb8ad;
+  --eco-text-3: #9c978b;
+
+  /* Action principale (une seule par écran) */
+  --eco-accent: #ec9a69;
+  --eco-accent-hover: #f2aa80;
+  --eco-accent-ink: #1d1510;
+  --eco-accent-soft: rgba(236, 154, 105, 0.14);
+
+  /* États : vert = ok, ambre = attention, rouge = erreur */
+  --eco-ok: #86cc9f;
+  --eco-ok-soft: rgba(134, 204, 159, 0.14);
+  --eco-warn: #e8bd6a;
+  --eco-warn-soft: rgba(232, 189, 106, 0.14);
+  --eco-err: #ec8e8e;
+  --eco-err-soft: rgba(236, 142, 142, 0.14);
+
+  /* Rayons */
+  --eco-r-sm: 8px;
+  --eco-r-md: 12px;
+  --eco-r-lg: 16px;
+  --eco-r-pill: 999px;
+
+  /* Espacements (échelle 4 / 8 / 12 / 16 / 24 / 32) */
+  --eco-s1: 4px;
+  --eco-s2: 8px;
+  --eco-s3: 12px;
+  --eco-s4: 16px;
+  --eco-s5: 24px;
+  --eco-s6: 32px;
+
+  /* Typographie */
+  --eco-font: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --eco-font-display: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --eco-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+
+  /* Mouvement */
+  --eco-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --eco-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+html, body {
+  background: var(--eco-bg) !important;
+  color: var(--eco-text) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -6,3867 +6,660 @@
 <meta name="color-scheme" content="dark">
 <title>EcoLogic</title>
 <script src="/preload.js"></script>
-<style>
-:root {
-  --bg: #1c1c1a;
-  --background: var(--bg);
-  --bg-rail: #161614;
-  --surface: #252522;
-  --surface-2: #2e2e2a;
-  --border: #33332e;
-  --border-strong: #45453e;
-  --fg: #f0eee9;
-  --foreground: var(--fg);
-  --fg-2: #b5b2a8;
-  --fg-3: #838077;
-  --accent: #d97757;
-  --accent-hover: #e38667;
-  --accent-soft: rgba(217, 119, 87, 0.14);
-  --ok: #4caf78;
-  --ok-soft: rgba(76, 175, 120, 0.14);
-  --warn: #d4a14c;
-  --warn-soft: rgba(212, 161, 76, 0.14);
-  --err: #d96b6b;
-  --font: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --display: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
-}
-
-*, *::before, *::after { box-sizing: border-box; }
-[hidden] { display: none !important; }
-
-html, body {
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  background: var(--bg) !important;
-  color: var(--fg) !important;
-  font: 14px/1.5 var(--font);
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
-
-button, input { font: inherit; color: inherit; }
-
-/* Shell */
-.app {
-  display: grid;
-  grid-template-columns: 204px minmax(0, 1fr);
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-}
-
-/* Sidebar */
-.rail {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-  padding: 18px 12px 14px;
-  background: var(--bg-rail);
-  border-right: 1px solid var(--border);
-  overflow-y: auto;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 4px 10px 18px;
-  min-width: 0;
-}
-
-.brand-icon {
-  flex: none;
-  color: var(--accent);
-}
-
-.brand-name {
-  font-family: var(--display);
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.nav {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.nav-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 36px;
-  padding: 7px 10px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--fg-2);
-  font-size: 13.5px;
-  font-weight: 500;
-  text-align: left;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.nav-item:hover {
-  background: var(--surface);
-  color: var(--fg);
-}
-
-.nav-item[aria-selected="true"] {
-  background: var(--surface-2);
-  color: var(--fg);
-}
-
-.nav-icon {
-  width: 16px;
-  height: 16px;
-  flex: none;
-  opacity: 0.82;
-}
-
-.nav-item[aria-selected="true"] .nav-icon {
-  opacity: 1;
-  color: var(--accent);
-}
-
-.rail-foot {
-  margin-top: 0;
-  padding: 12px 10px 4px;
-  border-top: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12.5px;
-  color: var(--fg-2);
-  min-width: 0;
-}
-
-.dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--fg-3);
-  flex: none;
-}
-.dot.ok { background: var(--ok); }
-.dot.warn { background: var(--warn); }
-.dot.err { background: var(--err); }
-
-.rail-status {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Main scrolling area */
-.main {
-  min-width: 0;
-  min-height: 0;
-  width: 100%;
-  height: 100%;
-  overflow-y: auto;
-  overflow-x: hidden;
-  background: var(--bg);
-}
-
-.page {
-  width: 100%;
-  max-width: 820px;
-  margin: 0 auto;
-  padding: 28px 28px 44px;
-  min-width: 0;
-}
-
-.page-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px 16px;
-  margin-bottom: 22px;
-  min-width: 0;
-}
-
-.page-head-copy {
-  flex: 1 1 240px;
-  min-width: 0;
-}
-
-.page-title {
-  margin: 0;
-  font-family: var(--display);
-  font-size: 21px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.25;
-}
-
-.page-sub {
-  margin: 4px 0 0;
-  font-size: 13.5px;
-  color: var(--fg-2);
-  overflow-wrap: break-word;
-}
-
-.head-right {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-.save-note {
-  font-size: 12.5px;
-  color: var(--ok);
-  padding: 4px 10px;
-  border-radius: 7px;
-  background: var(--ok-soft);
-}
-.save-note.is-err {
-  color: var(--err);
-  background: rgba(217, 107, 107, 0.14);
-}
-
-.score-badge {
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--fg-2);
-  padding: 4px 10px;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: var(--surface);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-/* Notices */
-.notice {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 14px;
-  padding: 12px 14px;
-  margin-bottom: 18px;
-  border: 1px solid var(--border-strong);
-  border-radius: 10px;
-  background: var(--surface);
-  font-size: 13px;
-  color: var(--fg);
-  min-width: 0;
-}
-
-.notice-warn {
-  border-color: rgba(212, 161, 76, 0.42);
-  background: var(--warn-soft);
-}
-
-.notice-text {
-  flex: 1 1 200px;
-  min-width: 0;
-  overflow-wrap: break-word;
-}
-
-/* Cards & sections */
-.section-block {
-  margin-bottom: 22px;
-  min-width: 0;
-}
-
-.section-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 6px 14px;
-  margin-bottom: 10px;
-  min-width: 0;
-}
-
-.section-title {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--fg);
-}
-
-.section-sub {
-  font-size: 12.5px;
-  color: var(--fg-3);
-  overflow-wrap: break-word;
-}
-
-.card {
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface);
-  overflow: hidden;
-  min-width: 0;
-}
-
-.card-pad {
-  padding: 16px 18px;
-}
-
-/* Overview grid (Home) */
-.overview-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 12px;
-  margin-bottom: 20px;
-}
-
-.metric-card {
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface);
-  padding: 16px 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
-
-.metric-label {
-  font-size: 12.5px;
-  color: var(--fg-2);
-}
-
-.metric-value {
-  font-family: var(--display);
-  font-size: 28px;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-
-.metric-value.is-warn { color: var(--warn); }
-.metric-value.is-err { color: var(--err); }
-
-.metric-note {
-  font-size: 12.5px;
-  color: var(--fg-2);
-  overflow-wrap: break-word;
-}
-
-.meter {
-  position: relative;
-  height: 6px;
-  border-radius: 4px;
-  background: var(--surface-2);
-  margin: 2px 0;
-  overflow: visible;
-}
-
-.meter-fill {
-  height: 100%;
-  width: 0%;
-  max-width: 100%;
-  border-radius: 4px;
-  background: var(--accent);
-}
-.meter-fill.is-warn { background: var(--warn); }
-.meter-fill.is-err { background: var(--err); }
-
-.meter-mark {
-  position: absolute;
-  top: -3px;
-  bottom: -3px;
-  width: 2px;
-  border-radius: 1px;
-  background: var(--fg-2);
-  transform: translateX(-1px);
-}
-
-/* Setting & list rows */
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 16px;
-  padding: 14px 18px;
-  border-top: 1px solid var(--border);
-  min-width: 0;
-}
-.row:first-child { border-top: 0; }
-
-.row-copy {
-  flex: 1 1 220px;
-  min-width: 0;
-}
-
-.row-title {
-  display: block;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--fg);
-  overflow-wrap: break-word;
-}
-
-.row-desc {
-  display: block;
-  font-size: 12.5px;
-  color: var(--fg-2);
-  margin-top: 2px;
-  overflow-wrap: break-word;
-}
-
-.row-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  flex: 0 1 auto;
-}
-
-/* Active addon chips on Home */
-.chip-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
-}
-
-.chip {
-  font-size: 12px;
-  color: var(--fg-2);
-  padding: 2px 8px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--bg);
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-
-/* Activity */
-.activity-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 6px 14px;
-  padding: 12px 18px;
-  border-top: 1px solid var(--border);
-  min-width: 0;
-}
-.activity-row:first-child { border-top: 0; }
-
-.activity-main {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 8px;
-  min-width: 0;
-  flex: 1 1 200px;
-  font-size: 13.5px;
-}
-
-.activity-time {
-  font-size: 12.5px;
-  color: var(--fg-3);
-  font-variant-numeric: tabular-nums;
-  flex: none;
-}
-
-.activity-gain {
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--ok);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.empty {
-  padding: 16px 18px;
-  font-size: 13px;
-  color: var(--fg-3);
-}
-
-/* Buttons */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 32px;
-  padding: 5px 12px;
-  border: 1px solid var(--border-strong);
-  border-radius: 8px;
-  background: var(--surface-2);
-  color: var(--fg);
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.btn:hover:not(:disabled) {
-  background: #383833;
-  border-color: #57574f;
-}
-.btn:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
-.btn-primary {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: #161513;
-}
-.btn-primary:hover:not(:disabled) {
-  border-color: var(--accent-hover);
-  background: var(--accent-hover);
-}
-
-.btn-ghost {
-  border-color: transparent;
-  background: transparent;
-  color: var(--fg-2);
-  padding: 5px 8px;
-}
-.btn-ghost:hover:not(:disabled) {
-  background: var(--surface-2);
-  color: var(--fg);
-}
-
-.btn-sm {
-  min-height: 28px;
-  padding: 3px 10px;
-  font-size: 12.5px;
-}
-
-/* Switch */
-.switch {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  width: 38px;
-  height: 22px;
-  flex: none;
-  cursor: pointer;
-}
-.switch input {
-  position: absolute;
-  opacity: 0;
-  width: 0;
-  height: 0;
-}
-.switch-track {
-  width: 38px;
-  height: 22px;
-  border-radius: 11px;
-  background: var(--border-strong);
-  position: relative;
-  transition: background-color 140ms ease;
-}
-.switch-track::after {
-  content: "";
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #f4f2ed;
-  transition: transform 140ms ease;
-}
-.switch input:checked + .switch-track {
-  background: var(--ok);
-}
-.switch input:checked + .switch-track::after {
-  transform: translateX(16px);
-}
-.switch input:focus-visible + .switch-track {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-/* Presets grid (Add-ons) */
-.preset-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px;
-}
-
-.preset-card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 15px 16px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface);
-  min-width: 0;
-}
-
-.preset-card.is-recommended {
-  border-color: rgba(217, 119, 87, 0.45);
-}
-
-.preset-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  min-width: 0;
-}
-
-.preset-name {
-  font-size: 14.5px;
-  font-weight: 600;
-  color: var(--fg);
-}
-
-.badge {
-  font-size: 11.5px;
-  font-weight: 500;
-  padding: 2px 7px;
-  border-radius: 6px;
-  background: var(--surface-2);
-  color: var(--fg-2);
-  white-space: nowrap;
-}
-.badge-accent {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-.badge-ok {
-  background: var(--ok-soft);
-  color: var(--ok);
-}
-
-.preset-desc {
-  margin: 0;
-  font-size: 12.5px;
-  color: var(--fg-2);
-  overflow-wrap: break-word;
-}
-
-.preset-items {
-  font-size: 12px;
-  color: var(--fg-3);
-  overflow-wrap: break-word;
-}
-
-.preset-foot {
-  margin-top: auto;
-  padding-top: 8px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  border-top: 1px solid var(--border);
-}
-
-.preset-state {
-  font-size: 12px;
-  color: var(--fg-2);
-  font-variant-numeric: tabular-nums;
-}
-.preset-state.is-ok { color: var(--ok); }
-
-/* Filters */
-.filter-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 12px;
-}
-
-.filter-btn {
-  padding: 5px 11px;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: transparent;
-  color: var(--fg-2);
-  font-size: 12.5px;
-  font-weight: 500;
-  cursor: pointer;
-}
-.filter-btn:hover {
-  background: var(--surface);
-  color: var(--fg);
-}
-.filter-btn.is-active {
-  background: var(--surface-2);
-  border-color: var(--border-strong);
-  color: var(--fg);
-}
-
-/* Add-on rows */
-.addon-block {
-  border-top: 1px solid var(--border);
-  min-width: 0;
-}
-.addon-block:first-child { border-top: 0; }
-
-.addon-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 16px;
-  padding: 14px 18px;
-  min-width: 0;
-}
-
-.addon-info {
-  flex: 1 1 240px;
-  min-width: 0;
-}
-
-.addon-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 7px;
-}
-
-.addon-name {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--fg);
-}
-
-.addon-desc {
-  margin: 3px 0 0;
-  font-size: 12.5px;
-  color: var(--fg-2);
-  overflow-wrap: break-word;
-}
-
-.addon-right {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  flex: 0 1 auto;
-}
-
-.state-txt {
-  font-size: 12.5px;
-  color: var(--fg-3);
-  font-variant-numeric: tabular-nums;
-}
-.state-txt.is-ok { color: var(--ok); }
-.state-txt.is-warn { color: var(--warn); }
-
-/* AutoCompact inline config drawer */
-.ac-drawer {
-  margin: 0 14px 14px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--bg);
-  overflow: hidden;
-}
-
-.cap-block {
-  padding: 14px 16px;
-  border-top: 1px solid var(--border);
-}
-
-.cap-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 12px;
-}
-
-.cap-val {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--fg);
-  font-variant-numeric: tabular-nums;
-}
-
-.slider {
-  width: 100%;
-  margin: 12px 0 10px;
-  accent-color: var(--accent);
-  cursor: pointer;
-}
-
-.cap-presets {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.cap-preset {
-  padding: 3px 10px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--surface);
-  color: var(--fg-2);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-}
-.cap-preset:hover {
-  border-color: var(--border-strong);
-  color: var(--fg);
-}
-.cap-preset.is-active {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--fg);
-}
-
-/* Console */
-.console {
-  margin-bottom: 18px;
-  border: 1px solid var(--border-strong);
-  border-radius: 10px;
-  background: var(--bg-rail);
-  overflow: hidden;
-  min-width: 0;
-}
-
-.console-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 9px 14px;
-  border-bottom: 1px solid var(--border);
-  font-size: 12.5px;
-  font-weight: 500;
-}
-
-.console-logs {
-  margin: 0;
-  padding: 12px 14px;
-  max-height: 210px;
-  overflow: auto;
-  font-family: var(--mono);
-  font-size: 11.5px;
-  line-height: 1.5;
-  color: var(--fg);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-/* Tools tab */
-.seg {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.seg-btn {
-  padding: 11px 13px;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  background: var(--bg);
-  color: var(--fg);
-  text-align: left;
-  cursor: pointer;
-  min-width: 0;
-}
-.seg-btn:hover {
-  background: var(--surface-2);
-  border-color: var(--border-strong);
-}
-.seg-btn.is-active {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-
-.seg-t {
-  display: block;
-  font-size: 13.5px;
-  font-weight: 500;
-}
-.seg-s {
-  display: block;
-  font-size: 12px;
-  color: var(--fg-2);
-  margin-top: 2px;
-  overflow-wrap: break-word;
-}
-
-.input-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.text-input {
-  flex: 1 1 200px;
-  min-width: 0;
-  height: 34px;
-  padding: 0 11px;
-  border: 1px solid var(--border-strong);
-  border-radius: 8px;
-  background: var(--bg);
-  color: var(--fg);
-  font-size: 13px;
-}
-
-.result-line {
-  margin-top: 10px;
-  font-size: 12.5px;
-  color: var(--fg-2);
-  overflow-wrap: break-word;
-}
-
-/* Progressive disclosure (<details>) */
-.more {
-  margin-top: 18px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface);
-  padding: 11px 16px;
-}
-
-.more summary {
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--fg-2);
-  list-style: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.more summary::-webkit-details-marker { display: none; }
-.more summary::after {
-  content: "+";
-  color: var(--fg-3);
-  font-size: 15px;
-  line-height: 1;
-}
-.more[open] summary::after { content: "−"; }
-.more summary:hover { color: var(--fg); }
-
-.kv-grid {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
-  display: grid;
-  grid-template-columns: minmax(110px, auto) minmax(0, 1fr);
-  gap: 7px 18px;
-  font-size: 12.5px;
-}
-.kv-k { color: var(--fg-3); }
-.kv-v {
-  color: var(--fg-2);
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-}
-
-.rt-grid {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
-  gap: 8px;
-}
-
-.rt-cell {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 7px 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg);
-  font-size: 12.5px;
-  min-width: 0;
-}
-.rt-ok { color: var(--ok); font-weight: 500; }
-.rt-no { color: var(--fg-3); }
-
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-/* Responsive (narrow auxiliary pane) */
-@media (max-width: 720px) {
-  .app {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto minmax(0, 1fr);
-  }
-  .rail {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px 12px;
-    padding: 10px 14px;
-    border-right: 0;
-    border-bottom: 1px solid var(--border);
-    overflow: visible;
-  }
-  .brand { padding: 0; }
-  .nav {
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 4px;
-  }
-  .nav-item {
-    width: auto;
-    min-height: 32px;
-    padding: 5px 10px;
-  }
-  .rail-foot { display: none; }
-  .rail-cosmic-wrap { margin: 0; }
-  .rail-cosmic-btn { width: auto; padding: 5px 9px; }
-  .page { padding: 18px 14px 32px; }
-  .kv-grid { grid-template-columns: 1fr; gap: 3px; }
-  .kv-v { margin-bottom: 6px; }
-}
-
-/* v2.4 — Auto-reload, pédagogie & ergonomie */
-.global-reload-wrap {
-  padding: 14px 26px 0;
-  max-width: 820px;
-  margin: 0 auto;
-  width: 100%;
-  box-sizing: border-box;
-}
-.reload-bar {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 11px 14px;
-  border-radius: 10px;
-  background: var(--surface);
-  border: 1px solid rgba(217, 119, 87, 0.45);
-}
-.reload-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.reload-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
-.reload-title { font-size: 13px; font-weight: 600; color: var(--fg); }
-.reload-sub { font-size: 12px; color: var(--fg-2); }
-.reload-actions { display: flex; align-items: center; gap: 8px; }
-.reload-progress {
-  height: 3px;
-  border-radius: 2px;
-  background: var(--surface-2);
-  overflow: hidden;
-}
-.reload-progress-fill {
-  height: 100%;
-  background: var(--accent);
-  width: 100%;
-  transition: width 0.25s linear;
-}
-.rail-guide-btn {
-  margin-left: auto;
-  background: transparent;
-  border: 1px solid var(--border);
-  color: var(--fg-2);
-  font-size: 11px;
-  padding: 3px 7px;
-  border-radius: 6px;
-  cursor: pointer;
-}
-.rail-guide-btn:hover { color: var(--fg); border-color: var(--fg-3); }
-.guide-card {
-  border-color: rgba(217, 119, 87, 0.35);
-}
-.guide-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 10px;
-}
-.guide-steps {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-.guide-step {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  font-size: 12.5px;
-  color: var(--fg-2);
-  line-height: 1.4;
-}
-.guide-step.is-done { color: var(--fg); }
-.guide-check {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  border: 1px solid var(--border-strong, #45453e);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 10px;
-  flex-shrink: 0;
-  margin-top: 1px;
-  color: var(--fg-3);
-}
-.guide-step.is-done .guide-check {
-  background: rgba(76, 175, 120, 0.16);
-  border-color: var(--ok);
-  color: var(--ok);
-}
-.guide-edu-list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  padding: 10px 0 4px;
-}
-.guide-edu-item {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 9px 11px;
-}
-.guide-edu-item strong { display: block; font-size: 12px; color: var(--fg); margin-bottom: 3px; }
-.guide-edu-item span { font-size: 11.5px; color: var(--fg-2); line-height: 1.38; display: block; }
-.addon-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 10px;
-}
-.addon-toolbar .filter-bar { margin-bottom: 0; }
-.addon-search {
-  max-width: 220px;
-  min-width: 150px;
-  padding: 6px 10px;
-  font-size: 12.5px;
-}
-.badge-live {
-  background: rgba(76, 175, 120, 0.14);
-  color: var(--ok);
-  border-color: rgba(76, 175, 120, 0.28);
-}
-.badge-reload {
-  background: rgba(212, 161, 76, 0.14);
-  color: var(--warn);
-  border-color: rgba(212, 161, 76, 0.28);
-}
-.prereq-hint {
-  font-size: 11.5px;
-  color: var(--warn);
-  margin: 4px 0 0;
-}
-.prereq-hint a { color: var(--accent); text-decoration: underline; }
-.console-human {
-  font-size: 12.5px;
-  color: var(--fg);
-  padding: 8px 12px 4px;
-}
-.console-details {
-  padding: 0 12px 8px;
-}
-.console-details summary {
-  font-size: 11.5px;
-  color: var(--fg-3);
-  cursor: pointer;
-  margin-bottom: 4px;
-}
-.project-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
-}
-.project-chip {
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  color: var(--fg-2);
-  border-radius: 999px;
-  padding: 3px 10px;
-  font-size: 11.5px;
-  cursor: pointer;
-}
-.project-chip:hover { color: var(--fg); border-color: var(--fg-3); }
-.rt-cell a {
-  color: var(--accent);
-  font-size: 11px;
-  text-decoration: underline;
-}
-.ui-toast {
-  position: fixed;
-  right: 16px;
-  bottom: 16px;
-  background: var(--surface);
-  border: 1px solid var(--accent);
-  color: var(--fg);
-  font-size: 12px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  z-index: 999;
-}
-@media (max-width: 720px) {
-  .global-reload-wrap { padding: 12px 14px 0; }
-  .guide-edu-list { grid-template-columns: 1fr; }
-  .addon-search { max-width: none; width: 100%; }
-}
-
-/* Cosmic Optimizer — Carte compacte */
-.cosmic-card {
-  margin-bottom: 16px;
-  padding: 14px 16px;
-  border-radius: 12px;
-  border: 1px solid rgba(167, 139, 250, 0.22);
-  background:
-    radial-gradient(85% 120% at 0% 0%, rgba(129, 112, 232, 0.13) 0%, transparent 62%),
-    var(--surface);
-}
-.cosmic-card.is-off {
-  border-color: var(--border);
-  background: var(--surface);
-}
-.cosmic-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-.cosmic-logo {
-  width: 28px;
-  height: 28px;
-  flex: none;
-}
-.cosmic-title-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 1;
-  min-width: 0;
-  flex-wrap: wrap;
-}
-.cosmic-title {
-  margin: 0;
-  font-family: var(--display);
-  font-size: 14.5px;
-  font-weight: 600;
-  color: var(--fg);
-  letter-spacing: -0.01em;
-}
-.cosmic-badge {
-  font-size: 11px;
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: rgba(139, 122, 240, 0.2);
-  border: 1px solid rgba(196, 181, 253, 0.42);
-  color: #ede9fe;
-  white-space: nowrap;
-}
-.cosmic-card.is-off .cosmic-badge {
-  background: var(--surface-2);
-  border-color: var(--border);
-  color: var(--fg-2);
-}
-.cosmic-opts-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border-radius: 7px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--fg-2);
-  font-size: 14px;
-  line-height: 1;
-  cursor: pointer;
-  flex: none;
-}
-.cosmic-opts-btn:hover,
-.cosmic-opts-btn[aria-expanded="true"] {
-  background: var(--surface-2);
-  border-color: var(--border);
-  color: var(--fg);
-}
-.cosmic-pills {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 3px;
-  padding: 3px;
-  border-radius: 9px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-}
-.cosmic-pill {
-  appearance: none;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--fg-2);
-  font-size: 12px;
-  font-weight: 500;
-  padding: 6px 4px;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
-  text-align: center;
-  white-space: nowrap;
-}
-.cosmic-pill:hover {
-  color: var(--fg);
-  background: rgba(255, 255, 255, 0.04);
-}
-.cosmic-pill.is-active {
-  background: rgba(139, 122, 240, 0.26);
-  border-color: rgba(196, 181, 253, 0.42);
-  color: #f5f3ff;
-  font-weight: 600;
-}
-.cosmic-opts {
-  margin-top: 10px;
-  border-top: 1px solid var(--border);
-  padding-top: 6px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.cosmic-opt-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 6px 2px;
-  font-size: 12.5px;
-  color: var(--fg-2);
-}
-@media (max-width: 640px) {
-  .cosmic-pills { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-
-/* Sélecteur rapide Cosmic dans la rail latérale */
-.rail-cosmic-wrap {
-  position: relative;
-  margin-top: auto;
-  margin-bottom: 10px;
-}
-.rail-cosmic-btn {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 9px;
-  border-radius: 9px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--fg);
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 140ms ease, background-color 140ms ease;
-}
-.rail-cosmic-btn:hover {
-  border-color: rgba(167, 139, 250, 0.38);
-  background: var(--surface-2);
-}
-.rail-cosmic-btn.is-off {
-  color: var(--fg-2);
-}
-.rail-cosmic-copy { min-width: 0; flex: 1; line-height: 1.2; }
-.rail-cosmic-name { display: block; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rail-cosmic-sub { display: block; font-size: 10.5px; color: #c4b5fd; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rail-cosmic-btn.is-off .rail-cosmic-sub { color: var(--fg-3); }
-.rail-cosmic-chev { font-size: 11px; color: var(--fg-3); flex: none; }
-.rail-cosmic-pop {
-  position: fixed;
-  left: 12px;
-  bottom: 92px;
-  width: 224px;
-  padding: 5px;
-  border-radius: 10px;
-  border: 1px solid var(--border-strong);
-  background: #1f1f1d;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
-  z-index: 1200;
-}
-.rcp-item {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 7px 9px;
-  border: 0;
-  border-radius: 7px;
-  background: transparent;
-  color: var(--fg-2);
-  font-size: 12.5px;
-  text-align: left;
-  cursor: pointer;
-}
-.rcp-item:hover { background: var(--surface-2); color: var(--fg); }
-.rcp-item.is-active { background: rgba(139, 122, 240, 0.24); color: #f5f3ff; }
-.rcp-item-main { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
-.rcp-item-sub { font-size: 11px; color: var(--fg-3); }
-.rcp-item.is-active .rcp-item-sub { color: #ddd6fe; }
-.rcp-chk { color: #c4b5fd; font-weight: 700; opacity: 0; flex: none; }
-.rcp-item.is-active .rcp-chk { opacity: 1; }
-.rcp-sep { height: 1px; background: var(--border); margin: 4px 0; }
-.rcp-toggle {
-  width: 100%;
-  padding: 6px 9px;
-  border: 0;
-  border-radius: 7px;
-  background: transparent;
-  color: var(--fg-2);
-  font-size: 12px;
-  text-align: left;
-  cursor: pointer;
-}
-.rcp-toggle:hover { background: var(--surface-2); color: var(--fg); }
-
-/* Onglet Mémoire Perso */
-.mem-seg {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 3px;
-  padding: 3px;
-  border-radius: 9px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-}
-.mem-seg-btn {
-  appearance: none;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--fg-2);
-  font-size: 12px;
-  font-weight: 500;
-  padding: 6px 4px;
-  border-radius: 6px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.mem-seg-btn:hover { color: var(--fg); background: rgba(255, 255, 255, 0.04); }
-.mem-seg-btn.is-active {
-  background: var(--surface-2);
-  border-color: var(--border-strong);
-  color: var(--fg);
-  font-weight: 600;
-}
-.mem-list {
-  display: flex;
-  flex-direction: column;
-}
-.mem-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 9px 14px;
-  border-top: 1px solid var(--border);
-  font-size: 13px;
-  color: var(--fg);
-}
-.mem-item:first-child { border-top: 0; }
-.mem-item-text { min-width: 0; overflow-wrap: anywhere; }
-.mem-x {
-  appearance: none;
-  border: 0;
-  background: transparent;
-  color: var(--fg-3);
-  font-size: 16px;
-  line-height: 1;
-  width: 26px;
-  height: 26px;
-  border-radius: 6px;
-  cursor: pointer;
-  flex: none;
-}
-.mem-x:hover { background: var(--surface-2); color: var(--err); }
-.mem-empty {
-  padding: 12px 14px;
-  font-size: 12.5px;
-  color: var(--fg-3);
-}
-.mem-add {
-  display: flex;
-  gap: 8px;
-  padding: 10px 14px;
-  border-top: 1px solid var(--border);
-}
-.mem-summary {
-  width: 100%;
-  min-height: 92px;
-  resize: vertical;
-  line-height: 1.45;
-  padding: 10px 12px;
-  border-radius: 9px;
-  border: 1px solid var(--border);
-  background: var(--bg);
-  color: var(--fg);
-  font: inherit;
-  font-size: 12.5px;
-}
-.mem-summary:focus { outline: none; border-color: var(--border-strong); }
-.mem-sum-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 8px;
-  flex-wrap: wrap;
-}
-.mem-threads {
-  display: flex;
-  flex-direction: column;
-  border-top: 1px solid var(--border);
-}
-.mem-thread {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  border-top: 1px solid var(--border);
-  font-size: 12px;
-}
-.mem-thread:first-child { border-top: 0; }
-.mem-proj {
-  flex: none;
-  padding: 2px 7px;
-  border-radius: 6px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  color: var(--fg-2);
-  font-size: 11px;
-  font-weight: 600;
-}
-.mem-thread-txt {
-  flex: 1;
-  min-width: 0;
-  color: var(--fg-2);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.mem-details {
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface);
-  overflow: hidden;
-}
-.mem-details > summary {
-  list-style: none;
-  cursor: pointer;
-  padding: 11px 14px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--fg-2);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.mem-details > summary::-webkit-details-marker { display: none; }
-.mem-details > .row { border-top: 1px solid var(--border); }
-.fresh-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 8px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--border-strong);
-  background: var(--surface-2);
-  color: var(--fg);
-  font-size: 11.5px;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-}
-.fresh-pill-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--ok);
-}
-.mem-add .text-input { flex: 1 1 auto; min-width: 0; }
-@media (max-width: 640px) {
-  .mem-seg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-</style>
+<link rel="stylesheet" href="/ui/tokens.css">
+<link rel="stylesheet" href="/ui/app.css">
 </head>
 <body>
+<a class="skip" href="#main">Aller au contenu</a>
 <div class="app">
-  <aside class="rail">
+
+  <header class="top">
     <div class="brand">
-      <svg class="brand-icon" viewBox="0 0 16 16" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg class="brand-mark" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <rect x="2.2" y="2.2" width="11.6" height="11.6" rx="3"/>
         <line x1="2.2" y1="8" x2="13.8" y2="8"/>
         <line x1="8" y1="8" x2="8" y2="13.8"/>
       </svg>
       <span class="brand-name">EcoLogic</span>
+      <span class="brand-ver" id="app-version"></span>
     </div>
+    <div class="top-right">
+      <span class="status"><span class="dot" id="dot" aria-hidden="true"></span><span id="dot-label" role="status">Connexion…</span></span>
+      <button type="button" class="btn btn-ghost btn-sm" id="btn-toggle-guide">Guide</button>
+    </div>
+  </header>
 
-    <nav class="nav" role="tablist" aria-label="Navigation">
-      <button type="button" class="nav-item" role="tab" id="tab-home" aria-selected="true" aria-controls="panel-home" data-tab="home">
-        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M2.5 7.5L8 2.8l5.5 4.7"/>
-          <path d="M4.2 6.8v6.2h7.6V6.8"/>
-        </svg>
-        <span>Accueil</span>
-      </button>
-      <button type="button" class="nav-item" role="tab" id="tab-addons" aria-selected="false" aria-controls="panel-addons" data-tab="addons" tabindex="-1">
-        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="2.3" y="2.3" width="4.8" height="4.8" rx="1.2"/>
-          <rect x="8.9" y="2.3" width="4.8" height="4.8" rx="1.2"/>
-          <rect x="2.3" y="8.9" width="4.8" height="4.8" rx="1.2"/>
-          <rect x="8.9" y="8.9" width="4.8" height="4.8" rx="1.2"/>
-        </svg>
-        <span>Add-ons</span>
-      </button>
-      <button type="button" class="nav-item" role="tab" id="tab-tools" aria-selected="false" aria-controls="panel-tools" data-tab="tools" tabindex="-1">
-        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line x1="2.5" y1="4.5" x2="13.5" y2="4.5"/>
-          <circle cx="5.5" cy="4.5" r="1.4" fill="var(--bg-rail)"/>
-          <line x1="2.5" y1="11.5" x2="13.5" y2="11.5"/>
-          <circle cx="10.5" cy="11.5" r="1.4" fill="var(--bg-rail)"/>
-        </svg>
-        <span>Outils</span>
-      </button>
-      <button type="button" class="nav-item" role="tab" id="tab-memory" aria-selected="false" aria-controls="panel-memory" data-tab="memory" tabindex="-1">
-        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="8" cy="5.2" r="2.6"/>
-          <path d="M3.2 13.2c0-2.5 2.1-4.1 4.8-4.1s4.8 1.6 4.8 4.1"/>
-        </svg>
-        <span>Mémoire</span>
-      </button>
-    </nav>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button type="button" class="tab" role="tab" id="tab-home" data-tab="home" aria-selected="true" aria-controls="panel-home">Accueil</button>
+    <button type="button" class="tab" role="tab" id="tab-addons" data-tab="addons" aria-selected="false" aria-controls="panel-addons" tabindex="-1">Add-ons</button>
+    <button type="button" class="tab" role="tab" id="tab-tools" data-tab="tools" aria-selected="false" aria-controls="panel-tools" tabindex="-1">Outils</button>
+    <button type="button" class="tab" role="tab" id="tab-memory" data-tab="memory" aria-selected="false" aria-controls="panel-memory" tabindex="-1">Mémoire</button>
+    <button type="button" class="tab" role="tab" id="tab-bridge" data-tab="bridge" aria-selected="false" aria-controls="panel-bridge" tabindex="-1" hidden>X3 BOOST</button>
+  </nav>
 
-    <div class="rail-cosmic-wrap">
-      <button type="button" class="rail-cosmic-btn" id="rail-cosmic-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="rail-cosmic-pop" title="Cosmic Optimizer">
-        <svg viewBox="0 0 128 128" width="20" height="20" fill="none" aria-hidden="true" style="flex:none">
-          <defs>
-            <radialGradient id="rc-bg" cx="32%" cy="24%" r="78%"><stop offset="0%" stop-color="#2c275e"/><stop offset="52%" stop-color="#141326"/><stop offset="100%" stop-color="#0b0b14"/></radialGradient>
-            <linearGradient id="rc-ring" x1="18" y1="86" x2="110" y2="42" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#818cf8" stop-opacity="0.28"/><stop offset="50%" stop-color="#e0e7ff" stop-opacity="0.92"/><stop offset="100%" stop-color="#a78bfa" stop-opacity="0.45"/></linearGradient>
-            <linearGradient id="rc-star" x1="46" y1="30" x2="82" y2="98" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ffffff"/><stop offset="58%" stop-color="#e0e7ff"/><stop offset="100%" stop-color="#c4b5fd"/></linearGradient>
-          </defs>
-          <circle cx="64" cy="64" r="52" fill="url(#rc-bg)" stroke="#c4b5fd" stroke-opacity="0.35" stroke-width="2.2"/>
-          <ellipse cx="64" cy="64" rx="41" ry="14.5" transform="rotate(-24 64 64)" stroke="url(#rc-ring)" stroke-width="2.8"/>
-          <circle cx="99" cy="48.5" r="4.4" fill="#e0e7ff"/>
-          <path d="M64 28 Q67.5 58 100 64 Q67.5 70 64 100 Q60.5 70 28 64 Q60.5 58 64 28 Z" fill="url(#rc-star)"/>
-        </svg>
-        <span class="rail-cosmic-copy">
-          <span class="rail-cosmic-name">Cosmic Optimizer</span>
-          <span class="rail-cosmic-sub" id="rail-cosmic-sub">Auto</span>
-        </span>
-        <span class="rail-cosmic-chev">▾</span>
-      </button>
-      <div class="rail-cosmic-pop" id="rail-cosmic-pop" role="menu" hidden>
-        <button type="button" class="rcp-item" role="menuitemradio" data-rcp-mode="auto"><span class="rcp-item-main">✦ Auto<span class="rcp-item-sub">Adaptatif</span></span><span class="rcp-chk">✓</span></button>
-        <button type="button" class="rcp-item" role="menuitemradio" data-rcp-mode="low"><span class="rcp-item-main">Low<span class="rcp-item-sub">Éclair</span></span><span class="rcp-chk">✓</span></button>
-        <button type="button" class="rcp-item" role="menuitemradio" data-rcp-mode="medium"><span class="rcp-item-main">Medium<span class="rcp-item-sub">Équilibré</span></span><span class="rcp-chk">✓</span></button>
-        <button type="button" class="rcp-item" role="menuitemradio" data-rcp-mode="high"><span class="rcp-item-main">High<span class="rcp-item-sub">Précision</span></span><span class="rcp-chk">✓</span></button>
-        <button type="button" class="rcp-item" role="menuitemradio" data-rcp-mode="xhigh"><span class="rcp-item-main">XHigh<span class="rcp-item-sub">Approfondi</span></span><span class="rcp-chk">✓</span></button>
-        <button type="button" class="rcp-item" role="menuitemradio" data-rcp-mode="ultra"><span class="rcp-item-main">Ultra<span class="rcp-item-sub">Maximal</span></span><span class="rcp-chk">✓</span></button>
-        <div class="rcp-sep"></div>
-        <button type="button" class="rcp-toggle" id="rcp-toggle-btn">Mettre en pause</button>
+  <div class="reload" id="reload-notice" role="alert" hidden>
+    <div class="reload-top">
+      <div class="reload-copy">
+        <span class="reload-title" id="reload-title">Rechargement d’Antigravity nécessaire</span>
+        <span class="reload-sub" id="reload-sub">Certains outils MCP nécessitent un redémarrage propre.</span>
+      </div>
+      <div class="reload-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="btn-reload-now">Recharger maintenant</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-close-reload">Plus tard</button>
       </div>
     </div>
-
-    <div class="rail-foot">
-      <span class="dot" id="dot"></span>
-      <span class="rail-status" id="dot-label">Connexion…</span>
-      <button type="button" class="rail-guide-btn" id="btn-toggle-guide" title="Afficher le guide de démarrage">? Guide</button>
+    <div class="reload-progress" id="reload-progress" hidden>
+      <div class="reload-progress-fill" id="reload-progress-fill"></div>
     </div>
-  </aside>
+  </div>
 
-  <main class="main">
-    <div class="global-reload-wrap" id="reload-notice" hidden>
-      <div class="reload-bar">
-        <div class="reload-top">
-          <div class="reload-copy">
-            <span class="reload-title" id="reload-title">Rechargement d’Antigravity nécessaire</span>
-            <span class="reload-sub" id="reload-sub">Certains outils MCP nécessitent un redémarrage propre.</span>
-          </div>
-          <div class="reload-actions">
-            <button type="button" class="btn btn-primary btn-sm" id="btn-reload-now">Recharger maintenant</button>
-            <button type="button" class="btn btn-ghost btn-sm" id="btn-close-reload">Plus tard</button>
-          </div>
-        </div>
-        <div class="reload-progress" id="reload-progress" hidden>
-          <div class="reload-progress-fill" id="reload-progress-fill"></div>
-        </div>
-      </div>
-    </div>
+  <p class="save-note" id="save-note" role="status" aria-live="polite" hidden></p>
 
-    <!-- TAB 1: ACCUEIL -->
-    <section id="panel-home" role="tabpanel" aria-labelledby="tab-home">
-      <div class="page">
-        <div class="page-head">
-          <div class="page-head-copy">
-            <h1 class="page-title">Accueil</h1>
-            <p class="page-sub">Suivi du contexte et économies de quota en cours.</p>
+  <main class="view" id="main">
+
+    <!-- ACCUEIL -->
+    <section id="panel-home" class="page" role="tabpanel" aria-labelledby="tab-home">
+
+      <section class="hero" id="verdict" data-tone="muted" aria-labelledby="verdict-title">
+        <div class="hero-head">
+          <div class="hero-copy">
+            <h1 class="verdict-title" id="verdict-title">Vérification en cours</h1>
+            <p class="verdict-sub" id="verdict-sub">Lecture de l’état d’EcoLogic.</p>
           </div>
-          <div class="head-right">
-            <span class="save-note" id="save-note" hidden></span>
-            <button type="button" class="btn btn-primary btn-sm" id="btn-start-monitor" hidden>Démarrer le moniteur</button>
-          </div>
+          <button type="button" class="btn btn-primary" id="btn-attention" hidden></button>
         </div>
 
-        <div class="notice notice-warn" id="watchdog-notice" hidden>
-          <span class="notice-text">Un rappel redondant de quota-optimizer est actif en parallèle d'AutoCompact.</span>
-          <button type="button" class="btn btn-sm" id="btn-fix-watchdog">Désactiver</button>
+        <div class="tank">
+          <div class="tank-head">
+            <h2 class="tank-label" id="ctx-label">Contexte de la discussion</h2>
+            <a class="pill" id="home-fresh-pill" href="/fresh" hidden><span class="pill-dot" id="home-fresh-dot"></span><span id="home-fresh-label">Contexte frais</span></a>
+          </div>
+          <div class="tank-bar" id="ctx-meter" role="meter" aria-labelledby="ctx-label" aria-describedby="ctx-note" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="tank-fill" id="ctx-fill"></div>
+            <div class="tank-over" id="ctx-over" style="left:50%"></div>
+            <span class="tank-value" id="ctx-pct">—</span>
+            <span class="tank-mark" id="ctx-mark" style="left:50%"><span id="ctx-mark-label">50 %</span></span>
+          </div>
+          <p class="tank-note" id="ctx-note">En attente d’une conversation active.</p>
         </div>
 
-        <div class="section-block" id="onboarding-card" hidden>
-          <div class="card card-pad guide-card">
-            <div class="guide-head">
-              <div>
-                <span class="row-title">Démarrage rapide</span>
-                <span class="row-desc">3 repères pour vérifier que tout est prêt.</span>
+        <dl class="figures">
+          <div class="figure"><dt>Jetons économisés</dt><dd id="saved-total">0 jeton</dd><dd class="figure-note" id="saved-note">Les économies apparaîtront dès les prochaines compressions.</dd></div>
+          <div class="figure"><dt>Protections actives</dt><dd id="home-active">—</dd><dd class="figure-note" id="home-addons-count">—</dd></div>
+        </dl>
+      </section>
+
+      <section class="guide" id="onboarding-card" hidden aria-labelledby="guide-title">
+        <div class="card">
+          <div class="group-head">
+            <h2 class="card-title" id="guide-title">Démarrage rapide</h2>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-dismiss-guide">Masquer</button>
+          </div>
+          <ol class="guide-steps" id="guide-steps"></ol>
+        </div>
+      </section>
+
+      <section class="group" aria-labelledby="h-protect">
+        <h2 class="group-title" id="h-protect">Réglages rapides</h2>
+        <ul class="list">
+          <li class="item">
+            <div class="item-copy">
+              <span class="item-title">AutoCompact</span>
+              <span class="item-desc" id="home-ac-desc">Chargement…</span>
+            </div>
+            <div class="item-actions">
+              <button type="button" class="btn btn-sm btn-ghost" id="btn-goto-ac" aria-label="Régler AutoCompact">Régler</button>
+              <label class="switch"><input type="checkbox" id="home-enabled" aria-label="Activer AutoCompact"><span class="switch-track"></span></label>
+            </div>
+          </li>
+          <li class="item">
+            <div class="item-copy">
+              <span class="item-title">Persistent Mode</span>
+              <span class="item-desc" id="home-pm-desc">Chargement…</span>
+            </div>
+            <div class="item-actions">
+              <button type="button" class="btn btn-sm btn-ghost" id="btn-goto-pm" aria-label="Régler Persistent Mode">Régler</button>
+              <label class="switch"><input type="checkbox" id="home-pm-enabled" aria-label="Activer Persistent Mode"><span class="switch-track"></span></label>
+            </div>
+          </li>
+          <li class="item item-cosmic" id="cosmic-card">
+            <div class="cosmic-head">
+              <svg class="cosmic-logo" viewBox="0 0 128 128" fill="none" aria-hidden="true">
+            <defs>
+              <radialGradient id="cg-bg" cx="32%" cy="24%" r="78%"><stop offset="0%" stop-color="#2c275e"/><stop offset="52%" stop-color="#141326"/><stop offset="100%" stop-color="#0b0b14"/></radialGradient>
+              <linearGradient id="cg-ring" x1="18" y1="86" x2="110" y2="42" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#818cf8" stop-opacity="0.28"/><stop offset="50%" stop-color="#e0e7ff" stop-opacity="0.92"/><stop offset="100%" stop-color="#a78bfa" stop-opacity="0.45"/></linearGradient>
+              <linearGradient id="cg-star" x1="46" y1="30" x2="82" y2="98" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ffffff"/><stop offset="58%" stop-color="#e0e7ff"/><stop offset="100%" stop-color="#c4b5fd"/></linearGradient>
+            </defs>
+            <circle cx="64" cy="64" r="52" fill="url(#cg-bg)" stroke="#c4b5fd" stroke-opacity="0.35" stroke-width="2"/>
+            <ellipse cx="64" cy="64" rx="41" ry="14.5" transform="rotate(-24 64 64)" stroke="url(#cg-ring)" stroke-width="2.4"/>
+            <circle cx="99" cy="48.5" r="4.2" fill="#e0e7ff"/>
+            <path d="M64 28 Q67.5 58 100 64 Q67.5 70 64 100 Q60.5 70 28 64 Q60.5 58 64 28 Z" fill="url(#cg-star)"/>
+          </svg>
+              <div class="item-copy">
+                <span class="item-title" id="cosmic-title">Cosmic Optimizer</span>
+                <span class="item-desc" id="cosmic-badge">Auto</span>
               </div>
-              <button type="button" class="btn btn-ghost btn-sm" id="btn-dismiss-guide">Compris</button>
+              <label class="switch"><input type="checkbox" id="sw-cosmic-enabled" aria-label="Activer Cosmic Optimizer"><span class="switch-track"></span></label>
             </div>
-            <div class="guide-steps" id="guide-steps"></div>
+            <div class="levels" id="cosmic-pills" role="radiogroup" aria-label="Niveau de réflexion Cosmic">
+              <button type="button" class="pill-btn" role="radio" aria-checked="false" data-cosmic-mode="auto">Auto</button>
+              <button type="button" class="pill-btn" role="radio" aria-checked="false" data-cosmic-mode="low">Low</button>
+              <button type="button" class="pill-btn" role="radio" aria-checked="false" data-cosmic-mode="medium">Medium</button>
+              <button type="button" class="pill-btn" role="radio" aria-checked="false" data-cosmic-mode="high">High</button>
+              <button type="button" class="pill-btn" role="radio" aria-checked="false" data-cosmic-mode="xhigh">XHigh</button>
+              <button type="button" class="pill-btn" role="radio" aria-checked="false" data-cosmic-mode="ultra">Ultra</button>
+            </div>
+            <details class="more-inline" id="cosmic-opts">
+              <summary>Options</summary>
+              <div class="opt-row"><span class="item-copy"><span>Identité Cosmic</span><span class="item-desc">Signe les réponses avec le style Cosmic.</span></span>
+                <label class="switch"><input type="checkbox" id="chk-cosmic-identity" aria-label="Identité Cosmic"><span class="switch-track"></span></label></div>
+              <div class="opt-row"><span class="item-copy"><span>Badge dans le fil</span><span class="item-desc">Affiche le niveau choisi au-dessus des réponses.</span></span>
+                <label class="switch"><input type="checkbox" id="chk-cosmic-badge" aria-label="Badge dans le fil"><span class="switch-track"></span></label></div>
+            </details>
+          </li>
+          <li class="item">
+            <div class="item-copy">
+              <span class="item-title">Add-ons</span>
+              <span class="item-desc" id="home-other-desc">Chargement…</span>
+            </div>
+            <div class="item-actions"><button type="button" class="btn btn-sm" id="btn-goto-addons">Gérer</button></div>
+          </li>
+        </ul>
+      </section>
+
+      <section class="group" id="usage-section" aria-labelledby="h-usage7" hidden>
+        <div class="group-head">
+          <h2 class="group-title" id="h-usage7">Consommation sur 7 jours</h2>
+          <span class="group-meta" id="usage-total"></span>
+        </div>
+        <div class="card">
+          <ul class="legend" id="usage-legend"></ul>
+          <ol class="bars" id="usage-bars" aria-label="Jetons consommés par jour"></ol>
+          <details class="more-inline">
+            <summary>Voir le tableau</summary>
+            <table class="usage-table" id="usage-table"><caption class="sr">Consommation par jour</caption>
+              <thead><tr><th scope="col">Jour</th><th scope="col">Jetons</th><th scope="col">Coût estimé</th></tr></thead>
+              <tbody id="usage-rows"></tbody>
+            </table>
+          </details>
+          <p class="fine">Mesuré par ccusage, relectures de cache comprises. Le coût est une estimation au tarif API, pas une facture.</p>
+        </div>
+      </section>
+
+      <section class="group" aria-labelledby="h-activity">
+        <div class="group-head">
+          <h2 class="group-title" id="h-activity">Activité récente</h2>
+        </div>
+        <ul class="list" id="activity-list">
+          <li class="item"><span class="item-desc">Aucune compression enregistrée pour l’instant.</span></li>
+        </ul>
+      </section>
+
+      <details class="more">
+        <summary>Comment ça marche ?</summary>
+        <dl class="kv" style="margin-top:var(--eco-s2)">
+          <dt>Contexte</dt><dd>Chaque message et fichier lu remplit la conversation. Près de 100 %, l’IA coûte plus cher et perd en précision.</dd>
+          <dt>Compression</dt><dd>Au seuil choisi, AutoCompact résume le fil au repos, sans interrompre le travail en cours.</dd>
+          <dt>Effet immédiat</dt><dd>Persistent Mode, Auto-Verify, Smart Context, Project Memory et Read Guard s’activent sans redémarrer Antigravity.</dd>
+          <dt>Score</dt><dd>Couverture globale des protections actives, de 0 à 100 %.</dd>
+        </dl>
+      </details>
+
+      <details class="more">
+        <summary>Détails techniques</summary>
+        <dl class="kv" id="tech-details" style="margin-top:var(--eco-s2)"></dl>
+      </details>
+    </section>
+
+    <!-- ADD-ONS -->
+    <section id="panel-addons" class="page" role="tabpanel" aria-labelledby="tab-addons" hidden>
+      <div class="page-head">
+        <div class="item-copy">
+          <h1 class="page-title">Add-ons</h1>
+          <p class="page-sub">Installe un pack, ou règle chaque outil selon ton usage.</p>
+        </div>
+        <span class="state" id="score-badge">Score —</span>
+      </div>
+
+      <div class="console" id="console-box" role="status" hidden>
+        <div class="console-head">
+          <div class="console-copy">
+            <p class="console-title" id="console-title">Installation</p>
+            <p class="console-human" id="console-human"></p>
+          </div>
+          <div class="item-actions">
+            <span class="state" id="console-state"></span>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-close-console">Fermer</button>
           </div>
         </div>
+        <details class="console-details" id="console-details">
+          <summary>Journal technique</summary>
+          <pre class="console-logs" id="console-logs"></pre>
+        </details>
+      </div>
 
-        <section class="cosmic-card" id="cosmic-card" aria-label="Cosmic Optimizer">
-          <div class="cosmic-head">
-            <svg class="cosmic-logo" viewBox="0 0 128 128" width="28" height="28" fill="none" aria-label="Cosmic Optimizer">
-              <defs>
-                <radialGradient id="cc-bg" cx="32%" cy="24%" r="78%"><stop offset="0%" stop-color="#2c275e"/><stop offset="52%" stop-color="#141326"/><stop offset="100%" stop-color="#0b0b14"/></radialGradient>
-                <linearGradient id="cc-ring" x1="18" y1="86" x2="110" y2="42" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#818cf8" stop-opacity="0.28"/><stop offset="50%" stop-color="#e0e7ff" stop-opacity="0.92"/><stop offset="100%" stop-color="#a78bfa" stop-opacity="0.45"/></linearGradient>
-                <linearGradient id="cc-star" x1="46" y1="30" x2="82" y2="98" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ffffff"/><stop offset="58%" stop-color="#e0e7ff"/><stop offset="100%" stop-color="#c4b5fd"/></linearGradient>
-              </defs>
-              <circle cx="64" cy="64" r="52" fill="url(#cc-bg)" stroke="#c4b5fd" stroke-opacity="0.35" stroke-width="2"/>
-              <ellipse cx="64" cy="64" rx="41" ry="14.5" transform="rotate(-24 64 64)" stroke="url(#cc-ring)" stroke-width="2.4"/>
-              <circle cx="99" cy="48.5" r="4.2" fill="#e0e7ff"/>
-              <circle cx="34" cy="41" r="1.8" fill="#c4b5fd" fill-opacity="0.85"/>
-              <circle cx="88" cy="91" r="1.6" fill="#e0e7ff" fill-opacity="0.72"/>
-              <path d="M64 28 Q67.5 58 100 64 Q67.5 70 64 100 Q60.5 70 28 64 Q60.5 58 64 28 Z" fill="url(#cc-star)"/>
-            </svg>
-            <div class="cosmic-title-row">
-              <h2 class="cosmic-title">Cosmic Optimizer</h2>
-              <span class="cosmic-badge" id="cosmic-badge">Auto</span>
+      <section class="group" aria-labelledby="h-packs">
+        <div class="group-head">
+          <h2 class="group-title" id="h-packs">Packs</h2>
+          <span class="group-meta">Sélections complémentaires, sans doublon</span>
+        </div>
+        <div class="packs" id="preset-grid"></div>
+      </section>
+
+      <section class="group" aria-labelledby="h-compress">
+        <div class="group-head">
+          <h2 class="group-title" id="h-compress">Compression et anti-blocage</h2>
+        </div>
+
+        <article class="tool" id="addon-autocompact">
+          <div class="tool-row">
+            <div class="tool-main">
+              <div class="tool-name-line"><h3 class="tool-name">AutoCompact</h3><span class="state" id="ac-state">—</span></div>
+              <p class="tool-desc">Résume la conversation avant le plafond, sans interrompre la tâche.</p>
             </div>
-            <button type="button" class="cosmic-opts-btn" id="btn-cosmic-opts" aria-expanded="false" aria-controls="cosmic-opts" aria-label="Options Cosmic" title="Options">⚙</button>
-            <label class="switch" aria-label="Activer Cosmic Optimizer">
-              <input type="checkbox" id="sw-cosmic-enabled">
-              <span class="switch-track"></span>
-            </label>
-          </div>
-          <div class="cosmic-pills" id="cosmic-pills" role="group" aria-label="Mode de réflexion Cosmic">
-            <button type="button" class="cosmic-pill" data-cosmic-mode="auto">✦ Auto</button>
-            <button type="button" class="cosmic-pill" data-cosmic-mode="low">Low</button>
-            <button type="button" class="cosmic-pill" data-cosmic-mode="medium">Medium</button>
-            <button type="button" class="cosmic-pill" data-cosmic-mode="high">High</button>
-            <button type="button" class="cosmic-pill" data-cosmic-mode="xhigh">XHigh</button>
-            <button type="button" class="cosmic-pill" data-cosmic-mode="ultra">Ultra</button>
-          </div>
-          <div class="cosmic-opts" id="cosmic-opts" hidden>
-            <div class="cosmic-opt-row">
-              <span>Identité Cosmic</span>
-              <label class="switch" aria-label="Identité Cosmic">
-                <input type="checkbox" id="chk-cosmic-identity">
-                <span class="switch-track"></span>
-              </label>
+            <div class="tool-actions">
+              <label class="switch"><input type="checkbox" id="ac-enabled" aria-label="Activer AutoCompact"><span class="switch-track"></span></label>
+              <button type="button" class="btn btn-sm" id="btn-ac-drawer" aria-expanded="false" aria-controls="ac-drawer">Configurer</button>
             </div>
-            <div class="cosmic-opt-row">
-              <span>Badge en chat</span>
-              <label class="switch" aria-label="Badge en chat">
-                <input type="checkbox" id="chk-cosmic-badge">
-                <span class="switch-track"></span>
-              </label>
+          </div>
+          <div class="drawer" id="ac-drawer" hidden>
+            <div class="field">
+              <div class="field-head">
+                <span class="field-title" id="ac-threshold-label">Seuil de compression</span>
+                <span class="field-value" id="ac-threshold-val">50 %</span>
+              </div>
+              <p class="field-desc" id="ac-threshold-desc">Résume le fil avant d’atteindre 50 % du contexte.</p>
+              <input type="range" class="range" id="ac-threshold" min="30" max="95" step="5" value="50" aria-labelledby="ac-threshold-label" aria-describedby="ac-threshold-desc">
+              <div class="chips" id="ac-presets" role="group" aria-label="Seuils rapides">
+                <button type="button" class="chip" data-val="40" aria-pressed="false">40 %</button>
+                <button type="button" class="chip" data-val="50" aria-pressed="false">50 %</button>
+                <button type="button" class="chip" data-val="65" aria-pressed="false">65 %</button>
+                <button type="button" class="chip" data-val="80" aria-pressed="false">80 %</button>
+              </div>
+            </div>
+            <div class="drawer-row">
+              <div class="item-copy"><span class="field-title">Bannière dans le fil</span><span class="field-desc">Affiche une note discrète quand une compression démarre.</span></div>
+              <label class="switch"><input type="checkbox" id="ac-notify" aria-label="Bannière dans le fil"><span class="switch-track"></span></label>
+            </div>
+            <div class="drawer-row" id="ac-offline" hidden>
+              <div class="item-copy"><span class="field-title">Moniteur arrêté</span><span class="field-desc">La surveillance ne tourne pas. Aucune compression automatique.</span></div>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-ac-start">Démarrer le moniteur</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="tool" id="addon-persistent-mode">
+          <div class="tool-row">
+            <div class="tool-main">
+              <div class="tool-name-line"><h3 class="tool-name">Persistent Mode</h3><span class="state" id="pm-state">—</span></div>
+              <p class="tool-desc">Libère les tâches terminal bloquées et coupe les boucles répétitives.</p>
+            </div>
+            <div class="tool-actions">
+              <label class="switch"><input type="checkbox" id="pm-enabled" aria-label="Activer Persistent Mode"><span class="switch-track"></span></label>
+              <button type="button" class="btn btn-sm" id="btn-pm-drawer" aria-expanded="false" aria-controls="pm-drawer">Configurer</button>
+            </div>
+          </div>
+          <div class="drawer" id="pm-drawer" hidden>
+            <div class="field">
+              <div class="field-head">
+                <span class="field-title" id="pm-stall-label">Délai avant déblocage</span>
+                <span class="field-value" id="pm-stall-val">3 min</span>
+              </div>
+              <p class="field-desc">Arrête une tâche qui n’écrit plus rien pendant ce délai.</p>
+              <div class="chips" id="pm-stall" role="group" aria-labelledby="pm-stall-label">
+                <button type="button" class="chip" data-val="90" aria-pressed="false">90 s</button>
+                <button type="button" class="chip" data-val="180" aria-pressed="false">3 min</button>
+                <button type="button" class="chip" data-val="300" aria-pressed="false">5 min</button>
+                <button type="button" class="chip" data-val="600" aria-pressed="false">10 min</button>
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-head">
+                <span class="field-title" id="pm-repeat-label">Coupure anti-boucle</span>
+                <span class="field-value" id="pm-repeat-val">3×</span>
+              </div>
+              <p class="field-desc">Nombre d’appels identiques consécutifs avant interruption.</p>
+              <div class="chips" id="pm-repeat" role="group" aria-labelledby="pm-repeat-label">
+                <button type="button" class="chip" data-val="2" aria-pressed="false">2×</button>
+                <button type="button" class="chip" data-val="3" aria-pressed="false">3×</button>
+                <button type="button" class="chip" data-val="4" aria-pressed="false">4×</button>
+              </div>
+            </div>
+            <div class="drawer-row">
+              <div class="item-copy"><span class="field-title">Reprise automatique</span><span class="field-desc">Relance l’agent après un arrêt dû à une erreur ou une tâche bloquée.</span></div>
+              <label class="switch"><input type="checkbox" id="pm-continue" aria-label="Reprise automatique"><span class="switch-track"></span></label>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="group" aria-labelledby="h-catalog">
+        <div class="group-head">
+          <h2 class="group-title" id="h-catalog">Tous les outils</h2>
+          <span class="group-meta" id="addon-count"></span>
+        </div>
+        <div class="filters">
+          <div class="chips" id="cat-filters" role="group" aria-label="Filtrer par usage"></div>
+          <input type="search" class="input" id="addon-search" placeholder="Rechercher un outil" aria-label="Rechercher un outil">
+        </div>
+        <div class="catalog" id="addon-list"></div>
+        <details class="more" id="retired-box" hidden>
+          <summary id="retired-summary">Add-ons retirés de ce PC</summary>
+          <ul class="retired-list" id="retired-list"></ul>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-dismiss-retired">Compris, masquer</button>
+        </details>
+      </section>
+    </section>
+
+    <!-- OUTILS -->
+    <section id="panel-tools" class="page" role="tabpanel" aria-labelledby="tab-tools" hidden>
+      <div class="page-head">
+        <div class="item-copy">
+          <h1 class="page-title">Outils</h1>
+          <p class="page-sub">Réglages pour alléger les réponses, les projets et le rechargement.</p>
+        </div>
+      </div>
+
+      <section class="group" aria-labelledby="h-style">
+        <h2 class="group-title" id="h-style">Style de réponse</h2>
+        <div class="seg" id="output-seg" role="group" aria-label="Style de réponse">
+          <button type="button" class="seg-btn" data-mode="off" aria-pressed="false"><span class="seg-t">Normal</span><span class="seg-s">Réponses habituelles</span></button>
+          <button type="button" class="seg-btn" data-mode="concis" aria-pressed="false"><span class="seg-t">Concis</span><span class="seg-s">Direct, sans remplissage</span></button>
+          <button type="button" class="seg-btn" data-mode="caveman" aria-pressed="false"><span class="seg-t">Ultra-court</span><span class="seg-s">Style télégraphique</span></button>
+        </div>
+      </section>
+
+      <section class="group" aria-labelledby="h-ignore">
+        <h2 class="group-title" id="h-ignore">Exclure les dossiers lourds</h2>
+        <div class="card">
+          <p class="card-desc">Empêche l’assistant de lire node_modules, les builds, les caches et les lockfiles d’un projet (.antigravityignore).</p>
+          <div class="input-row">
+            <input type="text" class="input" id="ignore-dir" placeholder="Chemin du dossier projet" aria-label="Chemin du dossier projet">
+            <button type="button" class="btn" id="btn-browse-ignore">Parcourir…</button>
+          </div>
+          <div class="chips" id="recent-projects-chips" role="group" aria-label="Projets récents" hidden></div>
+          <div class="item-actions">
+            <button type="button" class="btn" id="btn-scan-ignore">Analyser</button>
+            <button type="button" class="btn btn-primary" id="btn-apply-ignore">Appliquer</button>
+          </div>
+          <p class="result-line card-desc" id="ignore-result" role="status" hidden></p>
+        </div>
+      </section>
+
+      <section class="group" aria-labelledby="h-reload">
+        <h2 class="group-title" id="h-reload">Modules et rechargement</h2>
+        <ul class="list">
+          <li class="item">
+            <div class="item-copy"><span class="item-title" id="lbl-fresh">Contexte Frais</span><span class="item-desc">Ajoute un bouton dans la barre d’outils pour repartir sur une nouvelle discussion avec résumé.</span></div>
+            <label class="switch"><input type="checkbox" id="tools-fresh-switch" aria-labelledby="lbl-fresh"><span class="switch-track"></span></label>
+          </li>
+          <li class="item">
+            <div class="item-copy"><span class="item-title" id="lbl-reload">Rechargement automatique</span><span class="item-desc">Relance Antigravity après un court compte à rebours, quand un outil MCP change et qu’aucune conversation n’est en cours.</span></div>
+            <label class="switch"><input type="checkbox" id="auto-reload-switch" aria-labelledby="lbl-reload"><span class="switch-track"></span></label>
+          </li>
+          <li class="item">
+            <div class="item-copy"><span class="item-title">Application et fichiers</span><span class="item-desc">Ouvre le launcher Windows ou le dossier des réglages.</span></div>
+            <div class="item-actions">
+              <button type="button" class="btn btn-sm" id="btn-tools-reload">Recharger Antigravity</button>
+              <button type="button" class="btn btn-sm" id="btn-open-launcher">Launcher</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-open-config">Dossier config</button>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <section class="group" aria-labelledby="h-maint">
+        <h2 class="group-title" id="h-maint">Maintenance</h2>
+        <ul class="list">
+          <li class="item">
+            <div class="item-copy"><span class="item-title">Mémoire des projets</span><span class="item-desc" id="memory-summary">Chargement…</span></div>
+            <div class="item-actions"><button type="button" class="btn btn-sm" id="btn-clear-memory">Effacer</button></div>
+          </li>
+          <li class="item">
+            <div class="item-copy"><span class="item-title">Journaux temporaires</span><span class="item-desc" id="cache-summary">Chargement…</span></div>
+            <div class="item-actions"><button type="button" class="btn btn-sm" id="btn-clean-cache">Nettoyer</button></div>
+          </li>
+        </ul>
+      </section>
+
+      <details class="more">
+        <summary>Environnement détecté</summary>
+        <dl class="kv" id="runtime-grid" style="margin-top:var(--eco-s2)"></dl>
+      </details>
+    </section>
+
+    <!-- MÉMOIRE -->
+    <section id="panel-memory" class="page" role="tabpanel" aria-labelledby="tab-memory" hidden>
+      <div class="page-head">
+        <div class="item-copy">
+          <h1 class="page-title">Mémoire</h1>
+          <p class="page-sub">Ton profil, un résumé grandissant pour reprendre vite, et tes souvenirs clés.</p>
+        </div>
+        <label class="switch"><input type="checkbox" id="sw-usermem-enabled" aria-label="Activer la mémoire personnelle"><span class="switch-track"></span></label>
+      </div>
+
+      <section class="group" aria-labelledby="h-profile">
+        <h2 class="group-title" id="h-profile">Profil et ton</h2>
+        <div class="card">
+          <div class="field">
+            <label class="field-label" for="mem-name">Prénom ou pseudo</label>
+            <div class="input-row">
+              <input type="text" class="input input-short" id="mem-name" placeholder="Ex. Rayan" maxlength="40" autocomplete="off">
+              <button type="button" class="btn btn-sm btn-primary" id="btn-mem-save-name">Enregistrer</button>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label" id="lbl-tone">Ton de l’IA</span>
+            <div class="mem-tones" id="mem-tone-seg" role="group" aria-labelledby="lbl-tone">
+              <button type="button" class="mem-tone" data-mem-tone="direct" aria-pressed="false">Naturel</button>
+              <button type="button" class="mem-tone" data-mem-tone="pote" aria-pressed="false">Pote</button>
+              <button type="button" class="mem-tone" data-mem-tone="pro" aria-pressed="false">Pro détendu</button>
+              <button type="button" class="mem-tone" data-mem-tone="custom" aria-pressed="false">Perso</button>
+            </div>
+            <div class="input-row" id="mem-custom-tone-wrap" hidden>
+              <input type="text" class="input" id="mem-custom-tone" placeholder="Décris le ton souhaité" maxlength="240" aria-label="Ton personnalisé">
+              <button type="button" class="btn btn-sm" id="btn-mem-save-tone">Enregistrer</button>
+            </div>
+          </div>
+          <div class="drawer-row">
+            <div class="item-copy"><span class="item-title">Apprentissage automatique</span><span class="item-desc">Met à jour tes souvenirs et le résumé à chaque fin d’échange.</span></div>
+            <label class="switch"><input type="checkbox" id="sw-mem-autolearn" aria-label="Apprentissage automatique"><span class="switch-track"></span></label>
+          </div>
+        </div>
+      </section>
+
+      <section class="group" aria-labelledby="h-summary">
+        <div class="group-head">
+          <h2 class="group-title" id="h-summary">Résumé grandissant</h2>
+          <span class="group-meta" id="mem-summary-mode">Auto</span>
+        </div>
+        <div class="card">
+          <label class="sr" for="mem-summary">Résumé du projet</label>
+          <textarea class="textarea" id="mem-summary" maxlength="1400" placeholder="Se remplit à chaque fin d’échange pour reprendre un projet depuis n’importe quelle discussion."></textarea>
+          <div class="mem-summary-bar">
+            <div class="row-actions">
+              <button type="button" class="btn btn-sm btn-primary" id="btn-mem-save-summary">Enregistrer</button>
+              <button type="button" class="btn btn-sm" id="btn-mem-capture-thread">Ajouter cette discussion</button>
+            </div>
+            <div class="row-actions">
+              <button type="button" class="btn btn-sm btn-ghost" id="btn-mem-rebuild-summary">Resynthétiser</button>
+              <button type="button" class="btn btn-sm btn-ghost" id="btn-mem-clear-summary">Vider</button>
+            </div>
+          </div>
+          <ul class="mem-list" id="mem-threads-list" aria-label="Discussions récentes"></ul>
+        </div>
+      </section>
+
+      <section class="group" aria-labelledby="h-items">
+        <div class="group-head">
+          <h2 class="group-title" id="h-items">Souvenirs</h2>
+          <span class="group-meta" id="mem-count">0</span>
+        </div>
+        <div class="card">
+          <ul class="mem-list" id="mem-items-list" aria-label="Souvenirs enregistrés"></ul>
+          <div class="mem-add">
+            <input type="text" class="input" id="mem-item-input" placeholder="Ajouter un souvenir (objectif, préférence, stack…)" maxlength="180" aria-label="Nouveau souvenir">
+            <button type="button" class="btn btn-sm" id="btn-mem-add-item">Ajouter</button>
+          </div>
+        </div>
+      </section>
+
+    </section>
+
+    <!-- GEMINI BRIDGE (visible seulement si l’add-on existe) -->
+    <section id="panel-bridge" class="page" role="tabpanel" aria-labelledby="tab-bridge" hidden>
+      <div class="page-head">
+        <div class="item-copy">
+          <h1 class="page-title">X3 BOOST</h1>
+          <p class="page-sub">Pioche dans le quota du site Gemini, en plus de celui d’Antigravity, via une fenêtre Chrome dédiée.</p>
+        </div>
+      </div>
+
+      <div class="notice is-warn" id="bridge-external" hidden>
+        <span class="notice-text">Lancé hors d’EcoLogic. Arrête-le depuis le processus qui l’a lancé.</span>
+      </div>
+      <div class="notice is-err" id="bridge-error" role="alert" hidden>
+        <span class="notice-text" id="bridge-error-text"></span>
+      </div>
+
+      <div class="bridge-main">
+        <div class="bridge-status">
+          <span class="bridge-status-title" id="bridge-title">Vérification…</span>
+          <span class="bridge-status-sub" id="bridge-sub">Lecture de l’état.</span>
+        </div>
+        <div class="item-actions">
+          <button type="button" class="btn btn-primary" id="btn-bridge-toggle" hidden>Démarrer</button>
+        </div>
+      </div>
+
+      <section class="group" aria-labelledby="h-steps">
+        <h2 class="group-title" id="h-steps">Parcours</h2>
+        <ol class="steps" id="bridge-steps">
+          <li class="step" data-step="start">
+            <span class="step-mark" aria-hidden="true">1</span>
+            <div class="step-copy"><span class="step-title">Démarrer</span><span class="step-desc">Lance le serveur local et la fenêtre Chrome dédiée.</span></div>
+          </li>
+          <li class="step" data-step="login">
+            <span class="step-mark" aria-hidden="true">2</span>
+            <div class="step-copy"><span class="step-title">Se connecter à Gemini</span><span class="step-desc" id="step-login-desc">Dans la fenêtre Chrome dédiée, connecte-toi à ton compte.</span></div>
+            <button type="button" class="btn btn-sm" id="btn-bridge-open">Ouvrir la fenêtre</button>
+          </li>
+          <li class="step" data-step="test">
+            <span class="step-mark" aria-hidden="true">3</span>
+            <div class="step-copy"><span class="step-title">Tester une réponse</span><span class="step-desc">Envoie un message court pour vérifier la chaîne complète.</span></div>
+            <a class="btn btn-sm" href="#bridge-prompt">Aller au test</a>
+          </li>
+          <li class="step" data-step="tools">
+            <span class="step-mark" aria-hidden="true">4</span>
+            <div class="step-copy"><span class="step-title">Brancher les outils</span><span class="step-desc">Donne accès à X3 BOOST aux outils de ton choix.</span></div>
+            <a class="btn btn-sm" href="#bridge-tools">Voir les outils</a>
+          </li>
+        </ol>
+      </section>
+
+      <div class="bridge-cols">
+        <section class="group" aria-labelledby="h-browser">
+          <h2 class="group-title" id="h-browser">Connexion navigateur</h2>
+          <ul class="list" id="bridge-browser"></ul>
+        </section>
+
+        <section class="group" aria-labelledby="h-usage">
+          <h2 class="group-title" id="h-usage">Quotas</h2>
+          <div class="card">
+            <div class="usage" id="bridge-usage"><span class="card-desc">Quotas disponibles après connexion.</span></div>
+          </div>
+        </section>
+
+        <section class="group" aria-labelledby="h-endpoints">
+          <h2 class="group-title" id="h-endpoints">Points d’accès</h2>
+          <ul class="list" id="bridge-endpoints"></ul>
+        </section>
+
+        <section class="group" aria-labelledby="h-key">
+          <h2 class="group-title" id="h-key">Clé d’accès</h2>
+          <div class="card">
+            <p class="card-desc">Clé masquée. Copier l’envoie au presse-papiers sans l’afficher.</p>
+            <p class="item-desc" id="bridge-key-masked">—</p>
+            <div class="item-actions">
+              <button type="button" class="btn btn-sm" id="btn-bridge-copy-key">Copier la clé</button>
+              <button type="button" class="btn btn-sm btn-danger" id="btn-bridge-rotate">Régénérer</button>
             </div>
           </div>
         </section>
 
-        <div class="overview-grid">
-          <div class="metric-card">
-            <span class="metric-label">Contexte en cours</span>
-            <span class="metric-value" id="ctx-pct">—</span>
-            <div class="meter">
-              <div class="meter-fill" id="ctx-fill"></div>
-              <div class="meter-mark" id="ctx-mark" style="left:50%"></div>
-            </div>
-            <span class="metric-note" id="ctx-note">En attente d'une conversation active.</span>
-            <a class="fresh-pill" id="home-fresh-pill" href="/fresh" hidden>
-              <span class="fresh-pill-dot" id="home-fresh-dot"></span>
-              <span id="home-fresh-label">Contexte frais</span>
-            </a>
-          </div>
+        <section class="group" id="bridge-tools" aria-labelledby="h-btools">
+          <h2 class="group-title" id="h-btools">Outils branchés</h2>
+          <ul class="list">
+            <li class="item">
+              <div class="item-copy"><span class="item-title" id="lbl-mcp-ag">Antigravity</span><span class="item-desc">Ajoute un outil pour déléguer à Gemini.</span></div>
+              <label class="switch"><input type="checkbox" id="mcp-antigravity" aria-labelledby="lbl-mcp-ag"><span class="switch-track"></span></label>
+            </li>
+            <li class="item">
+              <div class="item-copy"><span class="item-title" id="lbl-mcp-cl">Claude Code</span><span class="item-desc">Ajoute un outil pour déléguer à Gemini.</span></div>
+              <label class="switch"><input type="checkbox" id="mcp-claude" aria-labelledby="lbl-mcp-cl"><span class="switch-track"></span></label>
+            </li>
+            <li class="item">
+              <div class="item-copy"><span class="item-title" id="lbl-mcp-cx">Codex</span><span class="item-desc">Ajoute un outil pour déléguer à Gemini.</span></div>
+              <label class="switch"><input type="checkbox" id="mcp-codex" aria-labelledby="lbl-mcp-cx"><span class="switch-track"></span></label>
+            </li>
+          </ul>
+        </section>
 
-          <div class="metric-card">
-            <span class="metric-label">Jetons économisés</span>
-            <span class="metric-value" id="saved-total">0</span>
-            <span class="metric-note" id="saved-note">Aucune économie enregistrée pour l'instant.</span>
-          </div>
-        </div>
-
-        <div class="section-block">
-          <div class="section-head">
-            <h2 class="section-title">Protection active</h2>
-            <span class="section-sub" id="home-addons-count">—</span>
-          </div>
+        <section class="group" aria-labelledby="h-test">
+          <h2 class="group-title" id="h-test">Test</h2>
           <div class="card">
-            <div class="row">
-              <div class="row-copy">
-                <span class="row-title">AutoCompact</span>
-                <span class="row-desc" id="home-ac-desc">Chargement…</span>
-              </div>
-              <div class="row-actions">
-                <button type="button" class="btn btn-sm" id="btn-goto-ac">Régler</button>
-                <label class="switch" aria-label="Activer AutoCompact">
-                  <input type="checkbox" id="home-enabled">
-                  <span class="switch-track"></span>
-                </label>
-              </div>
-            </div>
-
-            <div class="row">
-              <div class="row-copy">
-                <span class="row-title">Persistent Mode</span>
-                <span class="row-desc" id="home-pm-desc">Chargement…</span>
-              </div>
-              <div class="row-actions">
-                <button type="button" class="btn btn-sm" id="btn-goto-pm">Régler</button>
-                <label class="switch" aria-label="Activer Persistent Mode">
-                  <input type="checkbox" id="home-pm-enabled">
-                  <span class="switch-track"></span>
-                </label>
-              </div>
-            </div>
-
-            <div class="row">
-              <div class="row-copy">
-                <span class="row-title">Add-ons d'économie</span>
-                <span class="row-desc" id="home-other-desc">Chargement…</span>
-                <div class="chip-list" id="home-addon-chips"></div>
-              </div>
-              <div class="row-actions">
-                <button type="button" class="btn btn-sm" id="btn-goto-addons">Gérer</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="section-block">
-          <div class="section-head">
-            <h2 class="section-title">Activité récente</h2>
-          </div>
-          <div class="card" id="activity-list">
-            <div class="empty">Aucune compression enregistrée pour l'instant.</div>
-          </div>
-        </div>
-
-        <details class="more">
-          <summary>Comment ça marche ? (30 s)</summary>
-          <div class="guide-edu-list">
-            <div class="guide-edu-item">
-              <strong>Contexte &amp; jetons</strong>
-              <span>Chaque message et fichier lu remplit la mémoire de la conversation. Quand elle approche de 100 %, l’IA coûte plus cher et perd en précision.</span>
-            </div>
-            <div class="guide-edu-item">
-              <strong>Compression automatique</strong>
-              <span>Dès le seuil choisi (ex. 50 %), AutoCompact résume proprement le fil au repos sans interrompre ton travail en cours.</span>
-            </div>
-            <div class="guide-edu-item">
-              <strong>Modules à chaud</strong>
-              <span>Persistent Mode, Auto-Verify, Smart Context, Project Memory et Read Guard s’activent aussitôt, sans redémarrer Antigravity.</span>
-            </div>
-            <div class="guide-edu-item">
-              <strong>Score d’optimisation</strong>
-              <span>Indique la couverture globale de tes protections actives (0 à 100 %). Le pack « Développeur » couvre déjà l’essentiel.</span>
-            </div>
-          </div>
-        </details>
-
-        <details class="more">
-          <summary>Détails techniques</summary>
-          <div class="kv-grid" id="tech-details"></div>
-        </details>
-      </div>
-    </section>
-
-    <!-- TAB 2: ADD-ONS -->
-    <section id="panel-addons" role="tabpanel" aria-labelledby="tab-addons" hidden>
-      <div class="page">
-        <div class="page-head">
-          <div class="page-head-copy">
-            <h1 class="page-title">Add-ons</h1>
-            <p class="page-sub">Installe un pack complet en un clic ou règle chaque outil séparément.</p>
-          </div>
-          <div class="head-right">
-            <span class="score-badge" id="score-badge">Score —</span>
-          </div>
-        </div>
-
-        <div class="console" id="console-box" hidden>
-          <div class="console-head">
-            <span id="console-title">Installation</span>
-            <div class="row-actions">
-              <span class="state-txt" id="console-state"></span>
-              <button type="button" class="btn btn-ghost btn-sm" id="btn-close-console">Fermer</button>
-            </div>
-          </div>
-          <div class="console-human" id="console-human"></div>
-          <details class="console-details" id="console-details">
-            <summary>Voir les logs techniques</summary>
-            <pre class="console-logs" id="console-logs"></pre>
-          </details>
-        </div>
-
-        <div class="section-block">
-          <div class="section-head">
-            <h2 class="section-title">Packs recommandés</h2>
-            <span class="section-sub">Sélections complémentaires, sans doublon.</span>
-          </div>
-          <div class="preset-grid" id="preset-grid"></div>
-        </div>
-
-        <div class="section-block">
-          <div class="section-head">
-            <h2 class="section-title">Tous les add-ons</h2>
-          </div>
-          <div class="addon-toolbar">
-            <div class="filter-bar" id="cat-filters">
-              <button type="button" class="filter-btn is-active" data-cat="all">Tous</button>
-              <button type="button" class="filter-btn" data-cat="native">Intégrés</button>
-              <button type="button" class="filter-btn" data-cat="intel">Intelligence</button>
-              <button type="button" class="filter-btn" data-cat="cli">Terminal</button>
-              <button type="button" class="filter-btn" data-cat="code">Code</button>
-            </div>
-            <input type="search" class="text-input addon-search" id="addon-search" placeholder="Rechercher un outil…">
-          </div>
-          <div class="card" id="addon-list"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: OUTILS -->
-    <section id="panel-tools" role="tabpanel" aria-labelledby="tab-tools" hidden>
-      <div class="page">
-        <div class="page-head">
-          <div class="page-head-copy">
-            <h1 class="page-title">Outils</h1>
-            <p class="page-sub">Réglages complémentaires pour alléger les réponses et les projets.</p>
-          </div>
-        </div>
-
-        <div class="section-block">
-          <div class="card card-pad">
-            <span class="row-title">Style de réponse</span>
-            <span class="row-desc">Contrôle la longueur des réponses générées par l'assistant.</span>
-            <div class="seg" id="output-seg">
-              <button type="button" class="seg-btn" data-mode="off">
-                <span class="seg-t">Normal</span>
-                <span class="seg-s">Réponses habituelles</span>
-              </button>
-              <button type="button" class="seg-btn" data-mode="concis">
-                <span class="seg-t">Concis</span>
-                <span class="seg-s">Direct, sans remplissage</span>
-              </button>
-              <button type="button" class="seg-btn" data-mode="caveman">
-                <span class="seg-t">Ultra-court</span>
-                <span class="seg-s">Style télégraphique</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="section-block">
-          <div class="card card-pad">
-            <span class="row-title">Exclure les dossiers lourds (.antigravityignore)</span>
-            <span class="row-desc">Empêche l’assistant de lire les fichiers inutiles (node_modules, builds, caches, lockfiles) dans un projet.</span>
+            <label class="field-label" for="bridge-prompt">Message de test</label>
+            <textarea class="textarea" id="bridge-prompt" maxlength="2000" placeholder="Ex. Réponds OK en un mot."></textarea>
             <div class="input-row">
-              <input type="text" class="text-input" id="ignore-dir" placeholder="Chemin du dossier projet (ex. C:\Projets\mon-app)">
-              <button type="button" class="btn" id="btn-browse-ignore">Parcourir…</button>
-              <button type="button" class="btn" id="btn-scan-ignore">Analyser</button>
-              <button type="button" class="btn btn-primary" id="btn-apply-ignore">Appliquer</button>
+              <button type="button" class="btn btn-primary" id="btn-bridge-test">Envoyer le test</button>
             </div>
-            <div class="project-chips" id="recent-projects-chips" hidden></div>
-            <div class="result-line" id="ignore-result" hidden></div>
+            <p class="hint">Le modèle et le niveau de réflexion sont ceux choisis dans la fenêtre Gemini. Le texte part chez Google.</p>
+            <div class="result-box" id="bridge-result" role="status" aria-live="polite"></div>
           </div>
-        </div>
+        </section>
 
-        <div class="section-block">
+        <section class="group" aria-labelledby="h-settings">
+          <h2 class="group-title" id="h-settings">Réglages</h2>
           <div class="card">
-            <div class="row">
-              <div class="row-copy">
-                <span class="row-title">Contexte Frais (bouton toolbar)</span>
-                <span class="row-desc">Ajoute un bouton facultatif dans la barre d’outils pour repartir sur une nouvelle discussion avec résumé.</span>
+            <div class="input-row">
+              <div class="field" style="flex:0 1 200px;min-width:0;">
+                <label class="field-label" for="bridge-idle">Arrêt après inactivité, en minutes (0 = jamais)</label>
+                <input type="number" class="input input-short" id="bridge-idle" min="0" max="240" step="1" inputmode="numeric">
               </div>
-              <div class="row-actions">
-                <label class="switch" aria-label="Activer Contexte Frais">
-                  <input type="checkbox" id="tools-fresh-switch">
-                  <span class="switch-track"></span>
-                </label>
+              <div class="item-actions" style="align-self:flex-end;">
+                <button type="button" class="btn btn-sm" id="btn-bridge-idle-save">Enregistrer</button>
               </div>
             </div>
-            <div class="row">
-              <div class="row-copy">
-                <span class="row-title">Rechargement automatique (au repos)</span>
-                <span class="row-desc">Relance proprement Antigravity après un court compte à rebours quand un outil MCP est modifié et qu’aucune conversation n’est en cours.</span>
-              </div>
-              <div class="row-actions">
-                <label class="switch" aria-label="Rechargement automatique d’Antigravity">
-                  <input type="checkbox" id="auto-reload-switch">
-                  <span class="switch-track"></span>
-                </label>
-              </div>
-            </div>
-            <div class="row">
-              <div class="row-copy">
-                <span class="row-title">Application &amp; fichiers</span>
-                <span class="row-desc">Accès rapide au configurateur Windows, au rechargement ou au dossier des réglages.</span>
-              </div>
-              <div class="row-actions">
-                <button type="button" class="btn btn-sm" id="btn-tools-reload">Recharger Antigravity</button>
-                <button type="button" class="btn btn-sm" id="btn-open-launcher">Ouvrir le Launcher</button>
-                <button type="button" class="btn btn-ghost btn-sm" id="btn-open-config">Dossier config</button>
-              </div>
-            </div>
+            <p class="item-desc" id="bridge-active">Requêtes en cours : 0</p>
           </div>
-        </div>
+        </section>
 
-        <div class="section-block">
+        <section class="group" aria-labelledby="h-logs">
+          <h2 class="group-title" id="h-logs">Journal</h2>
           <div class="card">
-            <div class="row">
-              <div class="row-copy">
-                <span class="row-title">Mémoire des projets</span>
-                <span class="row-desc" id="memory-summary">Chargement…</span>
-              </div>
-              <div class="row-actions">
-                <button type="button" class="btn" id="btn-clear-memory">Effacer</button>
-              </div>
-            </div>
+            <ul class="log-list" id="bridge-logs" aria-label="Journal de X3 BOOST"></ul>
           </div>
-        </div>
-
-        <div class="section-block">
-          <div class="card">
-            <div class="row">
-              <div class="row-copy">
-                <span class="row-title">Journaux temporaires</span>
-                <span class="row-desc" id="cache-summary">Chargement…</span>
-              </div>
-              <div class="row-actions">
-                <button type="button" class="btn" id="btn-clean-cache">Nettoyer</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <details class="more">
-          <summary>Environnement détecté</summary>
-          <div class="rt-grid" id="runtime-grid"></div>
-        </details>
+        </section>
       </div>
+
+      <p class="fine">Outil non officiel : il automatise le site Gemini. Voir l’avertissement affiché avant le premier démarrage.</p>
     </section>
 
-    <!-- TAB 4: MÉMOIRE -->
-    <section id="panel-memory" role="tabpanel" aria-labelledby="tab-memory" hidden>
-      <div class="page">
-        <div class="page-head">
-          <div class="page-head-copy">
-            <h1 class="page-title">Mémoire</h1>
-            <p class="page-sub">Ton profil, un résumé grandissant pour reprendre vite et tes souvenirs.</p>
-          </div>
-          <div class="head-right">
-            <label class="switch" aria-label="Activer Mémoire Perso">
-              <input type="checkbox" id="sw-usermem-enabled">
-              <span class="switch-track"></span>
-            </label>
-          </div>
-        </div>
-
-        <div class="section-block">
-          <div class="section-head">
-            <h2 class="section-title">Profil &amp; ton</h2>
-          </div>
-          <div class="card">
-            <div class="row">
-              <div class="row-copy">
-                <span class="row-title">Prénom / pseudo</span>
-              </div>
-              <div class="row-actions" style="flex:1 1 220px;justify-content:flex-end;">
-                <input type="text" class="text-input" id="mem-name" placeholder="Ex. Rayan" maxlength="40" style="max-width:200px;">
-                <button type="button" class="btn btn-sm btn-primary" id="btn-mem-save-name">OK</button>
-              </div>
-            </div>
-            <div class="row" style="flex-direction:column;align-items:stretch;gap:10px;">
-              <div class="mem-seg" id="mem-tone-seg" role="group" aria-label="Ton de l’IA">
-                <button type="button" class="mem-seg-btn" data-mem-tone="direct">Naturel</button>
-                <button type="button" class="mem-seg-btn" data-mem-tone="pote">Pote</button>
-                <button type="button" class="mem-seg-btn" data-mem-tone="pro">Pro détendu</button>
-                <button type="button" class="mem-seg-btn" data-mem-tone="custom">Perso</button>
-              </div>
-              <div id="mem-custom-tone-wrap" style="display:flex;gap:8px;" hidden>
-                <input type="text" class="text-input" id="mem-custom-tone" placeholder="Décris le ton souhaité" maxlength="240" style="flex:1;">
-                <button type="button" class="btn btn-sm" id="btn-mem-save-tone">OK</button>
-              </div>
-            </div>
-            <div class="row">
-              <div class="row-copy">
-                <span class="row-title">Auto-apprentissage</span>
-                <span class="row-desc">Met à jour tes souvenirs et le résumé grandissant automatiquement.</span>
-              </div>
-              <div class="row-actions">
-                <label class="switch" aria-label="Apprentissage automatique">
-                  <input type="checkbox" id="sw-mem-autolearn">
-                  <span class="switch-track"></span>
-                </label>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="section-block">
-          <div class="section-head">
-            <h2 class="section-title">Résumé grandissant</h2>
-            <span class="section-sub" id="mem-summary-mode">Auto</span>
-          </div>
-          <div class="card">
-            <div style="padding:12px 14px;">
-              <textarea class="mem-summary" id="mem-summary" maxlength="1400" placeholder="Se remplit automatiquement à chaque fin d’échange pour reprendre un projet depuis n’importe quelle discussion."></textarea>
-              <div class="mem-sum-bar">
-                <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  <button type="button" class="btn btn-sm btn-primary" id="btn-mem-save-summary">Enregistrer</button>
-                  <button type="button" class="btn btn-sm" id="btn-mem-capture-thread">Capturer cette discussion</button>
-                </div>
-                <div style="display:flex;gap:6px;">
-                  <button type="button" class="btn btn-sm btn-ghost" id="btn-mem-rebuild-summary">Auto</button>
-                  <button type="button" class="btn btn-sm btn-ghost" id="btn-mem-clear-summary">Vider</button>
-                </div>
-              </div>
-            </div>
-            <div class="mem-threads" id="mem-threads-list" hidden></div>
-          </div>
-        </div>
-
-        <div class="section-block">
-          <div class="section-head">
-            <h2 class="section-title">Mémoires enregistrées</h2>
-            <span class="section-sub" id="mem-count">0</span>
-          </div>
-          <div class="card">
-            <div class="mem-list" id="mem-items-list"></div>
-            <div class="mem-add">
-              <input type="text" class="text-input" id="mem-item-input" placeholder="Ajouter un souvenir (ex. objectif, préférence, stack…)" maxlength="180">
-              <button type="button" class="btn btn-sm" id="btn-mem-add-item">Ajouter</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="section-block">
-          <details class="mem-details">
-            <summary>
-              <span>Avancé · Graphe Memory MCP</span>
-              <span class="section-sub" id="mem-graph-badge">modelcontextprotocol/servers</span>
-            </summary>
-            <div class="row">
-              <div class="row-copy">
-                <span class="row-title" id="mem-graph-title">Memory MCP</span>
-                <span class="row-desc" id="mem-graph-desc">Chargement…</span>
-              </div>
-              <div class="row-actions">
-                <button type="button" class="btn btn-sm btn-primary" id="btn-mem-mcp-action">Installer</button>
-                <button type="button" class="btn btn-sm" id="btn-mem-graph-clear">Vider</button>
-              </div>
-            </div>
-          </details>
-        </div>
-      </div>
-    </section>
   </main>
 </div>
 
-<script>
-const el = id => document.getElementById(id);
-const fmt = n => Number(n || 0).toLocaleString('fr-FR');
-const fmtShort = n => {
-  const v = Number(n) || 0;
-  if (Math.abs(v) >= 1000000) return (v / 1000000).toFixed(1).replace('.', ',') + ' M';
-  if (Math.abs(v) >= 1000) return Math.round(v / 1000) + ' k';
-  return String(Math.round(v));
-};
-const fmtBytes = b => {
-  const n = Number(b) || 0;
-  if (n >= 1024 * 1024) return (n / (1024 * 1024)).toFixed(1).replace('.', ',') + ' Mo';
-  if (n >= 1024) return Math.round(n / 1024) + ' Ko';
-  return n + ' o';
-};
-
-const ADDON_COPY = {
-  rtk: { tag: '−60 à −90 %', short: 'RTK', desc: 'Résume automatiquement les réponses longues des commandes terminal.' },
-  'context-mode': { tag: 'Logs légers', short: 'Context Mode', desc: 'Évite de remplir la conversation avec les gros logs et résultats de scripts.' },
-  repomix: { tag: 'Vue projet', short: 'Repomix', desc: 'Donne une vue condensée d’un gros projet quand tu en as besoin.' },
-  jcodemunch: { tag: 'Lecture ciblée', short: 'jCodeMunch', desc: 'Lit uniquement la fonction utile au lieu de charger tout le fichier.' },
-  serena: { tag: 'Édition précise', short: 'Serena', desc: 'Aide l’IA à naviguer directement vers la bonne fonction dans le code.' },
-  'rg-fd': { tag: 'Recherche rapide', short: 'Ripgrep + fd', desc: 'Trouve les fichiers et textes plus vite en ignorant les dossiers lourds.' },
-  'eco-read-guard': { tag: 'Anti-bruit', short: 'Eco Read Guard', desc: 'Empêche de lire les fichiers binaires ou trop volumineux par erreur.' },
-  'flash-agents': { tag: 'Modèle léger', short: 'Sous-agents Flash', desc: 'Confie les recherches simples à un modèle plus rapide et économe.' },
-  'persistent-mode': { tag: 'Anti-blocage', short: 'Persistent Mode', desc: 'Débloque une commande terminal figée et arrête les boucles répétitives.' },
-  'auto-verify': { tag: 'Zéro faute', short: 'Auto-Verify', desc: 'Repère les erreurs de syntaxe juste après une modification sans lancer le code.' },
-  'smart-context': { tag: 'Démarrage rapide', short: 'Smart Context', desc: 'Présente l’essentiel du projet dès le premier message (moins d’exploration).' },
-  'project-memory': { tag: 'Apprentissage', short: 'Project Memory', desc: 'Retient les commandes qui ont corrigé une erreur pour éviter de la répéter.' },
-  cosmic: { tag: 'Orchestrateur', short: 'Cosmic Optimizer', desc: 'Adapte automatiquement la profondeur de réflexion Gemini sur 5 niveaux + mode Auto.' },
-  'user-memory': { tag: 'Perso', short: 'Mémoire Perso', desc: 'Retient ton prénom, ton ton naturel, tes objectifs et tes souvenirs clés.' },
-  'memory-mcp': { tag: 'Graphe local', short: 'Memory MCP', desc: 'Serveur officiel @modelcontextprotocol/server-memory (JSONL local, 0 clé API).' }
-};
-
-const INTEL_IDS = new Set(['auto-verify', 'smart-context', 'project-memory', 'cosmic', 'user-memory', 'memory-mcp']);
-const GUIDE_KEY = 'ecologic_guide_dismissed_v3';
-const RELOAD_COUNTDOWN_MS = 12000;
-
-let noteTimer = null;
-let jobPollTimer = null;
-let statusData = null;
-let addonsSnap = null;
-let activeCat = 'all';
-let searchQuery = '';
-let acDrawerOpen = false;
-let pmDrawerOpen = false;
-let jobRunning = false;
-let savingConfig = false;
-let pendingThreshold = null;
-let lastConfigKey = '';
-let initialUiVersion = null;
-let initialBootId = null;
-let reloadingUi = false;
-let reloadDeadline = 0;
-let reloadTicker = null;
-let reloadTriggered = false;
-
-function make(tag, cls, text) {
-  const n = document.createElement(tag);
-  if (cls) n.className = cls;
-  if (text !== undefined) n.textContent = text;
-  return n;
-}
-
-function flash(msg, isErr) {
-  const n = el('save-note');
-  n.textContent = msg;
-  n.className = 'save-note' + (isErr ? ' is-err' : '');
-  n.hidden = false;
-  clearTimeout(noteTimer);
-  noteTimer = setTimeout(() => { n.hidden = true; }, isErr ? 4000 : 1800);
-}
-
-async function post(path, data = {}) {
-  const fetcher = typeof window.sidecar?.fetch === 'function'
-    ? window.sidecar.fetch.bind(window.sidecar)
-    : window.fetch.bind(window);
-  const res = await fetcher(path, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data)
-  });
-  if (!res.ok) {
-    let msg = '';
-    try {
-      const errJson = await res.json();
-      msg = errJson?.error || errJson?.message || '';
-    } catch { }
-    throw new Error(msg || `Erreur ${res.status}`);
-  }
-  return res.json();
-}
-
-/* Tabs */
-const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
-function selectTab(name, focus) {
-  for (const t of tabs) {
-    const active = t.dataset.tab === name;
-    t.setAttribute('aria-selected', String(active));
-    t.tabIndex = active ? 0 : -1;
-    el('panel-' + t.dataset.tab).hidden = !active;
-    if (active && focus) t.focus();
-  }
-  if (name !== 'home' && !addonsSnap) loadAddons();
-}
-
-for (const t of tabs) {
-  t.addEventListener('click', () => {
-    selectTab(t.dataset.tab);
-    if (t.dataset.tab !== 'home') loadAddons();
-  });
-  t.addEventListener('keydown', e => {
-    const idx = tabs.indexOf(t);
-    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
-      e.preventDefault();
-      selectTab(tabs[(idx + 1) % tabs.length].dataset.tab, true);
-    } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
-      e.preventDefault();
-      selectTab(tabs[(idx - 1 + tabs.length) % tabs.length].dataset.tab, true);
-    }
-  });
-}
-
-document.addEventListener('keydown', e => {
-  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
-  const map = { '1': 'home', '2': 'addons', '3': 'tools', '4': 'memory' };
-  if (map[e.key]) {
-    selectTab(map[e.key]);
-    if (map[e.key] !== 'home') loadAddons();
-  }
-});
-
-/* Save AutoCompact config */
-async function applyConfig(patch) {
-  const cur = statusData?.config || { enabled: true, threshold: 50, notify: true };
-  const next = {
-    enabled: patch.enabled !== undefined ? Boolean(patch.enabled) : cur.enabled,
-    threshold: patch.threshold !== undefined ? Number(patch.threshold) : cur.threshold,
-    notify: patch.notify !== undefined ? Boolean(patch.notify) : cur.notify
-  };
-  savingConfig = true;
-  try {
-    statusData = await post('/apply', next);
-    renderHome(statusData);
-    await loadAddons();
-    flash('Enregistré', false);
-  } catch (e) {
-    flash(e.message || 'Impossible d’enregistrer', true);
-    if (statusData) renderHome(statusData);
-  } finally {
-    savingConfig = false;
-  }
-}
-
-/* Console */
-function showConsole(title, state, lines) {
-  el('console-box').hidden = false;
-  el('console-title').textContent = title;
-  const st = el('console-state');
-  st.textContent = state || '';
-  st.className = 'state-txt' + (state === 'Terminé' ? ' is-ok' : state === 'Erreur' ? ' is-warn' : '');
-  const arr = Array.isArray(lines) ? lines : [String(lines || '')];
-  const last = arr.length ? arr[arr.length - 1] : '';
-  el('console-human').textContent = state === 'Terminé'
-    ? (last || 'Opération réussie.')
-    : state === 'Erreur'
-      ? (last || 'Une erreur est survenue.')
-      : (last || 'Traitement en cours…');
-  el('console-details').open = state === 'Erreur';
-  const pre = el('console-logs');
-  pre.textContent = arr.join('\n');
-  pre.scrollTop = pre.scrollHeight;
-}
-
-el('btn-close-console').addEventListener('click', () => {
-  el('console-box').hidden = true;
-});
-
-/* Auto-reload global */
-function stopReloadCountdown() {
-  if (reloadTicker) {
-    clearInterval(reloadTicker);
-    reloadTicker = null;
-  }
-  reloadDeadline = 0;
-  el('reload-progress').hidden = true;
-}
-
-function bumpReloadCountdown() {
-  if (reloadDeadline > 0 && !reloadTriggered) {
-    reloadDeadline = Date.now() + RELOAD_COUNTDOWN_MS;
-  }
-}
-
-document.addEventListener('pointerdown', bumpReloadCountdown, { passive: true });
-document.addEventListener('keydown', bumpReloadCountdown, { passive: true });
-
-async function triggerAntigravityReload() {
-  if (reloadTriggered) return;
-  reloadTriggered = true;
-  stopReloadCountdown();
-  el('reload-title').textContent = 'Rechargement d’Antigravity en cours…';
-  el('reload-sub').textContent = 'La fenêtre va se fermer proprement puis se rouvrir.';
-  el('btn-reload-now').disabled = true;
-  try {
-    await post('/reload/antigravity');
-  } catch (e) {
-    reloadTriggered = false;
-    el('btn-reload-now').disabled = false;
-    flash(e.message || 'Impossible de relancer Antigravity', true);
-  }
-}
-
-function updateReloadBanner(x) {
-  const rs = x?.reloadState || { needed: false, reasons: [] };
-  const autoReload = x?.autoReload !== false;
-  const wrap = el('reload-notice');
-  if (!rs.needed) {
-    wrap.hidden = true;
-    reloadTriggered = false;
-    el('btn-reload-now').disabled = false;
-    stopReloadCountdown();
-    return;
-  }
-  wrap.hidden = false;
-  const reasonTxt = rs.reasons && rs.reasons.length ? rs.reasons.join(' · ') : 'Configuration MCP modifiée';
-  if (reloadTriggered) return;
-
-  if (!autoReload) {
-    stopReloadCountdown();
-    el('reload-title').textContent = 'Rechargement d’Antigravity conseillé';
-    el('reload-sub').textContent = `${reasonTxt}.`;
-    return;
-  }
-  if (x?.busy || jobRunning) {
-    stopReloadCountdown();
-    el('reload-title').textContent = 'Rechargement programmé (au repos)';
-    el('reload-sub').textContent = `${reasonTxt} — en attente de la fin de la conversation active…`;
-    return;
-  }
-  if (!reloadDeadline) {
-    reloadDeadline = Date.now() + RELOAD_COUNTDOWN_MS;
-  }
-  el('reload-progress').hidden = false;
-  el('reload-title').textContent = 'Rechargement automatique prêt';
-  const renderTick = () => {
-    const leftMs = Math.max(0, reloadDeadline - Date.now());
-    const sec = Math.ceil(leftMs / 1000);
-    el('reload-sub').textContent = `${reasonTxt} — relance propre dans ${sec} s (toute action repousse le délai).`;
-    el('reload-progress-fill').style.width = `${Math.round((leftMs / RELOAD_COUNTDOWN_MS) * 100)}%`;
-    if (leftMs <= 0) triggerAntigravityReload();
-  };
-  renderTick();
-  if (!reloadTicker) reloadTicker = setInterval(renderTick, 250);
-}
-
-el('btn-reload-now').addEventListener('click', () => triggerAntigravityReload());
-el('btn-close-reload').addEventListener('click', async () => {
-  stopReloadCountdown();
-  reloadTriggered = false;
-  el('reload-notice').hidden = true;
-  try {
-    const r = await post('/reload/dismiss');
-    if (statusData) statusData.reloadState = r.reloadState;
-  } catch { }
-});
-
-/* Guide onboarding */
-function isGuideDismissed() {
-  try { return localStorage.getItem(GUIDE_KEY) === '1'; } catch { return false; }
-}
-function setGuideDismissed(val) {
-  try {
-    if (val) localStorage.setItem(GUIDE_KEY, '1');
-    else localStorage.removeItem(GUIDE_KEY);
-  } catch { }
-}
-function renderGuide(x) {
-  const card = el('onboarding-card');
-  const dismissed = isGuideDismissed();
-  card.hidden = dismissed;
-  if (dismissed) return;
-  const wrap = el('guide-steps');
-  wrap.replaceChildren();
-  const c = x?.config || { enabled: true };
-  const activeCount = x?.addonsSummary?.activeWithCore || 0;
-  const steps = [
-    {
-      done: Boolean(x?.online && x?.connected),
-      text: x?.online && x?.connected
-        ? 'Connecté à Antigravity et prêt à surveiller tes discussions.'
-        : 'Ouvre une conversation dans Antigravity pour activer la mesure en direct.'
-    },
-    {
-      done: Boolean(c.enabled),
-      text: c.enabled
-        ? `Compression automatique active (seuil ${c.threshold || 50} %).`
-        : 'Active AutoCompact ci-dessous pour résumer automatiquement tes longs fils.'
-    },
-    {
-      done: activeCount >= 4,
-      text: activeCount >= 4
-        ? `${activeCount} protections actives. Tu peux ajuster ou découvrir les packs dans Add-ons.`
-        : 'Va dans Add-ons et clique sur le pack « Développeur » pour tout activer en 1 clic.'
-    }
-  ];
-  for (const s of steps) {
-    const row = make('div', 'guide-step' + (s.done ? ' is-done' : ''));
-    row.appendChild(make('span', 'guide-check', s.done ? '✓' : '·'));
-    row.appendChild(make('span', '', s.text));
-    wrap.appendChild(row);
-  }
-}
-el('btn-dismiss-guide').addEventListener('click', () => {
-  setGuideDismissed(true);
-  el('onboarding-card').hidden = true;
-});
-el('btn-toggle-guide').addEventListener('click', () => {
-  const next = !isGuideDismissed();
-  setGuideDismissed(next);
-  selectTab('home');
-  renderGuide(statusData);
-});
-
-function pollJob(jobId, title) {
-  jobRunning = true;
-  clearInterval(jobPollTimer);
-  if (addonsSnap) renderAddonsTab();
-
-  const tick = async () => {
-    try {
-      const job = await post('/addons/job', { jobId });
-      const stateLabel = job.status === 'running' ? 'En cours…' : (job.status === 'done' ? 'Terminé' : 'Erreur');
-      showConsole(title || job.name || 'Installation', stateLabel, job.logs || []);
-      if (job.status !== 'running') {
-        clearInterval(jobPollTimer);
-        jobPollTimer = null;
-        jobRunning = false;
-        if (job.reloadRequired) {
-          await refreshStatus();
-        }
-        await Promise.all([refreshStatus(), loadAddons()]);
-      }
-    } catch (e) {
-      clearInterval(jobPollTimer);
-      jobPollTimer = null;
-      jobRunning = false;
-      showConsole(title || 'Installation', 'Erreur', [e.message || 'Connexion interrompue']);
-      if (addonsSnap) renderAddonsTab();
-    }
-  };
-
-  tick();
-  jobPollTimer = setInterval(tick, 1000);
-}
-
-/* Render Home */
-function renderActivity(history) {
-  const wrap = el('activity-list');
-  wrap.replaceChildren();
-  const list = (history || []).slice(0, 3);
-  if (!list.length) {
-    wrap.appendChild(make('div', 'empty', 'Aucune compression enregistrée pour l’instant.'));
-    return;
-  }
-  for (const item of list) {
-    const row = make('div', 'activity-row');
-    const main = make('span', 'activity-main');
-    if (item.time) main.appendChild(make('span', 'activity-time', item.time));
-    let label = 'Contexte compressé';
-    if (item.pct > 0) label = `Contexte allégé de ${Math.round(item.pct)} %`;
-    else if (item.raw) label = item.raw.replace(/^\d{2}:\d{2}\s+/, '').split('·')[0].trim() || label;
-    main.appendChild(document.createTextNode(label));
-    row.appendChild(main);
-    if (item.saved > 0) {
-      row.appendChild(make('span', 'activity-gain', `−${fmtShort(item.saved)} jetons`));
-    }
-    wrap.appendChild(row);
-  }
-}
-
-function renderTechDetails(x) {
-  const box = el('tech-details');
-  box.replaceChildren();
-  const add = (k, v) => {
-    box.appendChild(make('span', 'kv-k', k));
-    box.appendChild(make('span', 'kv-v', v));
-  };
-  add('Version', `EcoLogic ${x.version || '3.0.1'}`);
-  add('Moniteur', x.online ? 'en ligne' : 'arrêté');
-  add('Antigravity', x.connected ? 'connecté' : 'en attente');
-  add('Hooks de protection', x.hooksActive ? 'actifs' : 'inactifs');
-  add('Discussions suivies', String((x.threads || []).length));
-  if (x.max) add('Mesure exacte', `${fmt(x.used)} / ${fmt(x.max)} jetons`);
-  if (x.rtk && x.rtk.available) add('Commandes RTK', `${fmt(x.rtk.commands)} compressées (${x.rtk.pct} %)`);
-  const rg = x.readGuardStats;
-  if (rg && (rg.blocked + rg.capped + (rg.deduped || 0) + (rg.distilled || 0)) > 0) {
-    const parts = [`${fmt(rg.blocked)} bloquées`, `${fmt(rg.capped)} bornées`];
-    if (rg.deduped) parts.push(`${fmt(rg.deduped)} doublons évités`);
-    if (rg.distilled) parts.push(`${fmt(rg.distilled)} logs distillés`);
-    add('Eco Read & Log Guard', `${parts.join(' · ')} (~${fmtShort(rg.savedTokens)} jetons)`);
-  }
-  const pm = x.persistentMode || { enabled: false, stallSeconds: 180 };
-  const ps = x.persistentStats || { tasksUnstuck: 0, loopsBroken: 0, autoContinues: 0 };
-  add('Persistent Mode', pm.enabled
-    ? `actif (${pm.stallSeconds} s) · ${fmt(ps.tasksUnstuck)} déblocages · ${fmt(ps.loopsBroken)} boucles · ${fmt(ps.autoContinues)} reprises`
-    : 'inactif');
-  const intel = x.intelStats || { verifyCatches: 0, contextBriefs: 0, lessonsLearned: 0 };
-  if (intel.verifyCatches + intel.contextBriefs + intel.lessonsLearned > 0) {
-    add('Modules intelligents', `${fmt(intel.verifyCatches)} erreurs évitées · ${fmt(intel.contextBriefs)} briefs · ${fmt(intel.lessonsLearned)} leçons`);
-  }
-  if (x.addonsSummary) add('Score d’optimisation', `${x.addonsSummary.score} / 100`);
-}
-
-function renderHome(x) {
-  const c = x.config || { enabled: true, threshold: 50, notify: true };
-  const totals = x.totals || { compactions: 0, savedTokens: 0 };
-  const rtk = x.rtk || { available: false, saved: 0, commands: 0 };
-  const summary = x.addonsSummary || { activeWithCore: 0, totalWithCore: 10, activeAddons: [], score: 0, watchdogConflict: {} };
-
-  const dot = el('dot');
-  const label = el('dot-label');
-  if (!x.online) { dot.className = 'dot err'; label.textContent = 'Hors ligne'; }
-  else if (!c.enabled) { dot.className = 'dot warn'; label.textContent = 'En pause'; }
-  else if (!x.connected) { dot.className = 'dot'; label.textContent = 'En attente'; }
-  else { dot.className = 'dot ok'; label.textContent = 'Actif'; }
-  el('btn-start-monitor').hidden = x.online;
-
-  el('watchdog-notice').hidden = !summary.watchdogConflict?.active;
-  renderCosmic(x);
-  renderMemoryTab(x);
-
-  const freshPill = el('home-fresh-pill');
-  const freshEnabled = Boolean(x.contextFresh?.enabled);
-  const fRec = x.freshStatus || { level: 'fresh', color: '#4caf78', badge: 'Frais', pct: 0 };
-  if (freshPill) {
-    freshPill.hidden = !freshEnabled;
-    if (freshEnabled) {
-      const fColor = fRec.color || '#4caf78';
-      freshPill.style.borderColor = fColor + '66';
-      freshPill.style.background = fColor + '1f';
-      const fDot = el('home-fresh-dot');
-      if (fDot) fDot.style.background = fColor;
-      const fLbl = el('home-fresh-label');
-      if (fLbl) fLbl.textContent = x.max ? `Contexte frais · ${fRec.badge} (${Math.round(fRec.pct || 0)} %)` : 'Contexte frais';
-    }
-  }
-  const tFreshSw = el('tools-fresh-switch');
-  if (tFreshSw && document.activeElement !== tFreshSw) tFreshSw.checked = freshEnabled;
-
-  const pct = x.max ? Math.min(100, Math.round((x.used * 100) / x.max)) : 0;
-  const cutPct = Math.max(5, c.threshold - 5);
-  const tone = !x.max ? '' : (pct >= cutPct ? 'is-err' : pct >= c.threshold - 15 ? 'is-warn' : '');
-
-  const pctEl = el('ctx-pct');
-  pctEl.textContent = x.max ? `${pct} %` : '—';
-  pctEl.className = 'metric-value' + (tone ? ' ' + tone : '');
-
-  const fillEl = el('ctx-fill');
-  fillEl.style.width = `${pct}%`;
-  fillEl.className = 'meter-fill' + (tone ? ' ' + tone : '');
-  el('ctx-mark').style.left = `${c.threshold}%`;
-
-  let ctxNote = 'En attente d’une conversation active.';
-  if (!c.enabled) ctxNote = 'AutoCompact est en pause.';
-  else if (x.max) {
-    if (pct >= cutPct) ctxNote = `Proche du plafond (${c.threshold} %) · compression imminente.`;
-    else if (pct >= c.threshold - 15) ctxNote = `En hausse · compression automatique à ${c.threshold} %.`;
-    else ctxNote = `Confortable · compression automatique à ${c.threshold} %.`;
-  }
-  el('ctx-note').textContent = ctxNote;
-
-  const rg = x.readGuardStats || { blocked: 0, capped: 0, deduped: 0, distilled: 0, savedTokens: 0 };
-  const combinedSaved = (totals.savedTokens || 0) + (rtk.available ? (rtk.saved || 0) : 0) + (rg.savedTokens || 0);
-  el('saved-total').textContent = combinedSaved > 0 ? `${fmtShort(combinedSaved)} jetons` : '0 jeton';
-  const savedParts = [];
-  if (totals.compactions > 0) {
-    savedParts.push(`${totals.compactions} compression${totals.compactions > 1 ? 's' : ''}`);
-  }
-  if (rtk.available && rtk.commands > 0) {
-    savedParts.push(`${fmt(rtk.commands)} commandes allégées`);
-  }
-  const rgTotal = (rg.blocked || 0) + (rg.capped || 0) + (rg.deduped || 0) + (rg.distilled || 0);
-  if (rgTotal > 0) {
-    savedParts.push(`${fmt(rgTotal)} lecture${rgTotal > 1 ? 's' : ''}/log${rgTotal > 1 ? 's' : ''} optimisé${rgTotal > 1 ? 's' : ''}`);
-  }
-  el('saved-note').textContent = savedParts.length
-    ? savedParts.join(' · ')
-    : 'Les économies apparaîtront dès les prochaines compressions.';
-
-  el('home-addons-count').textContent = `${summary.activeWithCore} sur ${summary.totalWithCore} actifs · Score ${summary.score} %`;
-  el('home-ac-desc').textContent = c.enabled
-    ? `Actif · compresse automatiquement à ${c.threshold} %.`
-    : 'En pause · aucune compression automatique.';
-
-  if (!savingConfig) {
-    el('home-enabled').checked = c.enabled;
-  }
-
-  const pm = x.persistentMode || { enabled: false, stallSeconds: 180, maxRepeats: 3, autoContinue: true };
-  el('home-pm-enabled').checked = Boolean(pm.enabled);
-  const ps = x.persistentStats || { tasksUnstuck: 0, loopsBroken: 0 };
-  el('home-pm-desc').textContent = pm.enabled
-    ? `Actif · délai ${pm.stallSeconds} s, coupure après ${pm.maxRepeats} répétitions${(ps.tasksUnstuck + ps.loopsBroken) > 0 ? ` · ${ps.tasksUnstuck + ps.loopsBroken} blocage(s) évité(s)` : ''}.`
-    : 'Désactivé · active-le pour éviter les tâches gelées et boucles infinies.';
-
-  const activeOthers = summary.activeAddons || [];
-  el('home-other-desc').textContent = activeOthers.length
-    ? `${activeOthers.length} outil${activeOthers.length > 1 ? 's' : ''} actif${activeOthers.length > 1 ? 's' : ''} en plus d’AutoCompact.`
-    : 'Aucun add-on complémentaire actif. Installe un pack depuis l’onglet Add-ons.';
-
-  const chips = el('home-addon-chips');
-  chips.replaceChildren();
-  for (const a of activeOthers) {
-    const shortName = ADDON_COPY[a.id]?.short || a.name;
-    chips.appendChild(make('span', 'chip', shortName));
-  }
-
-  renderActivity(x.history);
-  renderTechDetails(x);
-}
-
-/* Render Add-ons Tab (Presets + AutoCompact + Catalog) */
-function buildAutoCompactBlock() {
-  const c = statusData?.config || { enabled: true, threshold: 50, notify: true };
-  const shownThreshold = pendingThreshold !== null ? pendingThreshold : c.threshold;
-
-  const block = make('div', 'addon-block');
-  block.id = 'addon-autocompact';
-
-  const row = make('div', 'addon-row');
-  const info = make('div', 'addon-info');
-  const top = make('div', 'addon-top');
-  top.appendChild(make('span', 'addon-name', 'AutoCompact'));
-  top.appendChild(make('span', 'badge badge-accent', 'Intégré'));
-  top.appendChild(make('span', 'badge', 'Compression auto'));
-  info.appendChild(top);
-  info.appendChild(make('p', 'addon-desc', 'Compresse automatiquement la conversation avant le plafond sans casser la tâche.'));
-  row.appendChild(info);
-
-  const right = make('div', 'addon-right');
-  const st = make('span', 'state-txt ' + (c.enabled ? 'is-ok' : 'is-warn'), c.enabled ? `Actif · ${c.threshold} %` : 'En pause');
-  right.appendChild(st);
-
-  const swLabel = make('label', 'switch');
-  swLabel.setAttribute('aria-label', 'Activer AutoCompact');
-  const swInput = document.createElement('input');
-  swInput.type = 'checkbox';
-  swInput.checked = c.enabled;
-  swInput.addEventListener('change', () => applyConfig({ enabled: swInput.checked }));
-  swLabel.appendChild(swInput);
-  swLabel.appendChild(make('span', 'switch-track'));
-  right.appendChild(swLabel);
-
-  const cfgBtn = make('button', 'btn btn-sm', acDrawerOpen ? 'Fermer' : 'Configurer');
-  cfgBtn.type = 'button';
-  cfgBtn.addEventListener('click', () => {
-    acDrawerOpen = !acDrawerOpen;
-    renderAddonsTab();
-  });
-  right.appendChild(cfgBtn);
-
-  row.appendChild(right);
-  block.appendChild(row);
-
-  if (acDrawerOpen) {
-    const drawer = make('div', 'ac-drawer');
-
-    // Row: Protection
-    const rProt = make('div', 'row');
-    const cProt = make('div', 'row-copy');
-    cProt.appendChild(make('span', 'row-title', 'Protection automatique'));
-    cProt.appendChild(make('span', 'row-desc', 'Déclenche un résumé avant le plafond et reprend automatiquement.'));
-    rProt.appendChild(cProt);
-    const swProt = make('label', 'switch');
-    const inProt = document.createElement('input');
-    inProt.type = 'checkbox';
-    inProt.checked = c.enabled;
-    inProt.addEventListener('change', () => applyConfig({ enabled: inProt.checked }));
-    swProt.appendChild(inProt);
-    swProt.appendChild(make('span', 'switch-track'));
-    rProt.appendChild(swProt);
-    drawer.appendChild(rProt);
-
-    // Block: Threshold
-    const cap = make('div', 'cap-block');
-    const capHead = make('div', 'cap-head');
-    const capCopy = make('div', 'row-copy');
-    capCopy.appendChild(make('span', 'row-title', 'Seuil de compression'));
-    const capDesc = make('span', 'row-desc', `Résume automatiquement le fil avant d’atteindre ${shownThreshold} % du contexte.`);
-    capCopy.appendChild(capDesc);
-    capHead.appendChild(capCopy);
-    const capVal = make('span', 'cap-val', `${shownThreshold} %`);
-    capHead.appendChild(capVal);
-    cap.appendChild(capHead);
-
-    const slider = document.createElement('input');
-    slider.type = 'range';
-    slider.className = 'slider';
-    slider.min = '30';
-    slider.max = '95';
-    slider.step = '5';
-    slider.value = String(shownThreshold);
-    slider.addEventListener('input', () => {
-      const v = Number(slider.value);
-      pendingThreshold = v;
-      capVal.textContent = `${v} %`;
-      capDesc.textContent = `Résume automatiquement le fil avant d’atteindre ${v} % du contexte.`;
-      for (const b of cap.querySelectorAll('.cap-preset')) {
-        b.classList.toggle('is-active', Number(b.dataset.val) === v);
-      }
-    });
-    slider.addEventListener('change', () => {
-      const v = Number(slider.value);
-      pendingThreshold = null;
-      applyConfig({ threshold: v });
-    });
-    cap.appendChild(slider);
-
-    const presetsBar = make('div', 'cap-presets');
-    for (const val of [40, 50, 65, 80]) {
-      const b = make('button', 'cap-preset' + (val === shownThreshold ? ' is-active' : ''), `${val} %`);
-      b.type = 'button';
-      b.dataset.val = String(val);
-      b.addEventListener('click', () => {
-        pendingThreshold = null;
-        applyConfig({ threshold: val });
-      });
-      presetsBar.appendChild(b);
-    }
-    cap.appendChild(presetsBar);
-    drawer.appendChild(cap);
-
-    // Row: Banner
-    const rNotif = make('div', 'row');
-    const cNotif = make('div', 'row-copy');
-    cNotif.appendChild(make('span', 'row-title', 'Bannière dans le fil'));
-    cNotif.appendChild(make('span', 'row-desc', 'Affiche une note discrète dès qu’une compression démarre.'));
-    rNotif.appendChild(cNotif);
-    const swNotif = make('label', 'switch');
-    const inNotif = document.createElement('input');
-    inNotif.type = 'checkbox';
-    inNotif.checked = c.notify;
-    inNotif.addEventListener('change', () => applyConfig({ notify: inNotif.checked }));
-    swNotif.appendChild(inNotif);
-    swNotif.appendChild(make('span', 'switch-track'));
-    rNotif.appendChild(swNotif);
-    drawer.appendChild(rNotif);
-
-    if (statusData && !statusData.online) {
-      const rOff = make('div', 'row');
-      const cOff = make('div', 'row-copy');
-      cOff.appendChild(make('span', 'row-title', 'Moniteur arrêté'));
-      cOff.appendChild(make('span', 'row-desc', 'Le service de surveillance ne tourne pas actuellement.'));
-      rOff.appendChild(cOff);
-      const startBtn = make('button', 'btn btn-primary btn-sm', 'Démarrer');
-      startBtn.type = 'button';
-      startBtn.addEventListener('click', async () => {
-        try {
-          statusData = await post('/start');
-          renderHome(statusData);
-          renderAddonsTab();
-          flash('Moniteur démarré', false);
-        } catch (e) {
-          flash(e.message || 'Impossible de démarrer', true);
-        }
-      });
-      rOff.appendChild(startBtn);
-      drawer.appendChild(rOff);
-    }
-
-    block.appendChild(drawer);
-  }
-
-  return block;
-}
-
-function renderPresets() {
-  const grid = el('preset-grid');
-  grid.replaceChildren();
-  const presets = addonsSnap?.presets || [];
-  for (const p of presets) {
-    const card = make('div', 'preset-card' + (p.id === 'developpeur' ? ' is-recommended' : ''));
-    const head = make('div', 'preset-head');
-    head.appendChild(make('span', 'preset-name', p.name));
-    const badgeCls = p.ready ? 'badge badge-ok' : (p.id === 'developpeur' ? 'badge badge-accent' : 'badge');
-    head.appendChild(make('span', badgeCls, p.ready ? 'Prêt' : p.badge));
-    card.appendChild(head);
-
-    card.appendChild(make('p', 'preset-desc', p.desc));
-    card.appendChild(make('div', 'preset-items', (p.items || []).join(' · ')));
-
-    const foot = make('div', 'preset-foot');
-    const stText = p.ready
-      ? `${p.totalCount}/${p.totalCount} prêts`
-      : `${p.missingCount} action${p.missingCount > 1 ? 's' : ''} restante${p.missingCount > 1 ? 's' : ''}`;
-    const st = make('span', 'preset-state' + (p.ready ? ' is-ok' : ''), stText);
-    if (!p.ready && p.missingLabels?.length) {
-      st.title = 'À appliquer : ' + p.missingLabels.join(', ');
-    }
-    foot.appendChild(st);
-
-    const btnLabel = p.ready ? 'Installé' : (p.readyCount > 0 ? 'Compléter' : 'Installer');
-    const btnCls = p.ready ? 'btn btn-sm' : (p.id === 'developpeur' ? 'btn btn-primary btn-sm' : 'btn btn-sm');
-    const btn = make('button', btnCls, btnLabel);
-    btn.type = 'button';
-    btn.disabled = p.ready || jobRunning;
-    btn.addEventListener('click', async () => {
-      try {
-        showConsole(`Pack ${p.name}`, 'En cours…', [`Préparation du pack ${p.name}…`]);
-        const res = await post('/addons/preset', { id: p.id });
-        pollJob(res.jobId, `Pack ${p.name}`);
-      } catch (e) {
-        showConsole(`Pack ${p.name}`, 'Erreur', [e.message || 'Échec du lancement']);
-      }
-    });
-    foot.appendChild(btn);
-
-    card.appendChild(foot);
-    grid.appendChild(card);
-  }
-}
-
-function buildPersistentBlock() {
-  const pm = statusData?.persistentMode || addonsSnap?.persistentMode || { enabled: false, stallSeconds: 180, maxRepeats: 3, autoContinue: true };
-  const block = make('div', 'addon-block');
-  block.id = 'addon-persistent-mode';
-
-  const row = make('div', 'addon-row');
-  const info = make('div', 'addon-info');
-  const top = make('div', 'addon-top');
-  top.appendChild(make('span', 'addon-name', 'Persistent Mode'));
-  top.appendChild(make('span', 'badge badge-accent', 'Intégré'));
-  top.appendChild(make('span', 'badge', 'Anti-freeze'));
-  info.appendChild(top);
-  info.appendChild(make('p', 'addon-desc', 'Libère les tâches terminal bloquées et coupe les boucles infinies automatiquement.'));
-  row.appendChild(info);
-
-  const right = make('div', 'addon-right');
-  right.appendChild(make('span', 'state-txt ' + (pm.enabled ? 'is-ok' : 'is-warn'), pm.enabled ? `Actif · ${pm.stallSeconds} s` : 'Désactivé'));
-
-  const swLabel = make('label', 'switch');
-  swLabel.setAttribute('aria-label', 'Activer Persistent Mode');
-  const swInput = document.createElement('input');
-  swInput.type = 'checkbox';
-  swInput.checked = Boolean(pm.enabled);
-  swInput.addEventListener('change', () => updatePersistentConfig({ enabled: swInput.checked }));
-  swLabel.appendChild(swInput);
-  swLabel.appendChild(make('span', 'switch-track'));
-  right.appendChild(swLabel);
-
-  const cfgBtn = make('button', 'btn btn-sm', pmDrawerOpen ? 'Fermer' : 'Configurer');
-  cfgBtn.type = 'button';
-  cfgBtn.addEventListener('click', () => {
-    pmDrawerOpen = !pmDrawerOpen;
-    renderAddonsTab();
-  });
-  right.appendChild(cfgBtn);
-  row.appendChild(right);
-  block.appendChild(row);
-
-  if (pmDrawerOpen) {
-    const drawer = make('div', 'ac-drawer');
-
-    // Délai sans activité
-    const rStall = make('div', 'cap-block');
-    const hStall = make('div', 'cap-head');
-    const cStall = make('div', 'row-copy');
-    cStall.appendChild(make('span', 'row-title', 'Délai avant déblocage terminal'));
-    cStall.appendChild(make('span', 'row-desc', 'Arrête une tâche non-daemon si son journal n’évolue plus pendant ce délai.'));
-    hStall.appendChild(cStall);
-    hStall.appendChild(make('span', 'cap-val', pm.stallSeconds >= 120 && pm.stallSeconds % 60 === 0 ? `${pm.stallSeconds / 60} min` : `${pm.stallSeconds} s`));
-    rStall.appendChild(hStall);
-    const stallBar = make('div', 'cap-presets');
-    for (const [val, lbl] of [[90, '90 s'], [180, '3 min'], [300, '5 min'], [600, '10 min']]) {
-      const b = make('button', 'cap-preset' + (pm.stallSeconds === val ? ' is-active' : ''), lbl);
-      b.type = 'button';
-      b.addEventListener('click', () => updatePersistentConfig({ stallSeconds: val }));
-      stallBar.appendChild(b);
-    }
-    rStall.appendChild(stallBar);
-    drawer.appendChild(rStall);
-
-    // Répétitions max
-    const rRep = make('div', 'cap-block');
-    const hRep = make('div', 'cap-head');
-    const cRep = make('div', 'row-copy');
-    cRep.appendChild(make('span', 'row-title', 'Coupure anti-boucle'));
-    cRep.appendChild(make('span', 'row-desc', 'Nombre d’appels identiques consécutifs avant interruption forcée.'));
-    hRep.appendChild(cRep);
-    hRep.appendChild(make('span', 'cap-val', `${pm.maxRepeats}×`));
-    rRep.appendChild(hRep);
-    const repBar = make('div', 'cap-presets');
-    for (const val of [2, 3, 4]) {
-      const b = make('button', 'cap-preset' + (pm.maxRepeats === val ? ' is-active' : ''), `${val}×`);
-      b.type = 'button';
-      b.addEventListener('click', () => updatePersistentConfig({ maxRepeats: val }));
-      repBar.appendChild(b);
-    }
-    rRep.appendChild(repBar);
-    drawer.appendChild(rRep);
-
-    // Reprise auto
-    const rCont = make('div', 'row');
-    const cCont = make('div', 'row-copy');
-    cCont.appendChild(make('span', 'row-title', 'Reprise automatique'));
-    cCont.appendChild(make('span', 'row-desc', 'Relance l’agent après un arrêt dû à une erreur ou une tâche bloquée.'));
-    rCont.appendChild(cCont);
-    const swCont = make('label', 'switch');
-    const inCont = document.createElement('input');
-    inCont.type = 'checkbox';
-    inCont.checked = Boolean(pm.autoContinue);
-    inCont.addEventListener('change', () => updatePersistentConfig({ autoContinue: inCont.checked }));
-    swCont.appendChild(inCont);
-    swCont.appendChild(make('span', 'switch-track'));
-    rCont.appendChild(swCont);
-    drawer.appendChild(rCont);
-
-    block.appendChild(drawer);
-  }
-
-  return block;
-}
-
-async function updatePersistentConfig(patch) {
-  try {
-    const res = await post('/tools/persistent-config', patch);
-    if (res?.snapshot) addonsSnap = res.snapshot;
-    if (res?.status) statusData = res.status;
-    renderHome(statusData);
-    renderAddonsTab();
-    flash(res?.appliedLive === false ? 'Enregistré · rechargement requis' : 'Persistent Mode appliqué à chaud', false);
-  } catch (e) {
-    flash(e.message || 'Enregistrement impossible', true);
-  }
-}
-
-function renderAddonsTab() {
-  if (!addonsSnap) return;
-  el('score-badge').textContent = `Score ${addonsSnap.score} %`;
-  renderPresets();
-
-  const list = el('addon-list');
-  list.replaceChildren();
-  const q = searchQuery.trim().toLowerCase();
-
-  if (activeCat === 'all' || activeCat === 'native') {
-    if (!q || 'autocompact compression contexte'.includes(q)) list.appendChild(buildAutoCompactBlock());
-    if (!q || 'persistent mode anti-blocage freeze boucle'.includes(q)) list.appendChild(buildPersistentBlock());
-  }
-
-  const items = (addonsSnap.addons || []).filter(a => {
-    if (a.id === 'persistent-mode') return false;
-    const catOk = activeCat === 'all'
-      || (activeCat === 'intel' ? INTEL_IDS.has(a.id) : a.category === activeCat);
-    if (!catOk) return false;
-    if (!q) return true;
-    const copy = ADDON_COPY[a.id] || {};
-    return `${a.name} ${copy.short || ''} ${copy.desc || ''} ${a.desc || ''}`.toLowerCase().includes(q);
-  });
-  if (!items.length && !list.children.length) {
-    list.appendChild(make('div', 'empty', 'Aucun outil ne correspond à ta recherche.'));
-    return;
-  }
-  for (const a of items) {
-    const copy = ADDON_COPY[a.id] || { tag: a.gain, desc: a.desc };
-    const block = make('div', 'addon-block');
-    const row = make('div', 'addon-row');
-
-    const info = make('div', 'addon-info');
-    const top = make('div', 'addon-top');
-    top.appendChild(make('span', 'addon-name', a.name));
-    if (copy.tag) top.appendChild(make('span', 'badge', copy.tag));
-    if (a.hotToggle) {
-      top.appendChild(make('span', 'badge badge-live', 'À chaud'));
-    } else if (a.category !== 'native' && a.id !== 'rg-fd') {
-      top.appendChild(make('span', 'badge badge-reload', 'Rechargement auto'));
-    }
-    info.appendChild(top);
-    info.appendChild(make('p', 'addon-desc', copy.desc));
-    if (!a.installed && a.missingPrereq) {
-      const hint = make('p', 'prereq-hint');
-      hint.appendChild(document.createTextNode(`Nécessite ${a.missingPrereq.name} — `));
-      const lnk = make('a', '', 'installer d’abord');
-      lnk.href = a.missingPrereq.url;
-      lnk.target = '_blank';
-      lnk.rel = 'noopener noreferrer';
-      hint.appendChild(lnk);
-      info.appendChild(hint);
-    }
-    row.appendChild(info);
-
-    const right = make('div', 'addon-right');
-    let stateLabel = 'Non installé';
-    let stateCls = 'state-txt';
-    let stateTip = '';
-    if (a.conflict) {
-      stateLabel = 'Doublon';
-      stateCls = 'state-txt is-warn';
-      stateTip = 'Actif dans EcoLogic et quota-optimizer à la fois.';
-    } else if (a.configured && a.managedBy === 'quota-optimizer') {
-      stateLabel = 'Actif (externe)';
-      stateCls = 'state-txt is-ok';
-      stateTip = 'Déjà fourni par le plugin quota-optimizer (aucun doublon nécessaire).';
-    } else if (a.configured) {
-      stateLabel = 'Actif';
-      stateCls = 'state-txt is-ok';
-    } else if (a.installed) {
-      stateLabel = 'Installé';
-    }
-    const stEl = make('span', stateCls, stateLabel);
-    if (stateTip) stEl.title = stateTip;
-    right.appendChild(stEl);
-
-    if (!a.installed && a.category !== 'native') {
-      const btn = make('button', 'btn btn-primary btn-sm', 'Installer');
-      btn.type = 'button';
-      btn.disabled = jobRunning;
-      btn.addEventListener('click', async () => {
-        try {
-          showConsole(a.name, 'En cours…', [`Installation de ${a.name}…`]);
-          const res = await post('/addons/install', { id: a.id });
-          pollJob(res.jobId, a.name);
-        } catch (e) {
-          showConsole(a.name, 'Erreur', [e.message || 'Échec de l’installation']);
-        }
-      });
-      right.appendChild(btn);
-    } else if (a.canConfigure && !(a.managedBy === 'quota-optimizer' && !a.conflict)) {
-      const label = a.conflict ? 'Couper doublon' : (a.configured ? 'Désactiver' : 'Activer');
-      const btn = make('button', (a.configured ? 'btn btn-sm' : 'btn btn-primary btn-sm'), label);
-      btn.type = 'button';
-      btn.disabled = jobRunning;
-      btn.addEventListener('click', async () => {
-        try {
-          const targetEnabled = a.conflict ? false : !a.configured;
-          const res = await post('/addons/setup', { id: a.id, enabled: targetEnabled });
-          if (res.snapshot) addonsSnap = res.snapshot;
-          if (res.appliedLive) flash(`${a.name} appliqué à chaud`, false);
-          renderAddonsTab();
-          renderToolsTab();
-          refreshStatus();
-        } catch (e) {
-          showConsole(a.name, 'Erreur', [e.message || 'Impossible de modifier cet outil']);
-        }
-      });
-      right.appendChild(btn);
-    }
-
-    if (a.canTest) {
-      const testBtn = make('button', 'btn btn-ghost btn-sm', 'Tester');
-      testBtn.type = 'button';
-      testBtn.disabled = jobRunning;
-      testBtn.addEventListener('click', async () => {
-        try {
-          showConsole(`Test · ${a.name}`, 'En cours…', ['Vérification…']);
-          const r = await post('/addons/test', { id: a.id });
-          showConsole(`Test · ${a.name}`, r.ok ? 'Terminé' : 'Erreur', [r.output || (r.ok ? 'OK' : 'Échec')]);
-        } catch (e) {
-          showConsole(`Test · ${a.name}`, 'Erreur', [e.message || 'Test impossible']);
-        }
-      });
-      right.appendChild(testBtn);
-    }
-
-    row.appendChild(right);
-    block.appendChild(row);
-    list.appendChild(block);
-  }
-}
-
-/* Render Tools Tab */
-function renderToolsTab() {
-  if (!addonsSnap) return;
-  const mode = addonsSnap.outputMode || 'off';
-  for (const btn of el('output-seg').querySelectorAll('.seg-btn')) {
-    btn.classList.toggle('is-active', btn.dataset.mode === mode);
-  }
-
-  el('auto-reload-switch').checked = addonsSnap.autoReload !== false;
-
-  const chipsWrap = el('recent-projects-chips');
-  chipsWrap.replaceChildren();
-  const projects = addonsSnap.recentProjects || [];
-  if (projects.length) {
-    chipsWrap.hidden = false;
-    for (const p of projects) {
-      const chip = make('button', 'project-chip', p.name);
-      chip.type = 'button';
-      chip.title = p.path;
-      chip.addEventListener('click', () => {
-        el('ignore-dir').value = p.path;
-        el('btn-scan-ignore').click();
-      });
-      chipsWrap.appendChild(chip);
-    }
-  } else {
-    chipsWrap.hidden = true;
-  }
-
-  const mem = addonsSnap.memoryStats || { projects: 0, lessons: 0 };
-  el('memory-summary').textContent = mem.lessons > 0
-    ? `${fmt(mem.lessons)} leçon${mem.lessons > 1 ? 's' : ''} sur ${fmt(mem.projects)} projet${mem.projects > 1 ? 's' : ''}.`
-    : 'Aucune leçon mémorisée pour l’instant.';
-  el('btn-clear-memory').disabled = mem.lessons === 0 && mem.projects === 0;
-
-  const cache = addonsSnap.cache || { files: 0, bytes: 0 };
-  el('cache-summary').textContent = cache.files > 0
-    ? `${fmtBytes(cache.bytes)} de journaux temporaires prêts à être nettoyés.`
-    : 'Aucun fichier temporaire à nettoyer.';
-  el('btn-clean-cache').disabled = cache.files === 0;
-
-  const rtGrid = el('runtime-grid');
-  rtGrid.replaceChildren();
-  const labels = {
-    node: 'Node.js',
-    npm: 'npm',
-    npx: 'npx',
-    uv: 'uv',
-    uvx: 'uvx',
-    python: 'Python',
-    winget: 'WinGet',
-    git: 'Git'
-  };
-  const rtLinks = {
-    node: 'https://nodejs.org/',
-    uv: 'https://docs.astral.sh/uv/',
-    winget: 'https://learn.microsoft.com/windows/package-manager/winget/'
-  };
-  for (const [k, name] of Object.entries(labels)) {
-    const ok = Boolean(addonsSnap.runtimes?.[k]?.available);
-    const cell = make('div', 'rt-cell');
-    cell.appendChild(make('span', '', name));
-    if (ok) {
-      cell.appendChild(make('span', 'rt-ok', 'Prêt'));
-    } else if (rtLinks[k]) {
-      const a = make('a', '', 'Installer');
-      a.href = rtLinks[k];
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      cell.appendChild(a);
-    } else {
-      cell.appendChild(make('span', 'rt-no', 'Absent'));
-    }
-    rtGrid.appendChild(cell);
-  }
-}
-
-/* Events */
-el('home-enabled').addEventListener('change', () => {
-  applyConfig({ enabled: el('home-enabled').checked });
-});
-
-el('btn-goto-ac').addEventListener('click', () => {
-  activeCat = 'all';
-  for (const b of el('cat-filters').querySelectorAll('.filter-btn')) {
-    b.classList.toggle('is-active', b.dataset.cat === 'all');
-  }
-  acDrawerOpen = true;
-  selectTab('addons');
-  loadAddons().then(() => {
-    const node = el('addon-autocompact');
-    if (node) node.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  });
-});
-
-el('btn-goto-addons').addEventListener('click', () => {
-  selectTab('addons');
-  loadAddons();
-});
-
-el('home-pm-enabled').addEventListener('change', e => {
-  updatePersistentConfig({ enabled: e.target.checked });
-});
-
-el('btn-goto-pm').addEventListener('click', () => {
-  pmDrawerOpen = true;
-  activeCat = 'all';
-  for (const b of el('cat-filters').querySelectorAll('.filter-btn')) {
-    b.classList.toggle('is-active', b.dataset.cat === 'all');
-  }
-  selectTab('addons');
-  loadAddons().then(() => {
-    const node = el('addon-persistent-mode');
-    if (node) node.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  });
-});
-
-el('btn-start-monitor').addEventListener('click', async () => {
-  try {
-    statusData = await post('/start');
-    renderHome(statusData);
-    flash('Moniteur démarré', false);
-  } catch (e) {
-    flash(e.message || 'Démarrage impossible', true);
-  }
-});
-
-el('btn-fix-watchdog').addEventListener('click', async () => {
-  try {
-    addonsSnap = await post('/tools/watchdog-fix', { disable: true });
-    await refreshStatus();
-    renderAddonsTab();
-    renderToolsTab();
-    flash('Doublon désactivé', false);
-  } catch (e) {
-    flash(e.message || 'Action impossible', true);
-  }
-});
-
-el('cat-filters').addEventListener('click', e => {
-  const btn = e.target.closest('.filter-btn');
-  if (!btn) return;
-  activeCat = btn.dataset.cat;
-  for (const b of el('cat-filters').querySelectorAll('.filter-btn')) {
-    b.classList.toggle('is-active', b === btn);
-  }
-  renderAddonsTab();
-});
-
-el('addon-search').addEventListener('input', e => {
-  searchQuery = e.target.value || '';
-  renderAddonsTab();
-});
-
-el('output-seg').addEventListener('click', async e => {
-  const btn = e.target.closest('.seg-btn');
-  if (!btn) return;
-  try {
-    addonsSnap = await post('/tools/output-mode', { mode: btn.dataset.mode });
-    renderToolsTab();
-    renderAddonsTab();
-    refreshStatus();
-    flash('Style appliqué dès le prochain message', false);
-  } catch (err) {
-    flash(err.message || 'Impossible de changer le style', true);
-  }
-});
-
-el('auto-reload-switch').addEventListener('change', async e => {
-  try {
-    const r = await post('/tools/auto-reload', { enabled: e.target.checked });
-    if (addonsSnap) addonsSnap.autoReload = r.autoReload;
-    if (statusData) statusData.autoReload = r.autoReload;
-    updateReloadBanner(statusData);
-    flash(r.autoReload ? 'Rechargement auto activé' : 'Rechargement auto désactivé', false);
-  } catch (err) {
-    flash(err.message || 'Impossible de modifier ce réglage', true);
-  }
-});
-
-el('btn-tools-reload').addEventListener('click', () => triggerAntigravityReload());
-
-el('btn-open-launcher').addEventListener('click', async () => {
-  try {
-    await post('/tools/open-launcher');
-    flash('Launcher ouvert', false);
-  } catch (err) {
-    flash(err.message || 'Launcher introuvable', true);
-  }
-});
-
-el('btn-open-config').addEventListener('click', async () => {
-  try {
-    await post('/tools/open-config');
-  } catch (err) {
-    flash(err.message || 'Impossible d’ouvrir le dossier', true);
-  }
-});
-
-el('btn-browse-ignore').addEventListener('click', async () => {
-  try {
-    const r = await post('/tools/browse-folder');
-    if (r?.path) {
-      el('ignore-dir').value = r.path;
-      el('btn-scan-ignore').click();
-    }
-  } catch (err) {
-    flash(err.message || 'Sélection annulée', true);
-  }
-});
-
-el('btn-scan-ignore').addEventListener('click', async () => {
-  const dir = el('ignore-dir').value.trim();
-  const out = el('ignore-result');
-  if (!dir) {
-    out.textContent = 'Indique d’abord le chemin d’un dossier projet.';
-    out.hidden = false;
-    return;
-  }
-  try {
-    const r = await post('/tools/ignore-scan', { dir });
-    const count = (r.found || []).length;
-    out.textContent = count > 0
-      ? `${count} élément${count > 1 ? 's' : ''} lourd${count > 1 ? 's' : ''} détecté${count > 1 ? 's' : ''} (${fmtBytes(r.totalBytes)}) · ${r.missingCount} règle${r.missingCount > 1 ? 's' : ''} à ajouter.`
-      : `Aucun dossier lourd détecté · ${r.missingCount} règle${r.missingCount > 1 ? 's' : ''} recommandée${r.missingCount > 1 ? 's' : ''}.`;
-    out.hidden = false;
-  } catch (err) {
-    out.textContent = err.message || 'Dossier introuvable.';
-    out.hidden = false;
-  }
-});
-
-el('btn-apply-ignore').addEventListener('click', async () => {
-  const dir = el('ignore-dir').value.trim();
-  const out = el('ignore-result');
-  if (!dir) {
-    out.textContent = 'Indique d’abord le chemin d’un dossier projet.';
-    out.hidden = false;
-    return;
-  }
-  try {
-    const r = await post('/tools/ignore-apply', { dir });
-    out.textContent = r.added > 0
-      ? `.antigravityignore mis à jour (${r.added} règle${r.added > 1 ? 's' : ''} ajoutée${r.added > 1 ? 's' : ''}).`
-      : '.antigravityignore contient déjà toutes les exclusions recommandées.';
-    out.hidden = false;
-  } catch (err) {
-    out.textContent = err.message || 'Impossible de mettre à jour .antigravityignore.';
-    out.hidden = false;
-  }
-});
-
-el('btn-clear-memory').addEventListener('click', async () => {
-  try {
-    const r = await post('/tools/clear-memory');
-    if (addonsSnap) addonsSnap.memoryStats = r.memory;
-    renderToolsTab();
-    flash(r.removed > 0 ? 'Mémoire des projets effacée' : 'Aucune mémoire à effacer', false);
-  } catch (err) {
-    flash(err.message || 'Impossible d’effacer la mémoire', true);
-  }
-});
-
-el('btn-clean-cache').addEventListener('click', async () => {
-  try {
-    const r = await post('/tools/clean-cache');
-    if (addonsSnap) addonsSnap.cache = r.cache;
-    renderToolsTab();
-    el('cache-summary').textContent = r.removed > 0
-      ? `${fmtBytes(r.freedBytes)} libérés (${r.removed} fichier${r.removed > 1 ? 's' : ''} supprimé${r.removed > 1 ? 's' : ''}).`
-      : 'Aucun fichier temporaire à nettoyer.';
-  } catch (err) {
-    flash(err.message || 'Nettoyage impossible', true);
-  }
-});
-
-/* Data loading */
-function checkHotUiReload(x) {
-  if (reloadingUi || jobRunning || !x) return;
-  if (initialUiVersion === null && x.uiVersion) initialUiVersion = x.uiVersion;
-  if (initialBootId === null && x.bootId) initialBootId = x.bootId;
-  const changed = (x.uiVersion && initialUiVersion && x.uiVersion !== initialUiVersion)
-    || (x.bootId && initialBootId && x.bootId !== initialBootId);
-  if (changed) {
-    reloadingUi = true;
-    const toast = make('div', 'ui-toast', 'Mise à jour du panneau EcoLogic…');
-    document.body.appendChild(toast);
-    setTimeout(() => location.reload(), 800);
-  }
-}
-
-async function refreshStatus() {
-  try {
-    statusData = await post('/status');
-    checkHotUiReload(statusData);
-    renderHome(statusData);
-    renderGuide(statusData);
-    updateReloadBanner(statusData);
-    const c = statusData?.config;
-    const cfgKey = c ? `${c.enabled}|${c.threshold}|${c.notify}|${statusData.online}` : '';
-    if (addonsSnap && cfgKey !== lastConfigKey && pendingThreshold === null) {
-      lastConfigKey = cfgKey;
-      renderAddonsTab();
-    } else if (cfgKey) {
-      lastConfigKey = cfgKey;
-    }
-  } catch {
-    el('dot').className = 'dot err';
-    el('dot-label').textContent = 'Hors ligne';
-  }
-}
-
-async function loadAddons() {
-  try {
-    addonsSnap = await post('/addons/list');
-    renderAddonsTab();
-    renderToolsTab();
-  } catch { }
-}
-
-const COSMIC_LABELS = { auto: 'Auto', low: 'Low', medium: 'Medium', high: 'High', xhigh: 'XHigh', ultra: 'Ultra' };
-let cosmicBusy = false;
-
-function renderCosmic(x) {
-  const card = el('cosmic-card');
-  if (!card) return;
-  const cfg = x?.cosmic || { enabled: false, mode: 'auto', customIdentity: true, showBadge: true };
-  const st = x?.cosmicState || { resolvedLevel: 'medium', turnsRouted: 0 };
-  const mode = COSMIC_LABELS[cfg.mode] ? cfg.mode : 'auto';
-  const resolved = COSMIC_LABELS[st.resolvedLevel] ? st.resolvedLevel : 'medium';
-
-  card.classList.toggle('is-off', !cfg.enabled);
-  const sw = el('sw-cosmic-enabled');
-  if (sw && !cosmicBusy) sw.checked = Boolean(cfg.enabled);
-  const ci = el('chk-cosmic-identity');
-  if (ci && !cosmicBusy) ci.checked = cfg.customIdentity !== false;
-  const cb = el('chk-cosmic-badge');
-  if (cb && !cosmicBusy) cb.checked = cfg.showBadge !== false;
-
-  const badge = el('cosmic-badge');
-  if (badge) {
-    if (!cfg.enabled) badge.textContent = 'En pause';
-    else if (mode === 'auto') badge.textContent = st.turnsRouted > 0 ? `Auto → ${COSMIC_LABELS[resolved]}` : 'Auto';
-    else badge.textContent = COSMIC_LABELS[mode];
-  }
-
-  document.querySelectorAll('#cosmic-pills .cosmic-pill').forEach(btn => {
-    btn.classList.toggle('is-active', cfg.enabled && btn.dataset.cosmicMode === mode);
-  });
-
-  // Synchronisation du bouton sélecteur rapide dans la barre latérale
-  const rBtn = el('rail-cosmic-btn');
-  const rSub = el('rail-cosmic-sub');
-  const rToggle = el('rcp-toggle-btn');
-  if (rBtn) rBtn.classList.toggle('is-off', !cfg.enabled);
-  if (rSub) {
-    if (!cfg.enabled) rSub.textContent = 'En pause';
-    else if (mode === 'auto') rSub.textContent = st.turnsRouted > 0 ? `Auto → ${COSMIC_LABELS[resolved]}` : 'Auto';
-    else rSub.textContent = COSMIC_LABELS[mode];
-  }
-  if (rToggle) {
-    rToggle.textContent = cfg.enabled ? 'Mettre en pause' : 'Activer';
-    rToggle.dataset.nextEnabled = String(!cfg.enabled);
-  }
-  document.querySelectorAll('#rail-cosmic-pop .rcp-item').forEach(btn => {
-    const active = cfg.enabled && btn.dataset.rcpMode === mode;
-    btn.classList.toggle('is-active', active);
-    btn.setAttribute('aria-checked', String(active));
-  });
-}
-
-async function saveCosmic(patch) {
-  if (cosmicBusy) return;
-  cosmicBusy = true;
-  try {
-    const res = await post('/tools/cosmic-config', patch);
-    if (res?.status) {
-      statusData = res.status;
-      renderCosmic(statusData);
-      renderHome(statusData);
-    }
-    if (res?.snapshot) {
-      addonsSnap = res.snapshot;
-      renderAddonsTab();
-    }
-  } catch { }
-  finally {
-    cosmicBusy = false;
-  }
-}
-
-(function bindCosmicControls() {
-  const sw = el('sw-cosmic-enabled');
-  if (sw) sw.addEventListener('change', () => saveCosmic({ enabled: sw.checked }));
-  const ci = el('chk-cosmic-identity');
-  if (ci) ci.addEventListener('change', () => saveCosmic({ customIdentity: ci.checked }));
-  const cb = el('chk-cosmic-badge');
-  if (cb) cb.addEventListener('change', () => saveCosmic({ showBadge: cb.checked }));
-  document.querySelectorAll('#cosmic-pills .cosmic-pill').forEach(btn => {
-    btn.addEventListener('click', () => {
-      saveCosmic({ enabled: true, mode: btn.dataset.cosmicMode });
-    });
-  });
-
-  const optBtn = el('btn-cosmic-opts');
-  const optPane = el('cosmic-opts');
-  if (optBtn && optPane) {
-    optBtn.addEventListener('click', () => {
-      const willOpen = optPane.hidden;
-      optPane.hidden = !willOpen;
-      optBtn.setAttribute('aria-expanded', String(willOpen));
-    });
-  }
-
-  // Popover sélecteur rapide dans la rail
-  const rBtn = el('rail-cosmic-btn');
-  const rPop = el('rail-cosmic-pop');
-  if (rBtn && rPop) {
-    const positionPop = () => {
-      const rect = rBtn.getBoundingClientRect();
-      const popW = 224;
-      const gap = 8;
-      const left = Math.max(8, Math.min(rect.left, window.innerWidth - popW - 8));
-      rPop.style.left = `${Math.round(left)}px`;
-      if (window.innerWidth <= 720) {
-        rPop.style.bottom = 'auto';
-        rPop.style.top = `${Math.round(Math.min(rect.bottom + gap, window.innerHeight - 260))}px`;
-      } else {
-        rPop.style.top = 'auto';
-        rPop.style.bottom = `${Math.round(Math.max(8, window.innerHeight - rect.top + gap))}px`;
-      }
-    };
-    const closePop = () => {
-      rPop.hidden = true;
-      rBtn.setAttribute('aria-expanded', 'false');
-    };
-    rBtn.addEventListener('click', (ev) => {
-      ev.stopPropagation();
-      const willOpen = rPop.hidden;
-      if (willOpen) positionPop();
-      rPop.hidden = !willOpen;
-      rBtn.setAttribute('aria-expanded', String(willOpen));
-    });
-    window.addEventListener('resize', () => { if (!rPop.hidden) positionPop(); });
-    rPop.querySelectorAll('.rcp-item').forEach(btn => {
-      btn.addEventListener('click', () => {
-        closePop();
-        saveCosmic({ enabled: true, mode: btn.dataset.rcpMode });
-      });
-    });
-    const rToggle = el('rcp-toggle-btn');
-    if (rToggle) {
-      rToggle.addEventListener('click', () => {
-        closePop();
-        saveCosmic({ enabled: rToggle.dataset.nextEnabled !== 'false' });
-      });
-    }
-    document.addEventListener('click', (ev) => {
-      if (!rPop.hidden && !rPop.contains(ev.target) && !rBtn.contains(ev.target)) closePop();
-    });
-    document.addEventListener('keydown', (ev) => {
-      if (ev.key === 'Escape' && !rPop.hidden) closePop();
-    });
-  }
-})();
-
-let memBusy = false;
-let memItemsCache = [];
-let memThreadsCache = [];
-
-function renderMemList(containerId, items, emptyText, onRemove) {
-  const box = el(containerId);
-  if (!box) return;
-  box.innerHTML = '';
-  if (!items.length) {
-    box.appendChild(make('div', 'mem-empty', emptyText));
-    return;
-  }
-  items.forEach((txt, idx) => {
-    const row = make('div', 'mem-item');
-    row.appendChild(make('span', 'mem-item-text', txt));
-    const btn = make('button', 'mem-x', '×');
-    btn.type = 'button';
-    btn.setAttribute('aria-label', 'Supprimer');
-    btn.addEventListener('click', () => onRemove(idx));
-    row.appendChild(btn);
-    box.appendChild(row);
-  });
-}
-
-function renderMemThreads(items) {
-  const box = el('mem-threads-list');
-  if (!box) return;
-  box.innerHTML = '';
-  if (!items.length) {
-    box.hidden = true;
-    return;
-  }
-  box.hidden = false;
-  items.forEach((t, idx) => {
-    const row = make('div', 'mem-thread');
-    row.appendChild(make('span', 'mem-proj', t.project || 'Général'));
-    row.appendChild(make('span', 'mem-thread-txt', t.summary || t.title || ''));
-    const btn = make('button', 'mem-x', '×');
-    btn.type = 'button';
-    btn.setAttribute('aria-label', 'Retirer');
-    btn.addEventListener('click', () => {
-      const next = memThreadsCache.filter((_, i) => i !== idx);
-      saveUserMemory({ recentThreads: next });
-    });
-    row.appendChild(btn);
-    box.appendChild(row);
-  });
-}
-
-function renderMemoryTab(x) {
-  const m = x?.userMemory || { enabled: false, name: '', tone: 'direct', customTone: '', memories: [], projectSummary: '', summaryAuto: true, recentThreads: [], autoLearn: true };
-  const g = x?.memoryGraphStats || { entities: 0, observations: 0, configured: false };
-  const mcpAddon = addonsSnap?.addons?.find(a => a.id === 'memory-mcp') || null;
-
-  memItemsCache = Array.isArray(m.memories) ? [...m.memories] : [];
-  memThreadsCache = Array.isArray(m.recentThreads) ? [...m.recentThreads] : [];
-
-  if (!memBusy) {
-    const sw = el('sw-usermem-enabled');
-    if (sw) sw.checked = Boolean(m.enabled);
-    const al = el('sw-mem-autolearn');
-    if (al) al.checked = m.autoLearn !== false;
-    const nameIn = el('mem-name');
-    if (nameIn && document.activeElement !== nameIn) nameIn.value = m.name || '';
-    const ctIn = el('mem-custom-tone');
-    if (ctIn && document.activeElement !== ctIn) ctIn.value = m.customTone || '';
-    const sumIn = el('mem-summary');
-    if (sumIn && document.activeElement !== sumIn) sumIn.value = m.projectSummary || '';
-  }
-
-  const sumMode = el('mem-summary-mode');
-  if (sumMode) sumMode.textContent = m.summaryAuto === false ? 'Manuel' : 'Auto';
-  const countEl = el('mem-count');
-  if (countEl) countEl.textContent = String(memItemsCache.length);
-
-  document.querySelectorAll('#mem-tone-seg .mem-seg-btn').forEach(btn => {
-    btn.classList.toggle('is-active', btn.dataset.memTone === (m.tone || 'direct'));
-  });
-  const ctWrap = el('mem-custom-tone-wrap');
-  if (ctWrap) ctWrap.hidden = m.tone !== 'custom';
-
-  renderMemThreads(memThreadsCache);
-  renderMemList('mem-items-list', memItemsCache, 'Aucun souvenir enregistré.', (idx) => {
-    const next = memItemsCache.filter((_, i) => i !== idx);
-    saveUserMemory({ memories: next });
-  });
-
-  const gTitle = el('mem-graph-title');
-  const gDesc = el('mem-graph-desc');
-  const gAct = el('btn-mem-mcp-action');
-  const gClr = el('btn-mem-graph-clear');
-  const installed = mcpAddon ? Boolean(mcpAddon.installed) : false;
-  const configured = Boolean(g.configured || mcpAddon?.configured);
-  if (gTitle) gTitle.textContent = configured ? 'Memory MCP · Actif' : (installed ? 'Memory MCP · Installé' : 'Memory MCP');
-  if (gDesc) gDesc.textContent = `${fmt(g.entities)} entité(s) · ${fmt(g.observations)} souvenir(s) dans le graphe local.`;
-  if (gAct) {
-    if (!installed && !configured) {
-      gAct.textContent = 'Installer';
-      gAct.dataset.action = 'install';
-      gAct.className = 'btn btn-sm btn-primary';
-    } else if (configured) {
-      gAct.textContent = 'Désactiver';
-      gAct.dataset.action = 'disable';
-      gAct.className = 'btn btn-sm';
-    } else {
-      gAct.textContent = 'Activer';
-      gAct.dataset.action = 'enable';
-      gAct.className = 'btn btn-sm btn-primary';
-    }
-  }
-  if (gClr) gClr.disabled = (Number(g.entities) || 0) === 0;
-}
-
-async function saveUserMemory(patch) {
-  if (memBusy) return;
-  memBusy = true;
-  try {
-    const res = await post('/tools/user-memory', patch);
-    if (res?.status) statusData = res.status;
-    if (res?.snapshot) addonsSnap = res.snapshot;
-    if (statusData) renderMemoryTab(statusData);
-    flash('Enregistré', false);
-  } catch (e) {
-    flash(e.message || 'Erreur mémoire', true);
-  } finally {
-    memBusy = false;
-  }
-}
-
-(function bindMemoryControls() {
-  const sw = el('sw-usermem-enabled');
-  if (sw) sw.addEventListener('change', () => saveUserMemory({ enabled: sw.checked }));
-  const al = el('sw-mem-autolearn');
-  if (al) al.addEventListener('change', () => saveUserMemory({ autoLearn: al.checked }));
-
-  const saveName = () => saveUserMemory({ name: (el('mem-name')?.value || '').trim() });
-  el('btn-mem-save-name')?.addEventListener('click', saveName);
-  el('mem-name')?.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') saveName(); });
-
-  document.querySelectorAll('#mem-tone-seg .mem-seg-btn').forEach(btn => {
-    btn.addEventListener('click', () => saveUserMemory({ tone: btn.dataset.memTone }));
-  });
-  const saveTone = () => saveUserMemory({ tone: 'custom', customTone: (el('mem-custom-tone')?.value || '').trim() });
-  el('btn-mem-save-tone')?.addEventListener('click', saveTone);
-  el('mem-custom-tone')?.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') saveTone(); });
-
-  el('btn-mem-save-summary')?.addEventListener('click', () => {
-    saveUserMemory({ projectSummary: (el('mem-summary')?.value || '').trim(), summaryAuto: false });
-  });
-  el('btn-mem-clear-summary')?.addEventListener('click', () => {
-    saveUserMemory({ projectSummary: '', summaryAuto: false });
-  });
-  el('btn-mem-rebuild-summary')?.addEventListener('click', async () => {
-    try {
-      const res = await post('/tools/memory/rebuild-summary');
-      if (res?.status) { statusData = res.status; renderMemoryTab(statusData); }
-      flash('Résumé resynthétisé', false);
-    } catch (e) {
-      flash(e.message || 'Erreur résumé', true);
-    }
-  });
-  el('btn-mem-capture-thread')?.addEventListener('click', async () => {
-    try {
-      const res = await post('/tools/memory/sync-from-thread', {});
-      if (res?.status) { statusData = res.status; renderMemoryTab(statusData); }
-      flash('Discussion ajoutée au résumé', false);
-    } catch (e) {
-      flash(e.message || 'Aucune discussion active', true);
-    }
-  });
-
-  const addItem = () => {
-    const inp = el('mem-item-input');
-    const v = (inp?.value || '').trim();
-    if (!v) return;
-    inp.value = '';
-    saveUserMemory({ memories: [v, ...memItemsCache] });
-  };
-  el('btn-mem-add-item')?.addEventListener('click', addItem);
-  el('mem-item-input')?.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') addItem(); });
-
-  el('tools-fresh-switch')?.addEventListener('change', async (ev) => {
-    const enabled = ev.target.checked;
-    try {
-      const res = await post('/addons/setup', { id: 'context-fresh', enabled });
-      if (res?.snapshot) addonsSnap = res.snapshot;
-      await refreshStatus();
-      handleReloadResponse(res, enabled ? 'Contexte Frais activé — rechargement requis.' : 'Contexte Frais désactivé.');
-    } catch (e) {
-      flash(e.message || 'Erreur Contexte Frais', true);
-    }
-  });
-
-  el('btn-mem-mcp-action')?.addEventListener('click', async (ev) => {
-    const action = ev.currentTarget.dataset.action;
-    try {
-      if (action === 'install') {
-        const res = await post('/addons/install', { id: 'memory-mcp' });
-        if (res?.jobId) {
-          selectTab('addons');
-          pollJob(res.jobId);
-        }
-      } else {
-        const enabled = action === 'enable';
-        const res = await post('/addons/setup', { id: 'memory-mcp', enabled });
-        if (res?.snapshot) addonsSnap = res.snapshot;
-        if (statusData) renderMemoryTab(statusData);
-        handleReloadResponse(res, enabled ? 'Memory MCP activé — rechargement requis.' : 'Memory MCP désactivé.');
-      }
-    } catch (e) {
-      flash(e.message || 'Erreur Memory MCP', true);
-    }
-  });
-
-  el('btn-mem-graph-clear')?.addEventListener('click', async () => {
-    try {
-      await post('/tools/clear-memory-graph');
-      await refreshStatus();
-      flash('Graphe vidé', false);
-    } catch (e) {
-      flash(e.message || 'Erreur', true);
-    }
-  });
-})();
-
-refreshStatus();
-loadAddons();
-setInterval(refreshStatus, 4000);
-</script>
+<dialog class="dialog" id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+  <div class="dialog-body">
+    <h2 class="dialog-title" id="confirm-title">Confirmer</h2>
+    <p class="dialog-text" id="confirm-text"></p>
+    <p class="dialog-warn" id="confirm-warn" hidden></p>
+  </div>
+  <div class="dialog-actions">
+    <button type="button" class="btn" id="confirm-cancel">Annuler</button>
+    <button type="button" class="btn btn-primary" id="confirm-ok">Continuer</button>
+  </div>
+</dialog>
+
+<script src="/ui/app.js"></script>
 </body>
 </html>

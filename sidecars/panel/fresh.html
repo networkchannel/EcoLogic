@@ -1,435 +1,80 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="aux">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Contexte frais</title>
 <script src="/preload.js"></script>
-<style>
-:root {
-  --bg: #1c1c1a;
-  --background: var(--bg);
-  --surface: #252522;
-  --surface-2: #2e2e2a;
-  --border: #33332e;
-  --border-strong: #45453e;
-  --fg: #f0eee9;
-  --foreground: var(--fg);
-  --fg-2: #b5b2a8;
-  --fg-3: #838077;
-  --ok: #4caf78;
-  --rec: #4caf78;
-  --rec-bg: rgba(76, 175, 120, 0.14);
-  --rec-border: rgba(76, 175, 120, 0.36);
-  --font: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
-}
-*, *::before, *::after { box-sizing: border-box; }
-[hidden] { display: none !important; }
-html {
-  margin: 0;
-  padding: 0;
-  height: 100%;
-  background: var(--bg);
-}
-body {
-  margin: 0;
-  padding: 0;
-  min-height: 100vh;
-  background: var(--bg) !important;
-  color: var(--fg) !important;
-  font: 13.5px/1.45 var(--font) !important;
-  -webkit-font-smoothing: antialiased;
-}
-button, input, select, textarea { font: inherit; color: inherit; }
-.wrap {
-  max-width: 440px;
-  margin: 0 auto;
-  padding: 16px 14px 18px;
-}
-.head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 14px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--border);
-}
-.logo {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  display: grid;
-  place-items: center;
-  background: var(--rec-bg);
-  border: 1px solid var(--rec-border);
-  color: var(--rec);
-  flex: none;
-}
-.head-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 1;
-  min-width: 0;
-  flex-wrap: wrap;
-}
-.title {
-  margin: 0;
-  font-size: 14.5px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-.badge {
-  font-size: 11px;
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--rec-bg);
-  border: 1px solid var(--rec-border);
-  color: var(--rec);
-  white-space: nowrap;
-}
-.badge.is-off {
-  background: var(--surface-2);
-  border-color: var(--border);
-  color: var(--fg-2);
-}
-.switch {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  width: 38px;
-  height: 22px;
-  flex: none;
-  cursor: pointer;
-}
-.switch input {
-  position: absolute;
-  opacity: 0;
-  width: 0;
-  height: 0;
-}
-.switch-track {
-  width: 38px;
-  height: 22px;
-  border-radius: 11px;
-  background: var(--border-strong);
-  position: relative;
-  transition: background-color 140ms ease;
-}
-.switch-track::after {
-  content: "";
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #f4f2ed;
-  transition: transform 140ms ease;
-}
-.switch input:checked + .switch-track { background: var(--ok); }
-.switch input:checked + .switch-track::after { transform: translateX(16px); }
-
-.banner {
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--border-strong);
-  background: var(--surface);
-  margin-bottom: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 12.5px;
-  color: var(--fg-2);
-}
-.banner.is-ok {
-  border-color: rgba(76, 175, 120, 0.45);
-  background: rgba(76, 175, 120, 0.12);
-  color: #e4f7ec;
-}
-.banner.is-err {
-  border-color: rgba(224, 90, 90, 0.45);
-  background: rgba(224, 90, 90, 0.12);
-  color: #fde8e8;
-}
-.card {
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface);
-  padding: 12px;
-  margin-bottom: 12px;
-}
-.field-label {
-  display: block;
-  font-size: 11.5px;
-  color: var(--fg-3);
-  margin-bottom: 6px;
-}
-.select {
-  width: 100%;
-  padding: 8px 10px;
-  border-radius: 9px;
-  border: 1px solid var(--border-strong);
-  background: var(--bg);
-  color: var(--fg);
-  font-size: 13px;
-}
-.gauge-top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-.gauge-pct {
-  font-size: 28px;
-  font-weight: 650;
-  line-height: 1;
-  color: var(--rec);
-  font-variant-numeric: tabular-nums;
-}
-.gauge-meta {
-  font-size: 12px;
-  color: var(--fg-2);
-  font-variant-numeric: tabular-nums;
-}
-.bar {
-  height: 7px;
-  border-radius: 999px;
-  background: var(--surface-2);
-  overflow: hidden;
-  margin-bottom: 8px;
-}
-.bar-fill {
-  height: 100%;
-  width: 0%;
-  border-radius: 999px;
-  background: var(--rec);
-  transition: width 220ms ease, background-color 220ms ease;
-}
-.gauge-hint {
-  margin: 0;
-  font-size: 12.5px;
-  color: var(--fg-2);
-}
-.row-opts {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 10px;
-  flex-wrap: wrap;
-}
-.seg {
-  display: inline-flex;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg);
-  padding: 2px;
-}
-.seg button {
-  border: 0;
-  background: transparent;
-  padding: 4px 10px;
-  border-radius: 6px;
-  font-size: 12px;
-  color: var(--fg-2);
-  cursor: pointer;
-}
-.seg button.is-active {
-  background: var(--surface-2);
-  color: var(--fg);
-  font-weight: 600;
-}
-.chk {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  color: var(--fg-2);
-  cursor: pointer;
-}
-.cta {
-  width: 100%;
-  padding: 10px 14px;
-  border-radius: 10px;
-  border: 1px solid transparent;
-  background: var(--rec);
-  color: #121210;
-  font-size: 13.5px;
-  font-weight: 650;
-  cursor: pointer;
-  transition: filter 140ms ease, opacity 140ms ease;
-}
-.cta:hover { filter: brightness(1.08); }
-.cta:disabled { opacity: 0.55; cursor: not-allowed; }
-.btn-sm {
-  padding: 5px 10px;
-  border-radius: 8px;
-  border: 1px solid var(--border-strong);
-  background: var(--surface-2);
-  color: var(--fg);
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-}
-.btn-sm:hover { background: #383833; }
-details.preview {
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface);
-  margin-bottom: 12px;
-  overflow: hidden;
-}
-details.preview > summary {
-  list-style: none;
-  cursor: pointer;
-  padding: 10px 12px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--fg-2);
-}
-details.preview > summary::-webkit-details-marker { display: none; }
-.preview-body {
-  padding: 0 12px 12px;
-  border-top: 1px solid var(--border);
-}
-.preview-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin: 10px 0 8px;
-  font-size: 11.5px;
-  color: var(--fg-3);
-}
-.preview-actions {
-  display: flex;
-  gap: 6px;
-}
-.text-input, textarea {
-  width: 100%;
-  border-radius: 9px;
-  border: 1px solid var(--border-strong);
-  background: var(--bg);
-  color: var(--fg);
-  padding: 8px 10px;
-  font-size: 12.5px;
-}
-textarea {
-  min-height: 170px;
-  resize: vertical;
-  line-height: 1.4;
-}
-.foot-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  padding: 8px 10px;
-  border-radius: 9px;
-  border: 1px solid var(--border);
-  background: transparent;
-  color: var(--fg-2);
-  font-size: 12px;
-  font-weight: 500;
-  text-decoration: none;
-  cursor: pointer;
-}
-.foot-btn:hover {
-  color: var(--fg);
-  border-color: var(--border-strong);
-  background: var(--surface);
-}
-</style>
+<link rel="stylesheet" href="/ui/tokens.css">
+<link rel="stylesheet" href="/ui/app.css">
 </head>
 <body>
-<div class="wrap">
-  <header class="head">
-    <div class="logo" aria-hidden="true">
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M8 2.2L9.4 6.2L13.5 7.5L9.4 8.8L8 12.8L6.6 8.8L2.5 7.5L6.6 6.2Z"/>
-      </svg>
+<div class="page" style="max-width:520px;">
+
+  <section aria-labelledby="fresh-title">
+    <div class="cosmic-head">
+      <div class="item-copy">
+        <h1 class="aux-title" id="fresh-title">Contexte frais</h1>
+        <span class="item-title" id="badge">Frais</span>
+      </div>
+      <label class="switch"><input type="checkbox" id="sw-enabled" aria-label="Activer Contexte frais"><span class="switch-track"></span></label>
     </div>
-    <div class="head-title">
-      <h1 class="title">Contexte frais</h1>
-      <span class="badge" id="badge">Frais</span>
-    </div>
-    <label class="switch" aria-label="Activer Contexte frais">
-      <input type="checkbox" id="sw-enabled">
-      <span class="switch-track"></span>
-    </label>
-  </header>
+    <p class="card-desc" id="gauge-hint">Sélectionne une discussion pour estimer la taille du contexte.</p>
+  </section>
 
-  <div class="banner" id="disabled-banner" hidden>
-    <span>Module facultatif désactivé.</span>
-    <button type="button" class="btn-sm" id="btn-enable">Activer</button>
+  <div class="notice is-warn" id="disabled-banner" hidden>
+    <span class="notice-text">Module facultatif désactivé.</span>
+    <button type="button" class="btn btn-sm" id="btn-enable">Activer</button>
+  </div>
+  <div class="notice" id="ok-banner" role="status" hidden>
+    <span class="notice-text" id="ok-text">Nouvelle discussion créée.</span>
+    <button type="button" class="btn btn-sm" id="btn-copy-ok">Copier le résumé</button>
+  </div>
+  <div class="notice is-err" id="err-banner" role="alert" hidden>
+    <span class="notice-text" id="err-text"></span>
   </div>
 
-  <div class="banner is-ok" id="ok-banner" hidden>
-    <span id="ok-text">Nouvelle discussion créée.</span>
-    <button type="button" class="btn-sm" id="btn-copy-ok">Copier</button>
-  </div>
-
-  <div class="banner is-err" id="err-banner" hidden>
-    <span id="err-text"></span>
-  </div>
-
-  <div class="card">
+  <section class="card">
     <label class="field-label" for="conv-select">Discussion à résumer</label>
     <select class="select" id="conv-select"></select>
-  </div>
-
-  <div class="card">
-    <div class="gauge-top">
-      <span class="gauge-pct" id="gauge-pct">—</span>
-      <span class="gauge-meta" id="gauge-meta">Lecture…</span>
+    <div class="field" style="margin-top:var(--eco-s2);">
+      <span class="field-label" id="gauge-label">Taille du contexte</span>
+      <div class="tank-bar" role="meter" aria-labelledby="gauge-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="gauge-meter">
+        <div class="tank-fill" id="bar-fill"></div>
+        <span class="tank-value" id="gauge-pct">—</span>
+      </div>
+      <span class="field-hint" id="gauge-meta">Mesure en attente</span>
     </div>
-    <div class="bar"><div class="bar-fill" id="bar-fill"></div></div>
-    <p class="gauge-hint" id="gauge-hint">Sélectionne une discussion pour estimer la taille du contexte.</p>
-  </div>
+  </section>
 
-  <div class="row-opts">
-    <div class="seg" id="model-seg" role="group" aria-label="Modèle de la nouvelle discussion">
-      <button type="button" data-model="pro" class="is-active">Pro</button>
-      <button type="button" data-model="flash">Flash</button>
+  <section class="card">
+    <div class="chips" id="model-seg" role="group" aria-label="Modèle de la nouvelle discussion">
+      <button type="button" class="chip" data-model="pro" aria-pressed="true">Pro</button>
+      <button type="button" class="chip" data-model="flash" aria-pressed="false">Flash</button>
     </div>
-    <label class="chk">
-      <input type="checkbox" id="chk-memory" checked>
-      <span>Enregistrer dans Mémoire</span>
-    </label>
-  </div>
+    <label class="check"><input type="checkbox" id="chk-memory" checked><span>Enregistrer dans la mémoire</span></label>
+    <button type="button" class="btn btn-primary" id="btn-create" disabled>Créer une nouvelle discussion</button>
+  </section>
 
-  <button type="button" class="cta" id="btn-create" disabled>Créer une nouvelle discussion</button>
-
-  <details class="preview" style="margin-top:12px;">
-    <summary>
-      <span>Aperçu du résumé</span>
-      <span id="preview-savings" style="font-weight:500;color:var(--fg-3);">—</span>
-    </summary>
-    <div class="preview-body">
-      <div class="preview-meta">
-        <span id="preview-stats">—</span>
-        <div class="preview-actions">
-          <button type="button" class="btn-sm" id="btn-refresh">Actualiser</button>
-          <button type="button" class="btn-sm" id="btn-copy">Copier</button>
+  <details class="more">
+    <summary>Aperçu du résumé <span class="field-hint" id="preview-savings"></span></summary>
+    <div class="card" style="margin-top:var(--eco-s2);">
+      <div class="item-actions" style="justify-content:space-between;">
+        <span class="field-hint" id="preview-stats">—</span>
+        <div class="item-actions">
+          <button type="button" class="btn btn-sm btn-ghost" id="btn-refresh">Actualiser</button>
+          <button type="button" class="btn btn-sm" id="btn-copy">Copier</button>
         </div>
       </div>
       <label class="field-label" for="new-title">Titre</label>
-      <input type="text" class="text-input" id="new-title" maxlength="64" style="margin-bottom:8px;">
+      <input type="text" class="input" id="new-title" maxlength="64">
       <label class="field-label" for="prompt-text">Résumé envoyé</label>
-      <textarea id="prompt-text" spellcheck="false"></textarea>
+      <textarea class="textarea" id="prompt-text" spellcheck="false"></textarea>
     </div>
   </details>
 
-  <a class="foot-btn" href="/panel">Ouvrir EcoLogic</a>
+  <a class="btn btn-ghost btn-sm" href="/panel" style="align-self:flex-start;">Ouvrir EcoLogic</a>
 </div>
 
 <script>
@@ -465,28 +110,24 @@ async function post(path, data = {}) {
   return res.json();
 }
 
-function applyColor(rec) {
-  const color = rec?.color || '#4caf78';
-  const root = document.documentElement.style;
-  root.setProperty('--rec', color);
-  root.setProperty('--rec-bg', color + '24');
-  root.setProperty('--rec-border', color + '66');
-}
-
 function showErr(msg) {
-  const b = el('err-banner');
   el('err-text').textContent = msg || '';
-  b.hidden = !msg;
+  el('err-banner').hidden = !msg;
 }
 
 function renderGauge(rec) {
-  applyColor(rec);
   const pct = Number(rec?.pct) || 0;
+  const color = rec?.color || '#4caf78';
   const badge = el('badge');
   badge.textContent = rec?.badge || 'Frais';
-  badge.classList.remove('is-off');
+  badge.style.color = color;
   el('gauge-pct').textContent = (rec?.estimated ? '~' : '') + Math.round(pct) + ' %';
   el('bar-fill').style.width = Math.max(2, Math.min(100, pct)) + '%';
+  el('bar-fill').style.background = color;
+  const val = el('gauge-pct');
+  val.style.left = Math.min(100, pct) + '%';
+  val.classList.toggle('is-inside', pct >= 30);
+  el('gauge-meter').setAttribute('aria-valuenow', String(Math.round(pct)));
   el('gauge-meta').textContent = rec?.used > 0 && rec?.max > 0
     ? `${fmtK(rec.used)} / ${fmtK(rec.max)} jetons`
     : (rec?.estimated ? 'Estimation locale' : 'Mesure en attente');
@@ -496,7 +137,7 @@ function renderGauge(rec) {
 
 function renderSelect(activeId) {
   const sel = el('conv-select');
-  sel.innerHTML = '';
+  sel.replaceChildren();
   if (!conversations.length) {
     const opt = document.createElement('option');
     opt.value = '';
@@ -512,11 +153,8 @@ function renderSelect(activeId) {
   for (const c of conversations) {
     const opt = document.createElement('option');
     opt.value = c.id;
-    const dot = c.recommendation?.level === 'urgent' ? '🔴'
-      : c.recommendation?.level === 'recommended' ? '🟠'
-      : c.recommendation?.level === 'moderate' ? '🟡' : '🟢';
     const p = Math.round(Number(c.recommendation?.pct) || 0);
-    opt.textContent = `${dot} ${c.title} (${p} %)`;
+    opt.textContent = `${c.title} (${p} %)`;
     if (c.id === selectedId) opt.selected = true;
     sel.appendChild(opt);
   }
@@ -537,9 +175,9 @@ async function loadPreview(id) {
     el('prompt-text').value = data.handoffPrompt || '';
     const st = data.stats || {};
     el('preview-savings').textContent = st.used > 0
-      ? `~${fmtK(st.estimatedPromptTokens)} vs ${fmtK(st.used)} jetons`
-      : `~${fmtK(st.estimatedPromptTokens)} jetons`;
-    el('preview-stats').textContent = `${st.messageCount || 0} échanges · ${st.filesCount || 0} fichier(s)${st.hasCheckpoint ? ' · checkpoint' : ''}`;
+      ? `environ ${fmtK(st.estimatedPromptTokens)} au lieu de ${fmtK(st.used)} jetons`
+      : `environ ${fmtK(st.estimatedPromptTokens)} jetons`;
+    el('preview-stats').textContent = `${st.messageCount || 0} échanges · ${st.filesCount || 0} fichier(s)${st.hasCheckpoint ? ', checkpoint' : ''}`;
     el('btn-create').disabled = false;
   } catch (e) {
     showErr(e.message || 'Impossible de générer le résumé.');
@@ -557,7 +195,6 @@ async function loadList(refreshPreview = false) {
       location.reload();
       return;
     }
-
     const res = await post('/tools/fresh/list');
     const enabled = Boolean(res?.enabled);
     el('sw-enabled').checked = enabled;
@@ -570,11 +207,6 @@ async function loadList(refreshPreview = false) {
       await loadPreview(selectedId);
     } else if (cur) {
       renderGauge(cur.recommendation);
-      const est = lastPreview?.stats?.estimatedPromptTokens;
-      const used = Number(cur.recommendation?.used) || 0;
-      if (est && used > 0) {
-        el('preview-savings').textContent = `~${fmtK(est)} vs ${fmtK(used)} jetons`;
-      }
     }
   } catch (e) {
     showErr(e.message || 'Erreur de connexion.');
@@ -612,10 +244,10 @@ el('btn-refresh').addEventListener('click', () => loadPreview(selectedId));
 el('btn-copy').addEventListener('click', copyPrompt);
 el('btn-copy-ok').addEventListener('click', copyPrompt);
 
-document.querySelectorAll('#model-seg button').forEach(btn => {
+document.querySelectorAll('#model-seg .chip').forEach(btn => {
   btn.addEventListener('click', () => {
     selectedModel = btn.dataset.model || 'pro';
-    document.querySelectorAll('#model-seg button').forEach(b => b.classList.toggle('is-active', b === btn));
+    document.querySelectorAll('#model-seg .chip').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
   });
 });
 
@@ -629,7 +261,7 @@ el('btn-create').addEventListener('click', async () => {
   el('ok-banner').hidden = true;
   el('btn-create').disabled = true;
   const oldLabel = el('btn-create').textContent;
-  el('btn-create').textContent = 'Création…';
+  el('btn-create').textContent = 'Création en cours';
   try {
     const res = await post('/tools/fresh/create', {
       sourceId: selectedId,
@@ -639,7 +271,7 @@ el('btn-create').addEventListener('click', async () => {
       memoryNote: lastPreview?.memoryNote || '',
       saveToMemory: el('chk-memory').checked
     });
-    el('ok-text').textContent = `Créée : ${res?.title || title || 'Nouvelle discussion'}${res?.savedToMemory ? ' · mémorisée' : ''}`;
+    el('ok-text').textContent = `Créée : ${res?.title || title || 'Nouvelle discussion'}${res?.savedToMemory ? ' (mémorisée)' : ''}`;
     el('ok-banner').hidden = false;
   } catch (e) {
     showErr(e.message || 'Échec de création.');

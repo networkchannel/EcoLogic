@@ -3,6 +3,7 @@
   [string]$Target = 'antigravity',
   [switch]$Build,
   [switch]$Update,
+  [switch]$AntiAiSlop,
   [switch]$Uninstall
 )
 
@@ -80,6 +81,7 @@ if (-not $isLocalRepo) {
 if ($Target -in @('claude', 'codex', 'all')) {
   $subArgs = @{}
   if ($Uninstall) { $subArgs['Uninstall'] = $true }
+  if ($AntiAiSlop) { $subArgs['AntiAiSlop'] = $true }
   if ($Target -in @('claude', 'all')) {
     & (Join-Path $repoRoot 'adapters\claude-code\install.ps1') @subArgs
   }
@@ -126,10 +128,21 @@ foreach ($f in @('plugin.json', 'hooks.json', 'notice.cjs', 'AutoCompact.exe')) 
   Copy-Item (Join-Path $repoRoot $f) (Join-Path $targetDir $f) -Force
 }
 Copy-Item (Join-Path $repoRoot 'scripts\*') (Join-Path $targetDir 'scripts') -Force
-Copy-Item (Join-Path $repoRoot 'sidecars\panel\*') (Join-Path $targetDir 'sidecars\panel') -Force
+Copy-Item (Join-Path $repoRoot 'sidecars\panel\*') (Join-Path $targetDir 'sidecars\panel') -Recurse -Force
 Copy-Item (Join-Path $repoRoot 'assets\*') (Join-Path $targetDir 'assets') -Force
 Copy-Item (Join-Path $repoRoot 'agents\cosmic.md') (Join-Path $targetDir 'agents\cosmic.md') -Force
 Copy-Item (Join-Path $repoRoot 'skills\cosmic\*') (Join-Path $targetDir 'skills\cosmic') -Force
+New-Item -ItemType Directory -Path (Join-Path $targetDir 'modules') -Force | Out-Null
+Copy-Item (Join-Path $repoRoot 'modules\*') (Join-Path $targetDir 'modules') -Recurse -Force
+
+# Module facultatif : s'active ici avec -AntiAiSlop, ou dans le panneau (Add-ons)
+if ($AntiAiSlop) {
+  $addonsPath = Join-Path $env:LOCALAPPDATA 'AutoCompact-AG\addons.json'
+  node -e "const fs=require('fs'),path=require('path'),p=process.argv[1];let d={};if(fs.existsSync(p))d=JSON.parse(fs.readFileSync(p,'utf8'));d.antiAiSlop={enabled:true};fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,JSON.stringify(d,null,2)+'\n');" $addonsPath
+  if ($LASTEXITCODE -ne 0) { throw "Impossible de mettre à jour $addonsPath" }
+  node (Join-Path $targetDir 'scripts\eco-anti-ai-slop.mjs') on --target antigravity
+  if ($LASTEXITCODE -ne 0) { throw 'Activation du module anti-ai-slop impossible.' }
+}
 
 $exePath = Join-Path $targetDir 'AutoCompact.exe'
 if (Test-Path $exePath) {

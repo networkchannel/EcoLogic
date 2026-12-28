@@ -1,297 +1,58 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="aux">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Cosmic Optimizer</title>
 <script src="/preload.js"></script>
-<style>
-:root {
-  --bg: #1c1c1a;
-  --background: var(--bg);
-  --surface: #252522;
-  --surface-2: #2e2e2a;
-  --border: #33332e;
-  --border-strong: #45453e;
-  --fg: #f0eee9;
-  --foreground: var(--fg);
-  --fg-2: #b5b2a8;
-  --fg-3: #838077;
-  --ok: #4caf78;
-  --astral: #c4b5fd;
-  --astral-bg: rgba(139, 122, 240, 0.2);
-  --astral-border: rgba(196, 181, 253, 0.42);
-  --font: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
-}
-*, *::before, *::after { box-sizing: border-box; }
-[hidden] { display: none !important; }
-html {
-  margin: 0;
-  padding: 0;
-  height: 100%;
-  background: var(--bg);
-}
-body {
-  margin: 0;
-  padding: 0;
-  min-height: 100vh;
-  background:
-    radial-gradient(85% 55% at 0% 0%, rgba(129, 112, 232, 0.12) 0%, transparent 62%),
-    var(--bg) !important;
-  color: var(--fg) !important;
-  font: 13.5px/1.45 var(--font) !important;
-  -webkit-font-smoothing: antialiased;
-}
-button, input { font: inherit; color: inherit; }
-.wrap {
-  max-width: 420px;
-  margin: 0 auto;
-  padding: 16px 14px 18px;
-}
-.head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 14px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--border);
-}
-.logo { width: 28px; height: 28px; flex: none; }
-.head-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 1;
-  min-width: 0;
-  flex-wrap: wrap;
-}
-.title {
-  margin: 0;
-  font-size: 14.5px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-.badge {
-  font-size: 11px;
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--astral-bg);
-  border: 1px solid var(--astral-border);
-  color: #ede9fe;
-  white-space: nowrap;
-}
-.badge.is-off {
-  background: var(--surface-2);
-  border-color: var(--border);
-  color: var(--fg-2);
-}
-.switch {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  width: 38px;
-  height: 22px;
-  flex: none;
-  cursor: pointer;
-}
-.switch input {
-  position: absolute;
-  opacity: 0;
-  width: 0;
-  height: 0;
-}
-.switch-track {
-  width: 38px;
-  height: 22px;
-  border-radius: 11px;
-  background: var(--border-strong);
-  position: relative;
-  transition: background-color 140ms ease;
-}
-.switch-track::after {
-  content: "";
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #f4f2ed;
-  transition: transform 140ms ease;
-}
-.switch input:checked + .switch-track { background: var(--ok); }
-.switch input:checked + .switch-track::after { transform: translateX(16px); }
-.switch input:focus-visible + .switch-track { outline: 2px solid var(--astral); outline-offset: 2px; }
-.list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-bottom: 12px;
-}
-.mode-btn {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 9px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 140ms ease, background-color 140ms ease;
-}
-.mode-btn:hover {
-  background: var(--surface-2);
-  border-color: rgba(167, 139, 250, 0.36);
-}
-.mode-btn.is-active {
-  background: rgba(139, 122, 240, 0.22);
-  border-color: var(--astral-border);
-}
-.mode-main {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  min-width: 0;
-}
-.mode-name { font-size: 13px; font-weight: 600; color: var(--fg); }
-.mode-btn.is-active .mode-name { color: #f5f3ff; }
-.mode-tag { font-size: 11.5px; color: var(--fg-3); }
-.mode-btn.is-active .mode-tag { color: #ddd6fe; }
-.mode-check {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--astral);
-  opacity: 0;
-  flex: none;
-}
-.mode-btn.is-active .mode-check { opacity: 1; }
-.opts {
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface);
-  margin-bottom: 12px;
-  overflow: hidden;
-}
-.opt-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 9px 12px;
-  font-size: 12.5px;
-  color: var(--fg-2);
-}
-.opt-row + .opt-row { border-top: 1px solid var(--border); }
-.foot-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  padding: 8px 10px;
-  border-radius: 9px;
-  border: 1px solid var(--border);
-  background: transparent;
-  color: var(--fg-2);
-  font-size: 12px;
-  font-weight: 500;
-  text-decoration: none;
-  cursor: pointer;
-}
-.foot-btn:hover {
-  color: var(--fg);
-  border-color: var(--border-strong);
-  background: var(--surface);
-}
-</style>
+<link rel="stylesheet" href="/ui/tokens.css">
+<link rel="stylesheet" href="/ui/app.css">
 </head>
 <body>
-<div class="wrap">
-  <header class="head">
-    <svg class="logo" viewBox="0 0 128 128" fill="none" aria-hidden="true">
-      <defs>
-        <radialGradient id="c-bg" cx="32%" cy="24%" r="78%">
-          <stop offset="0%" stop-color="#2c275e"/>
-          <stop offset="52%" stop-color="#141326"/>
-          <stop offset="100%" stop-color="#0b0b14"/>
-        </radialGradient>
-        <linearGradient id="c-ring" x1="18" y1="86" x2="110" y2="42" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#818cf8" stop-opacity="0.28"/>
-          <stop offset="50%" stop-color="#e0e7ff" stop-opacity="0.92"/>
-          <stop offset="100%" stop-color="#a78bfa" stop-opacity="0.45"/>
-        </linearGradient>
-        <linearGradient id="c-star" x1="46" y1="30" x2="82" y2="98" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#ffffff"/>
-          <stop offset="58%" stop-color="#e0e7ff"/>
-          <stop offset="100%" stop-color="#c4b5fd"/>
-        </linearGradient>
-      </defs>
-      <circle cx="64" cy="64" r="52" fill="url(#c-bg)" stroke="#c4b5fd" stroke-opacity="0.35" stroke-width="2"/>
-      <ellipse cx="64" cy="64" rx="41" ry="14.5" transform="rotate(-24 64 64)" stroke="url(#c-ring)" stroke-width="2.4"/>
-      <circle cx="99" cy="48.5" r="4.2" fill="#e0e7ff"/>
-      <circle cx="34" cy="41" r="1.8" fill="#c4b5fd" fill-opacity="0.85"/>
-      <circle cx="88" cy="91" r="1.6" fill="#e0e7ff" fill-opacity="0.72"/>
-      <path d="M64 28 Q67.5 58 100 64 Q67.5 70 64 100 Q60.5 70 28 64 Q60.5 58 64 28 Z" fill="url(#c-star)"/>
-    </svg>
-    <div class="head-title">
-      <h1 class="title">Cosmic Optimizer</h1>
-      <span class="badge" id="badge">Auto</span>
+<div class="page" style="max-width:480px;">
+  <section class="hero" id="cosmic-card" aria-labelledby="cosmic-title">
+    <div class="cosmic-head">
+      <svg class="cosmic-logo" viewBox="0 0 128 128" fill="none" aria-hidden="true">
+        <defs>
+          <radialGradient id="kg-bg" cx="32%" cy="24%" r="78%"><stop offset="0%" stop-color="#2c275e"/><stop offset="52%" stop-color="#141326"/><stop offset="100%" stop-color="#0b0b14"/></radialGradient>
+          <linearGradient id="kg-ring" x1="18" y1="86" x2="110" y2="42" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#818cf8" stop-opacity="0.28"/><stop offset="50%" stop-color="#e0e7ff" stop-opacity="0.92"/><stop offset="100%" stop-color="#a78bfa" stop-opacity="0.45"/></linearGradient>
+          <linearGradient id="kg-star" x1="46" y1="30" x2="82" y2="98" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ffffff"/><stop offset="58%" stop-color="#e0e7ff"/><stop offset="100%" stop-color="#c4b5fd"/></linearGradient>
+        </defs>
+        <circle cx="64" cy="64" r="52" fill="url(#kg-bg)" stroke="#c4b5fd" stroke-opacity="0.35" stroke-width="2"/>
+        <ellipse cx="64" cy="64" rx="41" ry="14.5" transform="rotate(-24 64 64)" stroke="url(#kg-ring)" stroke-width="2.4"/>
+        <circle cx="99" cy="48.5" r="4.2" fill="#e0e7ff"/>
+        <path d="M64 28 Q67.5 58 100 64 Q67.5 70 64 100 Q60.5 70 28 64 Q60.5 58 64 28 Z" fill="url(#kg-star)"/>
+      </svg>
+      <div class="item-copy">
+        <h1 class="aux-title" id="cosmic-title">Cosmic Optimizer</h1>
+        <span class="item-desc" id="badge" aria-live="polite">Auto</span>
+      </div>
+      <label class="switch"><input type="checkbox" id="sw-enabled" aria-label="Activer Cosmic Optimizer"><span class="switch-track"></span></label>
     </div>
-    <label class="switch" aria-label="Activer Cosmic Optimizer">
-      <input type="checkbox" id="sw-enabled">
-      <span class="switch-track"></span>
-    </label>
-  </header>
 
-  <div class="list" id="mode-list" role="radiogroup" aria-label="Niveau de réflexion Cosmic">
-    <button type="button" class="mode-btn" data-mode="auto">
-      <span class="mode-main"><span class="mode-name">✦ Auto</span><span class="mode-tag">Adaptatif</span></span>
-      <span class="mode-check">✓</span>
-    </button>
-    <button type="button" class="mode-btn" data-mode="low">
-      <span class="mode-main"><span class="mode-name">Low</span><span class="mode-tag">Éclair</span></span>
-      <span class="mode-check">✓</span>
-    </button>
-    <button type="button" class="mode-btn" data-mode="medium">
-      <span class="mode-main"><span class="mode-name">Medium</span><span class="mode-tag">Équilibré</span></span>
-      <span class="mode-check">✓</span>
-    </button>
-    <button type="button" class="mode-btn" data-mode="high">
-      <span class="mode-main"><span class="mode-name">High</span><span class="mode-tag">Précision</span></span>
-      <span class="mode-check">✓</span>
-    </button>
-    <button type="button" class="mode-btn" data-mode="xhigh">
-      <span class="mode-main"><span class="mode-name">XHigh</span><span class="mode-tag">Approfondi</span></span>
-      <span class="mode-check">✓</span>
-    </button>
-    <button type="button" class="mode-btn" data-mode="ultra">
-      <span class="mode-main"><span class="mode-name">Ultra</span><span class="mode-tag">Maximal</span></span>
-      <span class="mode-check">✓</span>
-    </button>
-  </div>
-
-  <div class="opts">
-    <div class="opt-row">
-      <span>Identité Cosmic</span>
-      <label class="switch" aria-label="Identité Cosmic">
-        <input type="checkbox" id="chk-identity">
-        <span class="switch-track"></span>
-      </label>
+    <div class="levels" id="mode-list" role="radiogroup" aria-label="Niveau de réflexion Cosmic">
+      <button type="button" class="pill-btn" role="radio" aria-checked="false" data-mode="auto">Auto</button>
+      <button type="button" class="pill-btn" role="radio" aria-checked="false" data-mode="low">Low</button>
+      <button type="button" class="pill-btn" role="radio" aria-checked="false" data-mode="medium">Medium</button>
+      <button type="button" class="pill-btn" role="radio" aria-checked="false" data-mode="high">High</button>
+      <button type="button" class="pill-btn" role="radio" aria-checked="false" data-mode="xhigh">XHigh</button>
+      <button type="button" class="pill-btn" role="radio" aria-checked="false" data-mode="ultra">Ultra</button>
     </div>
-    <div class="opt-row">
-      <span>Badge chat</span>
-      <label class="switch" aria-label="Badge chat">
-        <input type="checkbox" id="chk-badge">
-        <span class="switch-track"></span>
-      </label>
-    </div>
-  </div>
 
-  <a class="foot-btn" href="/panel">Ouvrir EcoLogic</a>
+    <div>
+      <div class="opt-row">
+        <span class="item-copy"><span class="item-title">Identité Cosmic</span><span class="item-desc">Signe les réponses avec le style Cosmic.</span></span>
+        <label class="switch"><input type="checkbox" id="chk-identity" aria-label="Identité Cosmic"><span class="switch-track"></span></label>
+      </div>
+      <div class="opt-row">
+        <span class="item-copy"><span class="item-title">Badge dans le fil</span><span class="item-desc">Affiche le niveau choisi au-dessus des réponses.</span></span>
+        <label class="switch"><input type="checkbox" id="chk-badge" aria-label="Badge dans le fil"><span class="switch-track"></span></label>
+      </div>
+    </div>
+  </section>
+
+  <a class="btn btn-ghost btn-sm" href="/panel" style="align-self:flex-start;">Ouvrir EcoLogic</a>
 </div>
 
 <script>
@@ -325,16 +86,14 @@ function render(x) {
     el('chk-identity').checked = cfg.customIdentity !== false;
     el('chk-badge').checked = cfg.showBadge !== false;
   }
-
-  const badge = el('badge');
-  badge.classList.toggle('is-off', !cfg.enabled);
-  if (!cfg.enabled) badge.textContent = 'En pause';
-  else if (mode === 'auto') badge.textContent = st.turnsRouted > 0 ? `Auto → ${LABELS[resolved]}` : 'Auto';
-  else badge.textContent = LABELS[mode];
-
-  document.querySelectorAll('#mode-list .mode-btn').forEach((btn) => {
+  let label;
+  if (!cfg.enabled) label = 'En pause';
+  else if (mode === 'auto') label = st.turnsRouted > 0 ? `Auto, niveau ${LABELS[resolved]}` : 'Auto';
+  else label = `Niveau ${LABELS[mode]}`;
+  if (el('badge').textContent !== label) el('badge').textContent = label;
+  el('cosmic-card').classList.toggle('is-off', !cfg.enabled);
+  document.querySelectorAll('#mode-list .pill-btn').forEach((btn) => {
     const active = cfg.enabled && btn.dataset.mode === mode;
-    btn.classList.toggle('is-active', active);
     btn.setAttribute('aria-checked', String(active));
   });
 
@@ -357,16 +116,13 @@ async function save(patch) {
 }
 
 async function refresh() {
-  try {
-    const st = await post('/status');
-    render(st);
-  } catch { }
+  try { render(await post('/status')); } catch { }
 }
 
 el('sw-enabled').addEventListener('change', (ev) => save({ enabled: ev.target.checked }));
 el('chk-identity').addEventListener('change', (ev) => save({ customIdentity: ev.target.checked }));
 el('chk-badge').addEventListener('change', (ev) => save({ showBadge: ev.target.checked }));
-document.querySelectorAll('#mode-list .mode-btn').forEach((btn) => {
+document.querySelectorAll('#mode-list .pill-btn').forEach((btn) => {
   btn.addEventListener('click', () => save({ enabled: true, mode: btn.dataset.mode }));
 });
 

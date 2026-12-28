@@ -1,9 +1,11 @@
 ﻿param(
-  [switch]$Uninstall
+  [switch]$Uninstall,
+  [switch]$AntiAiSlop
 )
 
 $ErrorActionPreference = 'Stop'
 $adapterDir = $PSScriptRoot
+$slopScript = Join-Path (Split-Path (Split-Path $adapterDir -Parent) -Parent) 'scripts\eco-anti-ai-slop.mjs'
 $codexDir = Join-Path $env:USERPROFILE '.codex'
 $ecoDir = Join-Path $codexDir 'ecologic'
 $skillsDst = Join-Path $codexDir 'skills'
@@ -122,6 +124,7 @@ if ($Uninstall) {
     $sd = Join-Path $skillsDst $s
     if (Test-Path $sd) { Remove-Item $sd -Recurse -Force }
   }
+  if (Get-Command node -ErrorAction SilentlyContinue) { node $slopScript off --target codex }
   $legacyEcoDir = Join-Path $codexDir 'ecogravity'
   if (Test-Path $legacyEcoDir) { Remove-Item $legacyEcoDir -Recurse -Force }
   if (Test-Path $ecoDir) { Remove-Item $ecoDir -Recurse -Force }
@@ -173,6 +176,11 @@ fs.writeFileSync(hooksPath,JSON.stringify({hooks:merged},null,2)+'\n','utf8');
 if ($LASTEXITCODE -ne 0) { throw 'Échec de fusion de ~/.codex/hooks.json' }
 
 Update-CodexConfig $false
+
+# Module facultatif anti-ai-slop : activé sur demande, sinon simplement tenu à jour s'il l'est déjà
+$slopAction = if ($AntiAiSlop) { 'on' } else { 'refresh' }
+node $slopScript $slopAction --target codex
+if ($LASTEXITCODE -ne 0) { Write-Warning 'Module anti-ai-slop non appliqué (voir le message ci-dessus).' }
 
 Write-Host "EcoLogic OpenAI Codex prêt ($hooksPath, $configPath)." -ForegroundColor Green
 Write-Host 'Ouvre une session Codex et lance /hooks pour approuver les nouveaux hooks EcoLogic.' -ForegroundColor Cyan

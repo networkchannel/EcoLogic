@@ -1,6 +1,6 @@
 import { SidecarApp, Response } from "sidecar_sdk";
 import { spawn, execFile } from "node:child_process";
-import { join, dirname, resolve } from "node:path";
+import { join, dirname, resolve, extname } from "node:path";
 import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { readFileSync, writeFileSync, renameSync, mkdirSync, existsSync, readdirSync, statSync } from "node:fs";
@@ -9,11 +9,15 @@ import {
   setOutputMode, setPersistentConfig, toggleWatchdogConflict, scanIgnore, applyIgnore,
   cleanCache, getMemoryStats, clearMemory, syncWorkflowRule,
   setCosmicConfig, getCosmicState,
-  getUserMemory, setUserMemory, syncUserMemoryRule, getMemoryGraphStats, clearMemoryGraph,
-  syncSidecarViews, appendGrowingSummary, rebuildGrowingSummary,
-  ensurePluginHooksActive, getReloadState, clearReloadNeeded, autoClearReloadIfAntigravityRestarted,
+  getUserMemory, setUserMemory, syncUserMemoryRule,
+  syncAntiAiSlop, syncSidecarViews, appendGrowingSummary, rebuildGrowingSummary,
+  getUsage, retireRedundantMcp, dismissRetired, syncToolsRule,
+  ensurePluginHooksActive, getReloadState, markReloadNeeded, clearReloadNeeded, autoClearReloadIfAntigravityRestarted,
   setAutoReload, getRecentProjects, browseFolder, hasRunningJob
 } from "./addons.mjs";
+import {
+  bridgeStatus, startBridge, stopBridge, openGemini, testBridge, bridgeKey, rotateBridgeKey, setBridgeConfig, setBridgeMcp
+} from "../../scripts/eco-gemini-bridge.mjs";
 import {
   listConversationsForFresh, buildConversationSummary, createFreshConversation, computeFreshRecommendation
 } from "./context-fresh.mjs";
@@ -59,8 +63,11 @@ function fileStamp(files) {
 }
 
 const bootId = `${Date.now()}-${process.pid}`;
-const codeFiles = [join(here, "main.mjs"), join(here, "addons.mjs")];
-const uiFiles = [join(here, "index.html"), join(here, "cosmic.html"), join(here, "fresh.html"), join(pluginDir, "plugin.json")];
+const codeFiles = [join(here, "main.mjs"), join(here, "addons.mjs"), join(here, "addons-tools.mjs"), join(pluginDir, "scripts", "eco-gemini-bridge.mjs")];
+const UI_TYPES = { ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
+const uiDir = join(here, "ui");
+const uiAssets = existsSync(uiDir) ? readdirSync(uiDir).filter(f => UI_TYPES[extname(f)]) : [];
+const uiFiles = [...uiAssets.map(f => join(uiDir, f)), join(here, "index.html"), join(here, "cosmic.html"), join(here, "fresh.html"), join(pluginDir, "plugin.json")];
 const initialCodeStamp = fileStamp(codeFiles);
 let lastAutoLaunchAt = 0;
 
@@ -310,7 +317,6 @@ function info() {
     },
     freshStatus: computeFreshRecommendation(latest.used || 0, latest.max || 0, 0),
     userMemory: getUserMemory(),
-    memoryGraphStats: getMemoryGraphStats(),
     persistentStats: getPersistentStats(),
     intelStats: getIntelStats(),
     memoryStats: getMemoryStats(),
@@ -357,6 +363,9 @@ app.page("/assets/cosmic-logo.svg", () => {
   if (!existsSync(fp)) return new Response("not found", { status: 404, contentType: "text/plain" });
   return new Response(readFileSync(fp), { contentType: "image/svg+xml", headers: { "Cache-Control": "private, max-age=86400" } });
 });
+for (const name of uiAssets) {
+  app.page("/ui/" + name, () => new Response(readFileSync(join(uiDir, name)), { contentType: UI_TYPES[extname(name)], headers: { "Cache-Control": "no-cache" } }));
+}
 for (const path of ["/", "/panel"]) app.page(path, () => readFileSync(join(here, "index.html"), "utf8"));
 app.page("/cosmic", () => readFileSync(join(here, "cosmic.html"), "utf8"));
 app.page("/fresh", () => readFileSync(join(here, "fresh.html"), "utf8"));
@@ -368,6 +377,12 @@ app.api("/apply", (x) => {
   return info();
 });
 app.api("/start", () => { launch(); return info(); });
+// Désactivation : on débranche l'outil des agents et on arrête la passerelle, sauf si elle a été lancée ailleurs.
+async function releaseBridge() {
+  const st = await bridgeStatus();
+  for (const [target, on] of Object.entries(st.mcp || {})) if (on) await setBridgeMcp(target, false);
+  if (st.running && !st.external) await stopBridge();
+}
 app.api("/addons/list", () => {
   const cfg = read(config, null);
   return getAddonsSnapshot(check(cfg) ? cfg.enabled : true);
@@ -379,7 +394,8 @@ app.api("/addons/job", (x) => {
   if (!job) throw new Error("Job introuvable");
   return job;
 });
-app.api("/addons/setup", (x) => {
+app.api("/addons/setup", async (x) => {
+  if (x?.id === "gemini-bridge" && !x?.enabled) await releaseBridge();
   const res = setupAddon(String(x?.id || ""), Boolean(x?.enabled));
   const cfg = read(config, null);
   return { ...res, snapshot: getAddonsSnapshot(check(cfg) ? cfg.enabled : true) };
@@ -405,7 +421,29 @@ app.api("/tools/user-memory", (x) => {
   const cfg = read(config, null);
   return { snapshot: getAddonsSnapshot(check(cfg) ? cfg.enabled : true), status: info() };
 });
-app.api("/tools/clear-memory-graph", () => clearMemoryGraph());
+app.api("/tools/usage", () => getUsage());
+app.api("/addons/dismiss-retired", () => dismissRetired());
+function requireBridge() {
+  if (!getAddonsSnapshot(true).addons.some(a => a.id === "gemini-bridge" && a.configured)) {
+    throw new Error("Active d'abord le module X3 BOOST dans Add-ons.");
+  }
+}
+app.api("/bridge/status", () => bridgeStatus());
+app.api("/bridge/start", async () => { requireBridge(); await startBridge(); return bridgeStatus(); });
+app.api("/bridge/stop", async () => { await stopBridge(); return bridgeStatus(); });
+app.api("/bridge/open", async () => { requireBridge(); await openGemini(); return bridgeStatus(); });
+app.api("/bridge/test", (x) => { requireBridge(); return testBridge({ prompt: String(x?.prompt || ""), model: String(x?.model || "") }); });
+app.api("/bridge/key", () => { requireBridge(); return bridgeKey(); });
+app.api("/bridge/rotate-key", async () => { requireBridge(); await rotateBridgeKey(); return bridgeStatus(); });
+app.api("/bridge/config", async (x) => { requireBridge(); await setBridgeConfig({ idleMinutes: Number(x?.idleMinutes) }); return bridgeStatus(); });
+app.api("/bridge/mcp", async (x) => {
+  if (x?.enabled) requireBridge();
+  const res = await setBridgeMcp(String(x?.target || ""), Boolean(x?.enabled));
+  const failed = res.results.find(r => r.error);
+  if (failed) throw new Error(failed.error);
+  if (res.results.some(r => r.target === "antigravity" && r.changed)) markReloadNeeded("X3 BOOST pour Antigravity");
+  return bridgeStatus();
+});
 app.api("/tools/fresh/list", () => {
   const latest = read(state, {});
   const cfg = read(config, null);
@@ -491,6 +529,8 @@ syncSidecarViews();
 autoClearReloadIfAntigravityRestarted();
 syncWorkflowRule();
 syncUserMemoryRule();
+syncAntiAiSlop();
+for (const step of [retireRedundantMcp, syncToolsRule]) { try { step(); } catch { } }
 refreshRtk(true);
 
 const supervisor = setInterval(() => {
