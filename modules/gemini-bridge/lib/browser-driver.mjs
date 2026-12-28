@@ -561,7 +561,7 @@ export function buildPollScript() {
     const stopSel = [
       'button[aria-label*="Stop"]',
       'button[aria-label*="停止"]',
-      'button[aria-label*="Arrêter"]',
+      'button[aria-label*="Interrompre"]',
       'button.stop-button',
       '.stop-icon'
     ];
@@ -575,11 +575,16 @@ export function buildPollScript() {
     const nodes = Array.from(document.querySelectorAll('model-response .markdown, model-response message-content, .model-response-text, message-content'));
     let latestText = "";
     let thinkingText = "";
+    let complete = false;
     let responseCount = nodes.length;
     if (nodes.length > 0) {
       const rs = {};
       latestText = readReplyText(nodes[nodes.length - 1], generating, rs);
       if (rs.pending) generating = true;
+      // La page marque elle-même une réponse terminée : pied de réponse « complete » et texte plus en cours.
+      const turn = nodes[nodes.length - 1].closest("model-response");
+      const md = turn?.querySelector(".markdown");
+      complete = !generating && Boolean(turn?.querySelector(".response-footer.complete")) && md?.getAttribute("aria-busy") === "false";
     } else {
       // Redesigned Gemini Web UI: section[data-test-id="model-response"] with data-turn-status
       const turns = Array.from(document.querySelectorAll('[data-test-id="model-response"]'));
@@ -613,12 +618,38 @@ export function buildPollScript() {
     return {
       rateLimited,
       generating,
+      complete,
       responseCount,
       latestText,
       thinkingText,
     };
   })()`
 }
+
+// Page vraiment prête : chargée depuis un moment, sélecteur de modèle affiché. Un message envoyé plus tôt
+// s'affiche bien, mais Gemini n'y répond jamais.
+const SETTLED_SCRIPT = `(() => {
+  const nav = performance.getEntriesByType("navigation")[0];
+  const picker = document.querySelector('[data-test-id="bard-mode-menu-button"]');
+  return {
+    loadedFor: nav && nav.loadEventEnd ? performance.now() - nav.loadEventEnd : -1,
+    picker: Boolean(picker && picker.offsetParent !== null),
+  };
+})()`
+const SETTLE_MS = 1500
+// Page de nouvelle discussion ouverte d'avance quand rien n'arrive après ce délai.
+const PREWARM_MS = 20_000
+
+// Même geste que l'utilisateur : clique sur « Interrompre la réponse » si Gemini écrit encore.
+const STOP_SCRIPT = `(() => {
+  const b = [...document.querySelectorAll('button[aria-label*="Interrompre"], button[aria-label*="Stop"], button[aria-label*="停止"], button.stop-button')]
+    .find((e) => e.offsetParent !== null);
+  if (b) b.click();
+  return Boolean(b);
+})()`
+
+// Sans le moindre début de réponse après ce délai, la demande est considérée comme bloquée côté Gemini.
+const NO_ANSWER_MS = 180_000
 
 const GEMINI_USAGE_QUERY = "2/5lDNmBrHIZkSoin7wYb4bP/STTnKMgWgTsrorauoKeg="
 const GEMINI_USAGE_VARS = {
@@ -974,6 +1005,7 @@ export class GeminiBrowserDriver {
 
   // Ferme le Chrome que ce moteur a lancé lui-même. Un navigateur déjà ouvert n'est jamais fermé.
   async closeOwnedBrowser() {
+    clearTimeout(this._prewarmTimer)
     if (!this._ownsBrowser) return false
     this._ownsBrowser = false
     try {
@@ -988,6 +1020,32 @@ export class GeminiBrowserDriver {
     }
   }
 
+  _schedulePrewarm() {
+    clearTimeout(this._prewarmTimer)
+    this._prewarmTimer = setTimeout(() => {
+      if (this.activeRequests > 0) return
+      this._queue = this._queue.then(() => this._prewarm()).catch(() => {})
+    }, PREWARM_MS)
+    this._prewarmTimer.unref?.()
+  }
+
+  // Ouvre une discussion vide d'avance. Ne touche à rien si l'utilisateur est dans la fenêtre ou a commencé à écrire.
+  async _prewarm() {
+    const target = await this._findOrOpenGeminiTarget({ openIfMissing: false })
+    if (!target?.webSocketDebuggerUrl || !isChatUrl(target.url)) return
+    const session = new CdpSession(target.webSocketDebuggerUrl)
+    try {
+      await session.connect(4000)
+      const busy = await session.evaluate(`(() => {
+        const draft = (document.querySelector('.ql-editor[contenteditable="true"]')?.innerText || "").trim();
+        return document.hasFocus() || draft.length > 0;
+      })()`, { timeoutMs: 3000 })
+      if (busy === false) await this._navigate(session, GEMINI_APP_URL)
+    } finally {
+      session.close()
+    }
+  }
+
   async runPrompt(fullPromptText, options = {}) {
     const trace = new RequestTrace(this.store?.dataDir || null, {
       model: options.model || null,
@@ -995,8 +1053,10 @@ export class GeminiBrowserDriver {
       chars: String(options.domPromptText || fullPromptText || "").length,
       files: options.files?.length || 0,
     })
+    clearTimeout(this._prewarmTimer)
     const task = this._queue.then(() => this._executePrompt(fullPromptText, { ...options, trace }))
     this._queue = task.catch(() => {})
+    this._queue.then(() => this._schedulePrewarm())
     return task
   }
 
@@ -1118,6 +1178,7 @@ export class GeminiBrowserDriver {
       })
       await session.connect(8000)
       await session.keepAwake()
+      let sent = false
 
       try {
         const inspect = await this._waitForComposer(session, signal)
@@ -1161,8 +1222,8 @@ export class GeminiBrowserDriver {
           let info = null
           let last = -1
           let steady = 0
-          for (let i = 0; i < 30; i++) {
-            await sleep(400, signal)
+          for (let i = 0; i < 100; i++) {
+            await sleep(120, signal)
             info = await session.evaluate(PAGE_INSPECT_SCRIPT, { timeoutMs: 5000 }).catch(() => null)
             if (!info?.hasInput) continue
             // An in-app navigation swaps the URL first; the previous chat's turns may linger.
@@ -1174,7 +1235,7 @@ export class GeminiBrowserDriver {
             }
             steady = count > 0 && count === last ? steady + 1 : 0
             last = count
-            if (steady >= 2) break
+            if (steady >= 6) break
           }
           prevPoll = await session.evaluate(buildPollScript(), { timeoutMs: 5000 }).catch(() => ({}))
           prevResponseCount = Number(prevPoll?.responseCount || 0)
@@ -1216,6 +1277,14 @@ export class GeminiBrowserDriver {
         // Le modèle et le niveau de réflexion restent ceux choisis par l'utilisateur dans la page : ouvrir ce menu
         // automatiquement faisait attendre la réponse une à deux minutes au lieu d'une dizaine de secondes.
 
+        const settleBy = Date.now() + 12_000
+        while (Date.now() < settleBy) {
+          const st = await session.evaluate(SETTLED_SCRIPT, { timeoutMs: 3000 }).catch(() => null)
+          if (st?.picker && st.loadedFor >= SETTLE_MS) break
+          await sleep(150, signal)
+        }
+        trace?.step("settled")
+
         let promptToType = domPromptText || fullPromptText
         if (!attached && files?.length) {
           const upload = await attachFiles(session, files, signal)
@@ -1251,14 +1320,20 @@ export class GeminiBrowserDriver {
 
         let lastText = ""
         let lastThinking = ""
-        let stableTicks = 0
+        let stableSince = 0
         let sawGenerating = false
-        const deadline = Date.now() + timeoutMs
+        let answering = false
+        sent = true
+        const submittedAt = Date.now()
+        const deadline = submittedAt + timeoutMs
 
         while (Date.now() < deadline) {
           if (signal?.aborted) throw makeBridgeError("Requête annulée.", 499, "aborted")
+          if (!answering && Date.now() - submittedAt > NO_ANSWER_MS) {
+            throw makeBridgeError("Gemini n'a pas commencé à répondre après 3 minutes. Réessaie plus tard.", 504, "timeout")
+          }
 
-          await sleep(600, signal)
+          await sleep(250, signal)
 
           const poll = await session.evaluate(buildPollScript(), { timeoutMs: 8000 }).catch(() => null)
           if (!poll) continue
@@ -1275,6 +1350,8 @@ export class GeminiBrowserDriver {
             poll.responseCount > prevResponseCount ||
             (sawGenerating && Boolean(poll.latestText) && poll.latestText !== prevLatestText)
 
+          if (hasNewTurn) answering = true
+
           // Progress lines only make sense before the answer starts.
           if (hasNewTurn && !poll.latestText && poll.thinkingText && poll.thinkingText !== lastThinking) {
             lastThinking = poll.thinkingText
@@ -1287,21 +1364,25 @@ export class GeminiBrowserDriver {
           }
 
           if (hasNewTurn && poll.latestText && poll.latestText === lastText && !poll.generating) {
-            stableTicks += 1
+            stableSince ||= Date.now()
           } else {
-            stableTicks = 0
+            stableSince = 0
             if (hasNewTurn) lastText = poll.latestText || ""
           }
 
-          // 3 stable ticks (~1.8s) after generation ended = done; 5 when no generation was seen.
-          const requiredTicks = sawGenerating ? 3 : 5
-          if (hasNewTurn && lastText && !poll.generating && stableTicks >= requiredTicks) {
+          // Fin annoncée par la page : une seule relecture identique suffit. Sinon, on attend un texte stable.
+          const quietMs = poll.complete ? 0 : sawGenerating ? 1800 : 3000
+          if (stableSince && lastText && Date.now() - stableSince >= quietMs) {
             emitDom(lastText, true)
             return await finish(lastText, "dom")
           }
         }
 
         throw makeBridgeError(`Délai dépassé : Gemini Web n'a pas répondu (${Math.round(timeoutMs / 1000)} s).`, 504, "timeout")
+      } catch (err) {
+        // Demande annulée ou trop longue : on ne laisse pas Gemini continuer pour rien sur le quota.
+        if (sent) await session.evaluate(STOP_SCRIPT, { timeoutMs: 2000 }).catch(() => {})
+        throw err
       } finally {
         session.close()
       }

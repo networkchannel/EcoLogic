@@ -33,6 +33,9 @@ Le moteur est réduit au mode « dom » (pilotage d'un Chrome dédié par CDP).
 
 - Fenêtre réduite ou recouverte : la page reste à pleine vitesse (focus émulé et capture minuscule jamais enregistrée). Mesuré le 28/12/2026 sur la même question : 34 s avant, 7 s après.
 - Boutons de l'interface française de Gemini reconnus.
+- Envoi seulement quand la page est vraiment prête : envoyé trop tôt, un message restait sans réponse.
+- Fin de réponse lue dans la page au lieu d'une attente fixe d'environ 3 s, et discussion vide préparée d'avance après 20 s sans demande.
+- Demande annulée ou sans réponse après 3 min : la génération est interrompue avec le bouton de la page.
 - Changement automatique de modèle et de niveau de réflexion retiré : il retardait la réponse d'une à deux minutes. Seul `gemini-web-auto` est proposé.
 
 **Ajouts EcoLogic (hors de ce module)**

@@ -554,3 +554,10 @@ test("l'outil des agents est lancé par un vrai Node, jamais par Antigravity.exe
   assert.equal(path.basename(found).toLowerCase().replace(".exe", ""), "node");
   assert.equal(findNode("C:/Apps/antigravity/Antigravity.exe", { PATH: "" }), null);
 });
+
+test("pilote : reconnaît la fin de réponse et le bouton d'arrêt de l'interface française", () => {
+  const script = buildPollScript();
+  assert.match(script, /Interrompre/);
+  assert.match(script, /\.response-footer\.complete/);
+  assert.match(script, /aria-busy/);
+});
