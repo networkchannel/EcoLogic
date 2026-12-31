@@ -100,7 +100,7 @@ class CdpSession {
 
   async connect(timeoutMs = 10_000) {
     if (typeof WebSocket !== "function") {
-      throw new Error("Global WebSocket is unavailable in this runtime (requires Node >= 22 or Bun)")
+      throw makeBridgeError("X3 BOOST demande Node.js 22 ou plus récent. Mets Node.js à jour depuis nodejs.org, puis réessaie.", 503, "service_unavailable")
     }
     await new Promise((resolve, reject) => {
       const ws = new WebSocket(this.wsUrl)

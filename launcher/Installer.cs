@@ -36,7 +36,7 @@ static class Installer
     internal static string EmbeddedVersion()
     {
         var v = Assembly.GetExecutingAssembly().GetName().Version;
-        if (v == null) return "3.0.1";
+        if (v == null) return "3.1.0";
         return $"{v.Major}.{v.Minor}.{Math.Max(0, v.Build)}";
     }
 

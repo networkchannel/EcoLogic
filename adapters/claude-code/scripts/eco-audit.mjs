@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// EcoLogic v3.0.1 — eco-audit.mjs (Claude Code)
+// EcoLogic v3.1.0 — eco-audit.mjs (Claude Code)
 // Bilan quota/cache/RTK/env + détection des dossiers lourds non ignorés (+ --write-ignore).
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -71,7 +71,7 @@ function main() {
     const existingSet = new Set(prev.split(/\r?\n/).map((l) => l.trim()).filter(Boolean));
     const toAdd = [...new Set([...uncovered, ...DEFAULT_IGNORE_ENTRIES])].filter((e) => !existingSet.has(e));
     if (toAdd.length > 0) {
-      const header = prev.trim() ? '\n\n# Added by EcoLogic v3.0.1\n' : '# EcoLogic v3.0.1 — .claudeignore\n';
+      const header = prev.trim() ? '\n\n# Added by EcoLogic v3.1.0\n' : '# EcoLogic v3.1.0 — .claudeignore\n';
       writeFileSync(target, prev.trimEnd() + header + toAdd.join('\n') + '\n', 'utf8');
       console.log(`Fichier ignore mis à jour : ${target} (+${toAdd.length} règles)`);
     } else {
@@ -80,7 +80,7 @@ function main() {
     return;
   }
 
-  console.log('=== EcoLogic v3.0.1 — Audit Claude Code ===');
+  console.log('=== EcoLogic v3.1.0 — Audit Claude Code ===');
   console.log(`Projet       : ${cwd}`);
   console.log(`RTK          : ${rtk ? `actif (${rtk})` : 'absent (fallback eco-distill actif)'}`);
   console.log(`StatusLine   : ${settings?.statusLine?.command ? 'actif' : 'inactif'}`);

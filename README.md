@@ -53,13 +53,15 @@ bash install.sh --target all
 
 > **Note Codex** : après installation, ouvre une session Codex et exécute `/hooks` pour approuver les nouveaux hooks EcoLogic.
 
-## À venir — Panneau refondu, X3 BOOST et nouveaux outils
+## Nouveautés v3.1.0 — Panneau refondu, X3 BOOST et nouveaux outils
 
 - **Panneau entièrement refait** : une phrase d'état et une seule action à la fois, grande jauge de contexte, add-ons regroupés par usage, consommation réelle des 7 derniers jours par agent.
 - **X3 BOOST** (facultatif, désactivé par défaut) : pioche dans le quota du site Gemini, en plus de celui d'Antigravity, depuis Antigravity, Claude Code et Codex. « X3 » est un nom, pas une mesure. Voir l'avertissement plus bas.
 - **Six outils facultatifs en ligne de commande**, à version épinglée et sans serveur MCP : ccusage, Gitleaks, Agent Browser, Context7, ast-grep, MarkItDown.
+- **Anti-AI Slop** (facultatif) : commande `/anti-ai-slop [explication]` pour créer ou refondre une interface sans rendu générique d'IA.
 - **Doublons retirés** : jCodeMunch (même rôle que Serena, licence interdisant l'usage commercial), Repomix et Memory MCP (environ 8 400 jetons de descriptions à eux deux). Les programmes restent installés ; un graphe Memory MCP déjà rempli n'est pas débranché.
 - **Correctif** : `eco-read-guard` et `eco-shell-guard` ignoraient le format d'appel d'Antigravity (`toolCall.args`) et laissaient tout passer.
+- **Correctif** : le rechargement automatique pouvait fermer Antigravity sans le rouvrir.
 
 ## Nouveautés v3.0.1 — Économie de quota maximale sans perte de raisonnement
 
@@ -164,6 +166,8 @@ Ouvre une nouvelle discussion après activation. Dans Codex, une skill s’appel
 1. Panneau EcoLogic → Add-ons → **X3 BOOST** → activer, puis onglet **X3 BOOST** → Démarrer.
 2. Connecte-toi à Gemini dans la fenêtre Chrome dédiée, puis lance le test.
 3. Branche Antigravity, Claude Code ou Codex : l'agent reçoit un seul outil, `ask_gemini_web`, pour déléguer une recherche, une relecture ou un long brouillon.
+
+Prérequis : Node.js 22 ou plus récent, et Chrome, Edge ou Brave. Le modèle et le niveau de réflexion sont ceux choisis dans la fenêtre Gemini.
 
 La passerelle n'écoute que sur `127.0.0.1`, exige une clé et s'arrête seule après 30 min d'inactivité (réglable). Pas de tunnel public. Moteur adapté de [DaBinBinah/gemini-mcp-bridge](https://github.com/DaBinBinah/gemini-mcp-bridge) (MIT), voir `modules/gemini-bridge/CREDITS.md`.
 

@@ -1,7 +1,7 @@
 {
   "name": "ecologic",
-  "version": "3.0.1",
-  "description": "Suite modulaire d'économie de quota v3.0.1 pour Claude Code : Read-Once deduplication, Smart Outline, distillateur de logs, suivi Prompt Cache TTL, RTK, anti-boucle, auto-verify, mémoire fail->fix, routage delta-only et recovery post-compaction.",
+  "version": "3.1.0",
+  "description": "Suite modulaire d'économie de quota v3.1.0 pour Claude Code : Read-Once deduplication, Smart Outline, distillateur de logs, suivi Prompt Cache TTL, RTK, anti-boucle, auto-verify, mémoire fail->fix, routage delta-only et recovery post-compaction.",
   "author": {
     "name": "networkchannel"
   },

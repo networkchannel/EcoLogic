@@ -1,6 +1,6 @@
 ---
 name: eco-audit
-description: Affiche l'état complet EcoLogic v3.0.1 sur Codex (économies, Read-Once, features TOML, profils eco-*, RTK et .codexignore).
+description: Affiche l'état complet EcoLogic v3.1.0 sur Codex (économies, Read-Once, features TOML, profils eco-*, RTK et .codexignore).
 ---
 
 Exécute le script d'audit EcoLogic en lecture seule :

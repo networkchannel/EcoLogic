@@ -1,7 +1,7 @@
 {
   "name": "ecologic",
-  "version": "3.0.1",
-  "description": "Suite modulaire d'économie de quota v3.0.1 pour OpenAI Codex : Read-Once shell, Smart Outline sur gros fichiers, shell_snapshot + verbosity/tool_output_token_limit, anti-boucle fail->fix, auto-verify Stop, routage delta anti-cache-miss et recovery post-compaction.",
+  "version": "3.1.0",
+  "description": "Suite modulaire d'économie de quota v3.1.0 pour OpenAI Codex : Read-Once shell, Smart Outline sur gros fichiers, shell_snapshot + verbosity/tool_output_token_limit, anti-boucle fail->fix, auto-verify Stop, routage delta anti-cache-miss et recovery post-compaction.",
   "author": {
     "name": "networkchannel"
   },

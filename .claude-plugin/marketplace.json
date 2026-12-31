@@ -4,8 +4,8 @@
     "name": "networkchannel"
   },
   "metadata": {
-    "description": "Suite modulaire d'économie de quota v3.0.1 et garde-fous pour Claude Code.",
-    "version": "3.0.1"
+    "description": "Suite modulaire d'économie de quota v3.1.0 et garde-fous pour Claude Code.",
+    "version": "3.1.0"
   },
   "plugins": [
     {

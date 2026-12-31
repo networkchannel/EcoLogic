@@ -161,4 +161,4 @@ Save-Settings $s
 $slopAction = if ($AntiAiSlop) { 'on' } else { 'refresh' }
 node $slopScript $slopAction --target claude
 if ($LASTEXITCODE -ne 0) { Write-Warning 'Module anti-ai-slop non appliqué (voir le message ci-dessus).' }
-Write-Host "EcoLogic v3.0.1 Claude Code prêt ($settingsPath)." -ForegroundColor Green
+Write-Host "EcoLogic v3.1.0 Claude Code prêt ($settingsPath)." -ForegroundColor Green
